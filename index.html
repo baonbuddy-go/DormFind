@@ -15,12 +15,13 @@
       --primary-soft: #eff6ff;
       --owner: #0f766e;
       --owner-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
     }
 
     * { box-sizing: border-box; }
     .hidden { display: none !important; }
 
-    /* Strict Gate Lock: ALWAYS locked until user signs in or signs up */
     body:not(.is-authed) #appShell { display: none !important; }
     body.is-authed #authGate { display: none !important; }
     body.is-authed #appShell { display: block !important; }
@@ -32,298 +33,111 @@
       color: var(--text);
     }
 
-    /* Gate */
-    .gate {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 18px;
-    }
+    .gate { min-height: 100vh; display: grid; place-items: center; padding: 18px; }
     .gate-card {
-      width: 100%;
-      max-width: 430px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 22px;
+      width: 100%; max-width: 430px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 14px; padding: 22px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
     }
-    .gate-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand,
-    .auth-brand-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 1.12rem;
-    }
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #0f172a;
-      flex-shrink: 0;
-    }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
-      margin: 14px 0;
-    }
-    .tabs button {
-      border: 0;
-      background: transparent;
-      padding: 8px;
-      border-radius: 8px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .tabs button.active {
-      background: var(--surface);
-      color: var(--text);
-    }
+    .gate-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand, .auth-brand-left { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.12rem; }
+    .brand-logo { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; background: #0f172a; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; margin: 14px 0; }
+    .tabs button { border: 0; background: transparent; padding: 8px; border-radius: 8px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .tabs button.active { background: var(--surface); color: var(--text); }
 
     form { display: flex; flex-direction: column; gap: 9px; }
     input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.92rem;
+      width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--surface); color: var(--text); font: inherit; font-size: 0.92rem;
     }
     .btn {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      padding: 7px 11px; border-radius: 9px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
     }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .btn-danger {
-      background: #dc2626;
-      border-color: #dc2626;
-      color: #fff;
-    }
-    .btn-sm { padding: 6px 9px; font-size: 0.8rem; }
-    .link-btn {
-      border: 0;
-      background: none;
-      color: var(--primary);
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 0;
-      font: inherit;
-    }
-    .error { color: #dc2626; font-size: 0.85rem; min-height: 18px; margin: 8px 0 0; }
-    .terms-note {
-      margin: 6px 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.4;
-    }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+    .link-btn { border: 0; background: none; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+    .error { color: var(--danger); font-size: 0.84rem; min-height: 18px; margin: 6px 0 0; }
 
-    /* Topbar & Shell */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
+      position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
+      padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .search-box { flex: 1 1 250px; max-width: 440px; }
+    .search-box { flex: 1 1 240px; max-width: 420px; }
     .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
     .layout {
-      max-width: 1180px;
-      margin: 16px auto;
-      padding: 0 12px;
-      display: grid;
-      grid-template-columns: 265px 1fr 325px;
-      gap: 14px;
-      align-items: start;
+      max-width: 1180px; margin: 16px auto; padding: 0 12px;
+      display: grid; grid-template-columns: 265px 1fr 325px; gap: 14px; align-items: start;
     }
     .layout.chat-hidden { grid-template-columns: 265px 1fr auto; }
     body.mobile-mode .layout { max-width: 440px; grid-template-columns: 1fr; }
-    @media (max-width: 940px) {
-      .layout, .layout.chat-hidden { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 940px) { .layout, .layout.chat-hidden { grid-template-columns: 1fr; } }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 13px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
     .stack { display: flex; flex-direction: column; gap: 11px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 640px) { .row-2, .row-4 { grid-template-columns: 1fr 1fr; } }
 
-    .check {
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    .check { display: flex; align-items: flex-start; gap: 7px; font-size: 0.84rem; color: var(--muted); }
     .check input { width: auto; margin-top: 2px; }
 
-    .badge-owner {
-      background: var(--owner-soft);
-      color: var(--owner);
-      border: 1px solid #99f6e4;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .badge-renter {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
+    .badge-owner { background: var(--owner-soft); color: var(--owner); border: 1px solid #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .badge-renter { background: var(--primary-soft); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .badge-unavail { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
 
     .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.92rem;
-      flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.92rem; flex-shrink: 0;
     }
     .profile-head { display: flex; gap: 10px; align-items: center; }
     .profile-meta { margin-top: 8px; font-size: 0.84rem; display: flex; flex-direction: column; gap: 4px; }
 
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      background: var(--bg);
-      padding: 9px;
-      border-radius: 9px;
-      margin: 9px 0;
-      font-size: 0.85rem;
-    }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; background: var(--bg); padding: 9px; border-radius: 9px; margin: 9px 0; font-size: 0.85rem; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
-    .chip {
-      font-size: 0.76rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-    }
+    .chip { font-size: 0.76rem; padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
 
-    /* Messenger Chat */
+    .post-actions {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      padding: 6px 0; margin-top: 10px;
+    }
+    .post-action-btn {
+      border: 0; background: transparent; padding: 6px; border-radius: 8px;
+      font-weight: 600; font-size: 0.83rem; color: var(--muted); cursor: pointer;
+    }
+    .post-action-btn:hover { background: var(--bg); color: var(--text); }
+    .post-action-btn.liked { color: var(--primary); background: var(--primary-soft); }
+
+    .comments-box { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .comment-item { background: var(--bg); border-radius: 8px; padding: 7px 9px; font-size: 0.83rem; }
+
     .chat-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
     .chat-threads { max-height: 135px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
     .thread-btn {
-      width: 100%;
-      border: 1px solid transparent;
-      background: var(--bg);
-      border-radius: 8px;
-      padding: 7px 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.83rem;
-      cursor: pointer;
-      text-align: left;
+      width: 100%; border: 1px solid transparent; background: var(--bg); border-radius: 8px;
+      padding: 7px 9px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.83rem; cursor: pointer; text-align: left;
     }
     .thread-btn.active { background: var(--primary-soft); border-color: #bfdbfe; font-weight: 600; }
-    .chat-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg);
-      padding: 6px 8px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 0.82rem;
-    }
-    .chat-log {
-      height: 225px;
-      overflow-y: auto;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-bottom: 8px;
-    }
-    .bubble {
-      max-width: 85%;
-      padding: 8px 10px;
-      border-radius: 11px;
-      font-size: 0.84rem;
-      word-break: break-word;
-    }
+    .chat-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--bg); padding: 6px 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem; }
+    .chat-log { height: 225px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
+    .bubble { max-width: 85%; padding: 8px 10px; border-radius: 11px; font-size: 0.84rem; word-break: break-word; }
     .bubble.me { align-self: flex-end; background: var(--primary); color: #fff; }
     .bubble.them { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); }
-    .bubble img { max-width: 100%; border-radius: 8px; margin-top: 4px; display: block; }
-    .bubble-who { font-size: 0.7rem; opacity: 0.75; font-weight: 600; margin-bottom: 2px; }
 
-    /* Modal */
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(15, 23, 42, 0.45);
-      display: grid;
-      place-items: center;
-      padding: 16px;
-    }
-    .modal-box {
-      width: 100%;
-      max-width: 480px;
-      background: var(--surface);
-      border-radius: 12px;
-      padding: 18px;
-      max-height: 85vh;
-      overflow-y: auto;
-    }
+    .modal { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.45); display: grid; place-items: center; padding: 16px; }
+    .modal-box { width: 100%; max-width: 560px; background: var(--surface); border-radius: 12px; padding: 18px; max-height: 86vh; overflow-y: auto; }
   </style>
 </head>
 <body>
 
-  <!-- AUTH GATE (STRICTLY SHOWN FIRST) -->
+  <!-- AUTH GATE -->
   <section id="authGate" class="gate">
     <div class="gate-card">
       <div class="gate-top">
@@ -332,9 +146,7 @@
           <h1 style="margin:0;font-size:1.35rem;">DormFind</h1>
         </div>
         <select id="langAuth" style="width:auto;padding:5px 8px;font-size:0.82rem;">
-          <option value="en">EN</option>
-          <option value="fil">FIL</option>
-          <option value="bis">BIS</option>
+          <option value="en">EN</option><option value="fil">FIL</option><option value="bis">BIS</option>
         </select>
       </div>
       <p id="authSubtitle" class="muted" style="margin:6px 0 0;"></p>
@@ -353,37 +165,25 @@
       <form id="signupForm" class="hidden" novalidate>
         <input type="text" id="signupName" placeholder="Full Name" required />
         <input type="text" id="signupUsername" placeholder="Unique @username (3-20 chars, a-z, 0-9, _)" required />
-        <input type="email" id="signupEmail" placeholder="Email (e.g. name@gmail.com)" required />
+        <input type="email" id="signupEmail" placeholder="Email" required />
         <input type="password" id="signupPassword" placeholder="Password (min 6 chars)" minlength="6" required />
         <select id="signupRole" required>
           <option value="renter">Renter</option>
           <option value="owner">Owner (Boarding House / Dorm / Apartment)</option>
         </select>
-        <input type="text" id="signupLocation" placeholder="Location wanted to rent (optional)" />
+        <input type="text" id="signupLocation" placeholder="Location / Area (optional)" />
         <label class="check">
           <input type="checkbox" id="agreeTerms" required />
-          <span>
-            I agree to the
-            <button type="button" class="link-btn" onclick="openModal('terms')">Terms &amp; Conditions</button>
-            and
-            <button type="button" class="link-btn" onclick="openModal('privacy')">Privacy Policy</button>.
-          </span>
+          <span>I agree to the Terms &amp; Conditions and Privacy Policy.</span>
         </label>
         <button type="submit" id="signupBtn" class="btn btn-primary">Create Account</button>
-        <p id="createAccountNote" class="terms-note">
-          By clicking Create Account, you accept our Terms &amp; Conditions and Privacy Policy.
-        </p>
       </form>
 
       <p id="authError" class="error"></p>
-      <div style="display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:0.82rem;">
-        <button type="button" class="link-btn" onclick="openModal('terms')">Terms &amp; Conditions</button>
-        <button type="button" class="link-btn" onclick="openModal('privacy')">Privacy Policy</button>
-      </div>
     </div>
   </section>
 
-  <!-- APP SHELL (LOCKED UNTIL AUTHENTICATED) -->
+  <!-- APP SHELL -->
   <div id="appShell">
     <header class="topbar">
       <div class="brand">
@@ -395,57 +195,38 @@
       </div>
       <div class="actions">
         <select id="langApp" style="width:auto;padding:6px 8px;font-size:0.82rem;">
-          <option value="en">EN</option>
-          <option value="fil">FIL</option>
-          <option value="bis">BIS</option>
+          <option value="en">EN</option><option value="fil">FIL</option><option value="bis">BIS</option>
         </select>
-        <button type="button" class="btn btn-sm" id="profileBtn" onclick="openProfile(me?.username)">Profile</button>
+        <button type="button" class="btn btn-sm" id="profileBtn" onclick="openProfile(me?.uid)">Profile</button>
         <button type="button" class="btn btn-sm" id="modeBtn" onclick="toggleMode()">Mobile Mode</button>
-        <button type="button" class="btn btn-sm" id="logoutBtn" onclick="logout()">Log Out</button>
+        <button type="button" class="btn btn-sm btn-danger" id="logoutBtn" onclick="logout()">Log Out</button>
       </div>
     </header>
 
     <main id="layout" class="layout">
-      <!-- Left Sidebar -->
       <aside class="stack">
         <div class="card" id="meCard"></div>
-
         <div class="card stack">
           <strong id="filtersTitle">Filters</strong>
-          <label class="check">
-            <input type="checkbox" id="fAvail" onchange="renderFeed()" />
-            <span id="availOnlyLabel">Available slots only</span>
-          </label>
+          <label class="check"><input type="checkbox" id="fAvail" onchange="renderFeed()" /><span id="availOnlyLabel">Available only</span></label>
           <select id="fGender" onchange="renderFeed()">
-            <option value="">All genders</option>
-            <option value="Boys Only">Boys Only</option>
-            <option value="Girls Only">Girls Only</option>
-            <option value="Mixed">Mixed</option>
+            <option value="">All genders</option><option value="Boys Only">Boys Only</option><option value="Girls Only">Girls Only</option><option value="Mixed">Mixed</option>
           </select>
           <select id="fSize" onchange="renderFeed()">
-            <option value="">All room sizes</option>
-            <option value="1">Solo Room (1)</option>
-            <option value="2">Good for 2</option>
-            <option value="3">Good for 3</option>
-            <option value="4">Good for 4</option>
-            <option value="5+">Good for 5+</option>
+            <option value="">All room sizes</option><option value="1">Solo Room (1)</option><option value="2">Good for 2</option><option value="3">Good for 3</option><option value="4">Good for 4</option><option value="5+">Good for 5+</option>
           </select>
           <select id="fBunk" onchange="renderFeed()">
-            <option value="">All bunk types</option>
-            <option value="Lower Bunk">Lower Bunk</option>
-            <option value="Upper Bunk">Upper Bunk</option>
-            <option value="Private Room">Private Room</option>
+            <option value="">All bunk types</option><option value="Lower Bunk">Lower Bunk</option><option value="Upper Bunk">Upper Bunk</option><option value="Private Room">Private Room</option>
           </select>
         </div>
       </aside>
 
-      <!-- Center Feed -->
       <section class="stack">
         <div id="renterBox" class="card hidden">
           <strong id="renterBoxTitle">Post Inquiry</strong>
           <form id="inquiryForm" style="margin-top:8px;">
             <textarea id="inquiryText" rows="2" placeholder="Ask about rooms, location, or budget..." required></textarea>
-            <button type="submit" id="inquirySubmitBtn" class="btn btn-primary btn-sm" style="align-self:flex-end;">Post</button>
+            <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end;">Post</button>
           </form>
         </div>
 
@@ -454,36 +235,17 @@
           <form id="listingForm" style="margin-top:8px;">
             <div class="row-2">
               <input type="text" id="lName" placeholder="Boarding House / Dorm / Apartment Name" required />
-              <select id="lType">
-                <option value="Boarding House">Boarding House</option>
-                <option value="Dormitory">Dormitory</option>
-                <option value="Apartment">Apartment</option>
-              </select>
+              <select id="lType"><option value="Boarding House">Boarding House</option><option value="Dormitory">Dormitory</option><option value="Apartment">Apartment</option></select>
             </div>
             <div class="row-2">
               <input type="text" id="lAddress" placeholder="Address / Location" required />
               <input type="number" id="lPrice" placeholder="Monthly Price (PHP)" min="1" required />
             </div>
             <div class="row-4">
-              <select id="lGender">
-                <option value="Boys Only">Boys Only</option>
-                <option value="Girls Only">Girls Only</option>
-                <option value="Mixed">Mixed</option>
-              </select>
-              <select id="lSize">
-                <option value="1">Solo Room (1)</option>
-                <option value="2">Good for 2</option>
-                <option value="3">Good for 3</option>
-                <option value="4" selected>Good for 4</option>
-                <option value="5">Good for 5</option>
-                <option value="6">Good for 6+</option>
-              </select>
+              <select id="lGender"><option value="Boys Only">Boys Only</option><option value="Girls Only">Girls Only</option><option value="Mixed">Mixed</option></select>
+              <select id="lSize"><option value="1">Solo Room (1)</option><option value="2">Good for 2</option><option value="3">Good for 3</option><option value="4" selected>Good for 4</option><option value="5">Good for 5</option><option value="6">Good for 6+</option></select>
               <input type="number" id="lSlots" placeholder="Slots left" min="0" required />
-              <select id="lBunk">
-                <option value="Lower Bunk">Lower Bunk</option>
-                <option value="Upper Bunk">Upper Bunk</option>
-                <option value="Private Room">Private Room</option>
-              </select>
+              <select id="lBunk"><option value="Lower Bunk">Lower Bunk</option><option value="Upper Bunk">Upper Bunk</option><option value="Private Room">Private Room</option></select>
             </div>
             <input type="text" id="lContract" placeholder="Contract / Lease terms" required />
             <textarea id="lRules" rows="2" placeholder="House rules" required></textarea>
@@ -491,58 +253,41 @@
               <label class="check"><input type="checkbox" class="inc" value="Aircon" />Aircon</label>
               <label class="check"><input type="checkbox" class="inc" value="Own CR" />Own CR</label>
               <label class="check"><input type="checkbox" class="inc" value="Free Water" />Free Water</label>
-              <label class="check"><input type="checkbox" class="inc" value="Free Water Bill" />Free Water Bill</label>
-              <label class="check"><input type="checkbox" class="inc" value="Free Electricity Bill" />Free Electricity Bill</label>
               <label class="check"><input type="checkbox" class="inc" value="Wi-Fi" />Wi-Fi</label>
             </div>
-            <button type="submit" id="publishBtn" class="btn btn-primary btn-sm" style="align-self:flex-end;">Publish Listing</button>
+            <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end;">Publish Listing</button>
           </form>
         </div>
 
         <div id="feed" class="stack"></div>
       </section>
 
-      <!-- Messenger Panel -->
       <aside class="card" id="chatCard">
         <div id="chatOpen">
           <div class="chat-head">
             <strong id="msgTitle">Messages</strong>
-            <div style="display:flex;gap:4px;">
-              <button type="button" class="btn btn-sm" id="groupBtn" onclick="openGroupModal()">+ Group</button>
-              <button type="button" class="btn btn-sm" id="hideChatBtn" onclick="toggleChat(true)">Hide</button>
-            </div>
+            <button type="button" class="btn btn-sm" onclick="toggleChat(true)">Hide</button>
           </div>
-
-          <input type="search" id="chatSearch" placeholder="Search users or groups..." oninput="renderThreads()" style="padding:7px 9px;font-size:0.83rem;" />
+          <input type="search" id="chatSearch" placeholder="Search users..." oninput="renderThreads()" style="padding:7px 9px;font-size:0.83rem;" />
           <div id="threads" class="chat-threads"></div>
-
           <div class="chat-bar">
             <span id="chatTitle" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Select chat</span>
-            <div id="callBtns" class="hidden" style="display:flex;gap:4px;">
-              <button type="button" class="btn btn-sm" onclick="openProfile(activeThread?.peerUsername)">Profile</button>
-              <button type="button" class="btn btn-sm" onclick="startCall('Voice Call')">Call</button>
-              <button type="button" class="btn btn-sm" onclick="startCall('Video Call')">Video</button>
-            </div>
+            <button type="button" id="chatProfBtn" class="btn btn-sm hidden" onclick="openProfile(activeThread?.peerUid)">Profile</button>
           </div>
-
           <div id="chatLog" class="chat-log"></div>
-
           <form id="chatForm" style="flex-direction:row;gap:5px;">
-            <input type="file" id="chatFile" class="hidden" onchange="sendFile(event)" />
-            <button type="button" class="btn btn-sm" id="fileBtn" onclick="document.getElementById('chatFile').click()">File</button>
             <input type="text" id="chatInput" placeholder="Write a message..." />
-            <button type="submit" id="sendBtn" class="btn btn-primary btn-sm">Send</button>
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
           </form>
         </div>
-
         <div id="chatClosed" class="hidden" style="text-align:center;">
-          <button type="button" class="btn btn-primary btn-sm" id="showChatBtn" onclick="toggleChat(false)">Show Chats</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="toggleChat(false)">Show Chats</button>
         </div>
       </aside>
     </main>
   </div>
 
-  <!-- Profile Modal -->
+  <!-- Profile / Stalk Modal -->
   <div id="profileModal" class="modal hidden" onclick="closeModal('profileModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="chat-head">
@@ -553,575 +298,326 @@
     </div>
   </div>
 
-  <!-- Group Modal -->
-  <div id="groupModal" class="modal hidden" onclick="closeModal('groupModal')">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="chat-head">
-        <h3 style="margin:0;">Create Group Chat</h3>
-        <button type="button" class="btn btn-sm" onclick="closeModal('groupModal')">Close</button>
-      </div>
-      <form id="groupForm">
-        <input type="text" id="groupName" placeholder="Group chat name" required />
-        <div id="groupMembers" class="stack" style="max-height:180px;overflow-y:auto;"></div>
-        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end;">Create</button>
-      </form>
-    </div>
-  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc,
+      query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <!-- Call Modal -->
-  <div id="callModal" class="modal hidden">
-    <div class="modal-box" style="max-width:320px;text-align:center;">
-      <div id="callType" class="muted"></div>
-      <h3 id="callPeer" style="margin:6px 0;"></h3>
-      <div id="callClock" style="font-size:1.2rem;font-weight:700;color:var(--primary);margin-bottom:14px;">00:00</div>
-      <div style="display:flex;justify-content:center;gap:8px;">
-        <button type="button" class="btn btn-sm" id="muteBtn" onclick="toggleMute()">Mute</button>
-        <button type="button" class="btn btn-sm btn-danger" onclick="endCall()">End</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Legal Modal -->
-  <div id="legalModal" class="modal hidden" onclick="closeModal('legalModal')">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="chat-head">
-        <h3 id="legalTitle" style="margin:0;"></h3>
-        <button type="button" class="btn btn-sm" onclick="closeModal('legalModal')">Close</button>
-      </div>
-      <p id="legalText" class="muted" style="line-height:1.55;margin:0;"></p>
-    </div>
-  </div>
-
-  <script>
-    const DB = {
-      users: "df_users_v2",
-      session: "df_session_v2",
-      posts: "df_posts_v2",
-      msgs: "df_msgs_v2",
-      groups: "df_groups_v2",
-      lang: "df_lang_v2"
+    // I-ILIS NI SA IMONG FIREBASE PROJECT CONFIG
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    const TEXT = {
-      en: {
-        sub: "Sign in or sign up first to view DormFind.",
-        search: "Search dorm, location, or @username...",
-        tabLogin: "Sign In",
-        tabSignup: "Sign Up",
-        loginBtn: "Sign In",
-        signupBtn: "Create Account",
-        createNote: "By clicking Create Account, you accept our Terms & Conditions and Privacy Policy.",
-        profileBtn: "Profile",
-        logoutBtn: "Log Out",
-        mobileBtn: "Mobile Mode",
-        desktopBtn: "Desktop Mode",
-        filtersTitle: "Filters",
-        availOnly: "Available slots only",
-        allGenders: "All genders",
-        allSizes: "All room sizes",
-        allBunks: "All bunk types",
-        msgTitle: "Messages",
-        groupBtn: "+ Group",
-        hideBtn: "Hide",
-        showBtn: "Show Chats",
-        chatPlaceholder: "Write a message...",
-        sendBtn: "Send",
-        fileBtn: "File",
-        postInquiryTitle: "Post Inquiry",
-        inquiryPlaceholder: "Ask about rooms, location, or budget...",
-        inquiryBtn: "Post",
-        ownerTitle: "Owner Property Listing",
-        publishBtn: "Publish Listing",
-        editProfile: "Edit Profile",
-        saveProfile: "Save Profile",
-        profileTitle: "User Profile"
-      },
-      fil: {
-        sub: "Mag-sign in o mag-sign up muna bago makita ang DormFind.",
-        search: "Hanapin ang dorm, lokasyon, o @username...",
-        tabLogin: "Mag-sign In",
-        tabSignup: "Mag-sign Up",
-        loginBtn: "Mag-sign In",
-        signupBtn: "Gumawa ng Account",
-        createNote: "Sa pag-click ng Gumawa ng Account, tinatanggap mo ang aming Terms & Conditions at Privacy Policy.",
-        profileBtn: "Profile",
-        logoutBtn: "Mag-logout",
-        mobileBtn: "Mobile Mode",
-        desktopBtn: "Desktop Mode",
-        filtersTitle: "Mga Filter",
-        availOnly: "Available na slot lang",
-        allGenders: "Lahat ng kasarian",
-        allSizes: "Lahat ng laki ng kwarto",
-        allBunks: "Lahat ng uri ng kama",
-        msgTitle: "Mga Mensahe",
-        groupBtn: "+ Grupo",
-        hideBtn: "Itago",
-        showBtn: "Ipakita ang Chat",
-        chatPlaceholder: "Magpadala ng mensahe...",
-        sendBtn: "Ipadala",
-        fileBtn: "File",
-        postInquiryTitle: "Mag-post ng Tanong",
-        inquiryPlaceholder: "Magtanong tungkol sa kwarto, lokasyon, o budget...",
-        inquiryBtn: "I-post",
-        ownerTitle: "Listing ng May-ari",
-        publishBtn: "I-publish ang Listing",
-        editProfile: "I-edit ang Profile",
-        saveProfile: "I-save ang Profile",
-        profileTitle: "Profile ng User"
-      },
-      bis: {
-        sub: "Mag-sign in o mag-sign up una sa dili pa makita ang DormFind.",
-        search: "Pangitaa ang dorm, lugar, o @username...",
-        tabLogin: "Mag-sign In",
-        tabSignup: "Mag-sign Up",
-        loginBtn: "Mag-sign In",
-        signupBtn: "Paghimo og Account",
-        createNote: "Sa pag-click sa Paghimo og Account, gidawat nimo ang among Terms & Conditions ug Privacy Policy.",
-        profileBtn: "Profile",
-        logoutBtn: "Mag-logout",
-        mobileBtn: "Mobile Mode",
-        desktopBtn: "Desktop Mode",
-        filtersTitle: "Mga Filter",
-        availOnly: "Available nga slot ra",
-        allGenders: "Tanan nga gender",
-        allSizes: "Tanan nga gidak-on sa kwarto",
-        allBunks: "Tanan nga klase sa kama",
-        msgTitle: "Mga Mensahe",
-        groupBtn: "+ Grupo",
-        hideBtn: "Itago",
-        showBtn: "Ipakita ang Chat",
-        chatPlaceholder: "Pag-type og mensahe...",
-        sendBtn: "Ipadala",
-        fileBtn: "File",
-        postInquiryTitle: "Mag-post og Pangutana",
-        inquiryPlaceholder: "Mangutana bahin sa kwarto, lugar, o budget...",
-        inquiryBtn: "I-post",
-        ownerTitle: "Listing sa Tag-iya",
-        publishBtn: "I-post ang Listing",
-        editProfile: "I-edit ang Profile",
-        saveProfile: "I-save ang Profile",
-        profileTitle: "Profile sa User"
-      }
-    };
-
-    const SEED_PROFILES = {
-      sunrise_bh: {
-        username: "sunrise_bh",
-        name: "Ate Marites Santos",
-        role: "owner",
-        email: "sunrise.bh@example.com",
-        location: "Ampayon, Butuan City",
-        contact: "0917-000-0000",
-        bio: "Boarding house owner near campus. Clean rooms, quiet study hours, and transparent lease terms.",
-        acceptedLegalAt: "2026-01-01T00:00:00.000Z"
-      }
-    };
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-    const read = (k, d) => {
-      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; }
-    };
-    const write = (k, v) => {
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
-    };
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const initials = (name) => String(name || "DF").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "DF";
 
     let me = null;
+    let usersMap = {};
+    let posts = [];
+    let openComments = {};
     let activeThread = null;
-    let callTimer = null;
-    let callSec = 0;
+    let unsubPosts = null;
+    let unsubUsers = null;
+    let unsubMsgs = null;
 
-    function seed() {
-      if (!read(DB.posts, null)) {
-        write(DB.posts, [{
-          id: "seed-1",
-          kind: "listing",
-          user: "sunrise_bh",
-          name: "Ate Marites Santos",
-          role: "owner",
-          propName: "Sunrise Student Boarding House",
-          propType: "Boarding House",
-          address: "Ampayon, Butuan City",
-          price: 2200,
-          gender: "Girls Only",
-          size: 4,
-          slots: 2,
-          bunk: "Lower Bunk",
-          contract: "6 months, 1 advance + 1 deposit",
-          rules: "Curfew 10 PM.",
-          inc: ["Aircon", "Free Water", "Wi-Fi"]
-        }]);
-      }
-    }
-
-    function setText(id, val) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
-    }
-
-    function applyLang(lang) {
-      const l = TEXT[lang] ? lang : "en";
-      const t = TEXT[l];
-      write(DB.lang, l);
-
-      const la = document.getElementById("langAuth");
-      const lb = document.getElementById("langApp");
-      if (la) la.value = l;
-      if (lb) lb.value = l;
-
-      setText("authSubtitle", t.sub);
-      setText("tabLogin", t.tabLogin);
-      setText("tabSignup", t.tabSignup);
-      setText("loginBtn", t.loginBtn);
-      setText("signupBtn", t.signupBtn);
-      setText("createAccountNote", t.createNote);
-      setText("profileBtn", t.profileBtn);
-      setText("logoutBtn", t.logoutBtn);
-      setText("filtersTitle", t.filtersTitle);
-      setText("availOnlyLabel", t.availOnly);
-      setText("msgTitle", t.msgTitle);
-      setText("groupBtn", t.groupBtn);
-      setText("hideChatBtn", t.hideBtn);
-      setText("showChatBtn", t.showBtn);
-      setText("fileBtn", t.fileBtn);
-      setText("sendBtn", t.sendBtn);
-      setText("renterBoxTitle", t.postInquiryTitle);
-      setText("inquirySubmitBtn", t.inquiryBtn);
-      setText("ownerBoxTitle", t.ownerTitle);
-      setText("publishBtn", t.publishBtn);
-      setText("profileModalTitle", t.profileTitle);
-
-      const sf = document.getElementById("searchFeed");
-      if (sf) sf.placeholder = t.search;
-      const ci = document.getElementById("chatInput");
-      if (ci) ci.placeholder = t.chatPlaceholder;
-      const it = document.getElementById("inquiryText");
-      if (it) it.placeholder = t.inquiryPlaceholder;
-
-      const fg = document.querySelector("#fGender option[value='']");
-      const fs = document.querySelector("#fSize option[value='']");
-      const fb = document.querySelector("#fBunk option[value='']");
-      if (fg) fg.textContent = t.allGenders;
-      if (fs) fs.textContent = t.allSizes;
-      if (fb) fb.textContent = t.allBunks;
-
-      const isMobile = document.body.classList.contains("mobile-mode");
-      setText("modeBtn", isMobile ? t.desktopBtn : t.mobileBtn);
-      if (me) renderMeCard();
-    }
-
-    function setTab(tab) {
+    window.setTab = (tab) => {
       const isLogin = tab === "login";
-      document.getElementById("tabLogin").classList.toggle("active", isLogin);
-      document.getElementById("tabSignup").classList.toggle("active", !isLogin);
-      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
-      document.getElementById("signupForm").classList.toggle("hidden", isLogin);
-      document.getElementById("authError").textContent = "";
+      tabLogin.classList.toggle("active", isLogin);
+      tabSignup.classList.toggle("active", !isLogin);
+      loginForm.classList.toggle("hidden", !isLogin);
+      signupForm.classList.toggle("hidden", isLogin);
+      authError.textContent = "";
+    };
+
+    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
+    window.toggleMode = () => document.body.classList.toggle("mobile-mode");
+    window.toggleChat = (hide) => {
+      chatOpen.classList.toggle("hidden", hide);
+      chatClosed.classList.toggle("hidden", !hide);
+      layout.classList.toggle("chat-hidden", hide);
+    };
+
+    window.logout = async () => {
+      await signOut(auth);
+      activeThread = null;
+    };
+
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.textContent = "";
+      const name = signupName.value.trim();
+      const username = signupUsername.value.trim().toLowerCase().replace(/^@+/, "");
+      const email = signupEmail.value.trim().toLowerCase();
+      const password = signupPassword.value;
+      const role = signupRole.value;
+      const location = signupLocation.value.trim();
+
+      if (!name) return (authError.textContent = "Please enter your full name.");
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) return (authError.textContent = "Invalid @username (3-20 chars, a-z, 0-9, _).");
+      if (!EMAIL_REGEX.test(email)) return (authError.textContent = "Please enter a valid email.");
+      if (password.length < 6) return (authError.textContent = "Password must be at least 6 characters.");
+      if (!agreeTerms.checked) return (authError.textContent = "Please agree to Terms & Privacy.");
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          uid: cred.user.uid, name, username, email, role, location, contact: "", bio: "", createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        authError.textContent = err.message || "Sign up failed.";
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.textContent = "";
+      const email = loginEmail.value.trim().toLowerCase();
+      const password = loginPassword.value;
+      if (!EMAIL_REGEX.test(email)) return (authError.textContent = "Please enter a valid email.");
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        authError.textContent = err.message || "Sign in failed.";
+      }
+    });
+
+    function startListeners() {
+      if (unsubUsers) unsubUsers();
+      if (unsubPosts) unsubPosts();
+
+      unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+        usersMap = {};
+        snap.forEach((d) => { usersMap[d.id] = d.data(); });
+        if (me && usersMap[me.uid]) me = usersMap[me.uid];
+        renderMeCard();
+        renderThreads();
+        renderFeed();
+      });
+
+      unsubPosts = onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
+        posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderFeed();
+      });
     }
 
-    function openModal(id) {
-      if (id === "terms") {
-        document.getElementById("legalTitle").textContent = "Terms & Conditions";
-        document.getElementById("legalText").textContent = "By creating an account on DormFind, you accept these Terms & Conditions: keep room details accurate, never duplicate usernames, and verify contracts before paying.";
-        document.getElementById("legalModal").classList.remove("hidden");
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        me = null;
+        document.body.classList.remove("is-authed");
         return;
       }
-      if (id === "privacy") {
-        document.getElementById("legalTitle").textContent = "Privacy Policy";
-        document.getElementById("legalText").textContent = "By creating an account on DormFind, you accept this Privacy Policy: accounts, profiles, and chats are stored locally in this browser prototype until connected to Firebase.";
-        document.getElementById("legalModal").classList.remove("hidden");
-        return;
-      }
-      document.getElementById(id).classList.remove("hidden");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
-    }
-
-    function getUserProfile(username) {
-      if (!username) return null;
-      const u = read(DB.users, []).find((x) => x.username === username);
-      if (u) return u;
-      return SEED_PROFILES[username] || null;
-    }
+      const snap = await getDoc(doc(db, "users", user.uid));
+      me = snap.exists() ? snap.data() : { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
+      document.body.classList.add("is-authed");
+      ownerBox.classList.toggle("hidden", me.role !== "owner");
+      renterBox.classList.toggle("hidden", me.role === "owner");
+      startListeners();
+    });
 
     function renderMeCard() {
-      if (!me) {
-        document.getElementById("meCard").innerHTML = "";
-        return;
-      }
-      const l = read(DB.lang, "en");
-      const t = TEXT[l] || TEXT.en;
+      if (!me) return;
       const badge = me.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
-      document.getElementById("meCard").innerHTML = `
+      meCard.innerHTML = `
         <div class="profile-head">
           <div class="avatar">${esc(initials(me.name))}</div>
-          <div style="min-width:0;">
-            <div><strong>${esc(me.name)}</strong> ${badge}</div>
-            <div class="muted">@${esc(me.username)}</div>
-          </div>
+          <div><div><strong>${esc(me.name)}</strong> ${badge}</div><div class="muted">@${esc(me.username)}</div></div>
         </div>
         <div class="profile-meta">
           <div><strong>Location:</strong> ${esc(me.location || "Not set")}</div>
           <div><strong>Bio:</strong> ${esc(me.bio || "No bio yet.")}</div>
         </div>
-        <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" onclick="openEditProfile()">${t.editProfile}</button>
-          <button type="button" class="btn btn-sm btn-danger" onclick="logout()">${t.logoutBtn}</button>
+        <div style="display:flex;gap:6px;margin-top:9px;">
+          <button type="button" class="btn btn-sm" onclick="openEditProfile()">Edit Profile</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="logout()">Log Out</button>
         </div>
       `;
     }
 
-    function openProfile(username) {
-      const u = getUserProfile(username);
-      if (!u) return;
-      const l = read(DB.lang, "en");
-      const t = TEXT[l] || TEXT.en;
-      const badge = u.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
-      const isMe = me && u.username === me.username;
-      const dmBtn = !isMe ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeModal('profileModal');openDM('${esc(u.username)}')">Message</button>` : "";
-      const editBtn = isMe ? `<button type="button" class="btn btn-sm" onclick="openEditProfile()">${t.editProfile}</button>` : "";
-      const logoutBtn = isMe ? `<button type="button" class="btn btn-sm btn-danger" onclick="closeModal('profileModal');logout()">${t.logoutBtn}</button>` : "";
-
-      document.getElementById("profileModalBody").innerHTML = `
-        <div class="profile-head">
-          <div class="avatar">${esc(initials(u.name))}</div>
-          <div>
-            <div style="font-size:1.05rem;font-weight:700;">${esc(u.name)} ${badge}</div>
-            <div class="muted">@${esc(u.username)}</div>
-          </div>
-        </div>
-        <div class="profile-meta" style="margin-top:12px;">
-          <div><strong>Role:</strong> ${esc(u.role.toUpperCase())}</div>
-          <div><strong>Location:</strong> ${esc(u.location || "Not set")}</div>
-          <div><strong>Contact:</strong> ${esc(u.contact || "Not provided")}</div>
-          <div><strong>Bio:</strong> ${esc(u.bio || "No bio yet.")}</div>
-          <div><strong>Legal Accepted:</strong> ${u.acceptedLegalAt ? "Yes" : "Pending"}</div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">${dmBtn}${editBtn}${logoutBtn}</div>
-      `;
-      openModal("profileModal");
-    }
-
-    function openEditProfile() {
+    window.openEditProfile = () => {
       if (!me) return;
-      const l = read(DB.lang, "en");
-      const t = TEXT[l] || TEXT.en;
-      document.getElementById("profileModalBody").innerHTML = `
+      profileModalTitle.textContent = "Edit Profile";
+      profileModalBody.innerHTML = `
         <form id="editProfileForm">
-          <label class="muted">Full Name</label>
-          <input type="text" id="epName" value="${esc(me.name)}" required />
-          <label class="muted">Location / Area</label>
-          <input type="text" id="epLocation" value="${esc(me.location || "")}" placeholder="e.g. Ampayon, Butuan City" />
-          <label class="muted">Contact Number or Link</label>
-          <input type="text" id="epContact" value="${esc(me.contact || "")}" placeholder="e.g. 09XX-XXX-XXXX" />
-          <label class="muted">Bio</label>
-          <textarea id="epBio" rows="3" placeholder="Short info about you or your dorm...">${esc(me.bio || "")}</textarea>
-          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
-            <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('profileModal');logout()">${t.logoutBtn}</button>
-            <button type="submit" class="btn btn-primary btn-sm">${t.saveProfile}</button>
+          <input type="text" id="epName" value="${esc(me.name)}" placeholder="Full Name" required />
+          <input type="text" id="epLocation" value="${esc(me.location || "")}" placeholder="Location / Area" />
+          <input type="text" id="epContact" value="${esc(me.contact || "")}" placeholder="Contact Number / FB Link" />
+          <textarea id="epBio" rows="3" placeholder="Bio">${esc(me.bio || "")}</textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('profileModal');logout()">Log Out</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
           </div>
         </form>
       `;
       openModal("profileModal");
 
-      document.getElementById("editProfileForm").addEventListener("submit", (e) => {
+      editProfileForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const users = read(DB.users, []);
-        const idx = users.findIndex((x) => x.username === me.username);
-        me.name = document.getElementById("epName").value.trim() || me.name;
-        me.location = document.getElementById("epLocation").value.trim();
-        me.contact = document.getElementById("epContact").value.trim();
-        me.bio = document.getElementById("epBio").value.trim();
-        if (idx >= 0) users[idx] = me;
-        write(DB.users, users);
+        await updateDoc(doc(db, "users", me.uid), {
+          name: epName.value.trim() || me.name,
+          location: epLocation.value.trim(),
+          contact: epContact.value.trim(),
+          bio: epBio.value.trim()
+        });
         closeModal("profileModal");
-        renderMeCard();
-        renderFeed();
       });
-    }
+    };
 
-    function syncGate() {
-      const authed = Boolean(me);
-      document.body.classList.toggle("is-authed", authed);
+    window.openProfile = (uid) => {
+      const u = usersMap[uid];
+      if (!u) return;
+      const badge = u.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
+      const userPosts = posts.filter((p) => p.authorUid === uid);
+      const isMe = me && uid === me.uid;
 
-      if (!authed) {
-        document.getElementById("meCard").innerHTML = "";
-        document.getElementById("feed").innerHTML = "";
-        document.getElementById("threads").innerHTML = "";
-        document.getElementById("chatLog").innerHTML = "";
-        return;
-      }
+      profileModalTitle.textContent = `@${u.username} Profile`;
+      profileModalBody.innerHTML = `
+        <div class="profile-head">
+          <div class="avatar">${esc(initials(u.name))}</div>
+          <div>
+            <div style="font-size:1.06rem;font-weight:700;">${esc(u.name)} ${badge}</div>
+            <div class="muted">@${esc(u.username)}</div>
+          </div>
+        </div>
+        <div class="profile-meta" style="margin-top:10px;">
+          <div><strong>Location:</strong> ${esc(u.location || "Not set")}</div>
+          <div><strong>Contact:</strong> ${esc(u.contact || "Not provided")}</div>
+          <div><strong>Bio:</strong> ${esc(u.bio || "No bio yet.")}</div>
+        </div>
+        <div style="display:flex;gap:8px;margin:12px 0;">
+          ${!isMe ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeModal('profileModal');openDM('${esc(u.uid)}')">Message</button>` : ""}
+          ${isMe ? `<button type="button" class="btn btn-sm" onclick="openEditProfile()">Edit Profile</button>` : ""}
+          ${isMe ? `<button type="button" class="btn btn-sm btn-danger" onclick="closeModal('profileModal');logout()">Log Out</button>` : ""}
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
+        <strong>Posts by @${esc(u.username)} (${userPosts.length})</strong>
+        <div class="stack" style="margin-top:8px;">
+          ${userPosts.length ? userPosts.map((p) => `
+            <div class="card" style="padding:10px;">
+              ${p.kind === "listing"
+                ? `<div><strong>${esc(p.propName)}</strong> ${p.unavailable ? '<span class="badge-unavail">UNAVAILABLE</span>' : ''}</div><div class="muted">₱${Number(p.price).toLocaleString()}/mo · ${esc(p.address)}</div>`
+                : `<div>${esc(p.text)}</div>`}
+            </div>
+          `).join("") : '<div class="muted">No posts yet.</div>'}
+        </div>
+      `;
+      openModal("profileModal");
+    };
 
-      renderMeCard();
-      document.getElementById("ownerBox").classList.toggle("hidden", me.role !== "owner");
-      document.getElementById("renterBox").classList.toggle("hidden", me.role === "owner");
-      renderFeed();
-      renderThreads();
-      renderChat();
-    }
-
-    document.getElementById("signupForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const err = document.getElementById("authError");
-      const name = document.getElementById("signupName").value.trim();
-      const username = document.getElementById("signupUsername").value.trim().toLowerCase().replace(/^@+/, "");
-      const email = document.getElementById("signupEmail").value.trim().toLowerCase();
-      const password = document.getElementById("signupPassword").value;
-      const role = document.getElementById("signupRole").value;
-      const location = document.getElementById("signupLocation").value.trim();
-      const agreed = document.getElementById("agreeTerms").checked;
-
-      if (!name) {
-        err.textContent = "Please enter your full name.";
-        return;
-      }
-      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-        err.textContent = "Invalid @username format (3-20 chars, a-z, 0-9, _).";
-        return;
-      }
-      if (!EMAIL_REGEX.test(email)) {
-        err.textContent = "Please enter a valid email address (e.g. name@gmail.com).";
-        return;
-      }
-      if (password.length < 6) {
-        err.textContent = "Password must be at least 6 characters.";
-        return;
-      }
-      if (!agreed) {
-        err.textContent = "Please accept the Terms & Conditions and Privacy Policy.";
-        return;
-      }
-
-      const users = read(DB.users, []);
-      if (users.some((u) => u.username === username)) {
-        err.textContent = "Username is already taken.";
-        return;
-      }
-      if (users.some((u) => u.email === email)) {
-        err.textContent = "Email is already registered.";
-        return;
-      }
-
-      const user = { name, username, email, password, role, location, contact: "", bio: "", acceptedLegalAt: new Date().toISOString() };
-      users.push(user);
-      write(DB.users, users);
-      write(DB.session, username);
-      err.textContent = "";
-      me = user;
-      syncGate();
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const err = document.getElementById("authError");
-      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-      const password = document.getElementById("loginPassword").value;
-
-      if (!EMAIL_REGEX.test(email)) {
-        err.textContent = "Please enter a valid email address.";
-        return;
-      }
-      if (!password) {
-        err.textContent = "Please enter your password.";
-        return;
-      }
-
-      const users = read(DB.users, []);
-      const user = users.find((u) => u.email === email && u.password === password);
-      if (!user) {
-        err.textContent = "No account found or wrong email/password. Sign up first.";
-        return;
-      }
-
-      write(DB.session, user.username);
-      err.textContent = "";
-      me = user;
-      syncGate();
-    });
-
-    function logout() {
-      localStorage.removeItem(DB.session);
-      me = null;
-      activeThread = null;
-      syncGate();
-    }
-
-    function toggleMode() {
-      document.body.classList.toggle("mobile-mode");
-      applyLang(read(DB.lang, "en"));
-    }
-
-    function toggleChat(hide) {
-      document.getElementById("chatOpen").classList.toggle("hidden", hide);
-      document.getElementById("chatClosed").classList.toggle("hidden", !hide);
-      document.getElementById("layout").classList.toggle("chat-hidden", hide);
-    }
-
-    document.getElementById("listingForm").addEventListener("submit", (e) => {
+    listingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!me || me.role !== "owner") return;
       const inc = [...document.querySelectorAll(".inc:checked")].map((x) => x.value);
-      const posts = read(DB.posts, []);
-      posts.unshift({
-        id: "p-" + Date.now(),
+      await addDoc(collection(db, "posts"), {
         kind: "listing",
-        user: me.username,
-        name: me.name,
-        role: "owner",
-        propName: document.getElementById("lName").value.trim(),
-        propType: document.getElementById("lType").value,
-        address: document.getElementById("lAddress").value.trim(),
-        price: Number(document.getElementById("lPrice").value),
-        gender: document.getElementById("lGender").value,
-        size: Number(document.getElementById("lSize").value),
-        slots: Number(document.getElementById("lSlots").value),
-        bunk: document.getElementById("lBunk").value,
-        contract: document.getElementById("lContract").value.trim(),
-        rules: document.getElementById("lRules").value.trim(),
-        inc
+        authorUid: me.uid,
+        authorName: me.name,
+        authorUsername: me.username,
+        authorRole: "owner",
+        propName: lName.value.trim(),
+        propType: lType.value,
+        address: lAddress.value.trim(),
+        price: Number(lPrice.value),
+        gender: lGender.value,
+        size: Number(lSize.value),
+        slots: Number(lSlots.value),
+        bunk: lBunk.value,
+        contract: lContract.value.trim(),
+        rules: lRules.value.trim(),
+        inc,
+        unavailable: false,
+        likes: [],
+        shares: 0,
+        comments: [],
+        createdAt: serverTimestamp()
       });
-      write(DB.posts, posts);
       e.target.reset();
-      renderFeed();
     });
 
-    document.getElementById("inquiryForm").addEventListener("submit", (e) => {
+    inquiryForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!me) return;
-      const posts = read(DB.posts, []);
-      posts.unshift({
-        id: "p-" + Date.now(),
+      await addDoc(collection(db, "posts"), {
         kind: "inquiry",
-        user: me.username,
-        name: me.name,
-        role: me.role,
-        text: document.getElementById("inquiryText").value.trim()
+        authorUid: me.uid,
+        authorName: me.name,
+        authorUsername: me.username,
+        authorRole: me.role,
+        text: inquiryText.value.trim(),
+        likes: [],
+        shares: 0,
+        comments: [],
+        createdAt: serverTimestamp()
       });
-      write(DB.posts, posts);
       e.target.reset();
-      renderFeed();
     });
 
-    function sizeLabel(n) {
-      n = Number(n);
-      return n === 1 ? "Solo Room (1)" : `Good for ${n}`;
-    }
+    window.toggleLike = async (postId) => {
+      if (!me) return;
+      const p = posts.find((x) => x.id === postId);
+      if (!p) return;
+      const ref = doc(db, "posts", postId);
+      const liked = (p.likes || []).includes(me.uid);
+      await updateDoc(ref, { likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid) });
+    };
+
+    window.sharePost = async (postId) => {
+      const p = posts.find((x) => x.id === postId);
+      if (!p) return;
+      const shareUrl = `${location.origin}${location.pathname}?post=${encodeURIComponent(postId)}`;
+      try { await navigator.clipboard.writeText(shareUrl); } catch {}
+      await updateDoc(doc(db, "posts", postId), { shares: Number(p.shares || 0) + 1 });
+      alert("Post link copied!");
+    };
+
+    window.toggleComments = (postId) => {
+      openComments[postId] = !openComments[postId];
+      renderFeed();
+    };
+
+    window.addComment = async (e, postId) => {
+      e.preventDefault();
+      if (!me) return;
+      const inp = document.getElementById(`cinput-${postId}`);
+      const text = inp.value.trim();
+      if (!text) return;
+      await updateDoc(doc(db, "posts", postId), {
+        comments: arrayUnion({ uid: me.uid, username: me.username, text, at: Date.now() })
+      });
+      inp.value = "";
+      openComments[postId] = true;
+    };
+
+    window.toggleUnavailable = async (postId, current) => {
+      const p = posts.find((x) => x.id === postId);
+      if (!me || !p || p.authorUid !== me.uid) return;
+      await updateDoc(doc(db, "posts", postId), { unavailable: !current });
+    };
 
     function renderFeed() {
       if (!me) return;
-      const q = document.getElementById("searchFeed").value.trim().toLowerCase();
-      const avail = document.getElementById("fAvail").checked;
-      const gender = document.getElementById("fGender").value;
-      const size = document.getElementById("fSize").value;
-      const bunk = document.getElementById("fBunk").value;
+      const q = searchFeed.value.trim().toLowerCase();
+      const availOnly = fAvail.checked;
+      const gender = fGender.value;
+      const size = fSize.value;
+      const bunk = fBunk.value;
 
-      const items = read(DB.posts, []).filter((p) => {
+      const filtered = posts.filter((p) => {
         if (p.kind === "listing") {
-          if (avail && Number(p.slots) <= 0) return false;
+          if (availOnly && (p.unavailable || Number(p.slots) <= 0)) return false;
           if (gender && p.gender !== gender) return false;
           if (bunk && p.bunk !== bunk) return false;
           if (size) {
@@ -1130,186 +626,108 @@
           }
         }
         if (!q) return true;
-        return `${p.propName || ""} ${p.address || ""} ${p.user || ""} ${p.text || ""}`.toLowerCase().includes(q);
+        return `${p.propName || ""} ${p.address || ""} ${p.authorUsername || ""} ${p.text || ""}`.toLowerCase().includes(q);
       });
 
-      document.getElementById("feed").innerHTML = items.length ? items.map((p) => {
-        const badge = p.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
-        const profBtn = `<button type="button" class="btn btn-sm" onclick="openProfile('${esc(p.user)}')">Profile</button>`;
-        const msgBtn = p.user !== me.username ? `<button type="button" class="btn btn-sm" onclick="openDM('${esc(p.user)}')">Message</button>` : "";
-        if (p.kind === "inquiry") {
-          return `<article class="card"><div class="chat-head"><div><strong>${esc(p.name)}</strong> ${badge} <span class="muted">@${esc(p.user)}</span></div><div style="display:flex;gap:4px;">${profBtn}${msgBtn}</div></div><p style="margin:0;">${esc(p.text)}</p></article>`;
-        }
+      feed.innerHTML = filtered.length ? filtered.map((p) => {
+        const author = usersMap[p.authorUid] || { name: p.authorName, username: p.authorUsername, role: p.authorRole };
+        const badge = author.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
+        const unavailBadge = p.kind === "listing" && p.unavailable ? '<span class="badge-unavail">UNAVAILABLE</span>' : '';
+        const liked = (p.likes || []).includes(me.uid);
+        const comments = p.comments || [];
+        const isOwnerPost = p.kind === "listing" && p.authorUid === me.uid;
+
         return `
           <article class="card">
             <div class="chat-head">
               <div>
-                <div style="font-weight:700;">${esc(p.propName)}</div>
-                <div class="muted">${esc(p.propType)} · ${esc(p.address)}</div>
-                <div class="muted">By <strong>${esc(p.name)}</strong> ${badge} @${esc(p.user)}</div>
+                <button type="button" class="link-btn" style="text-decoration:none;color:inherit;font-weight:700;" onclick="openProfile('${esc(p.authorUid)}')">${esc(author.name)}</button>
+                ${badge} ${unavailBadge}
+                <div class="muted">@${esc(author.username)} ${p.kind === "listing" ? `· ${esc(p.propType)} · ${esc(p.address)}` : ""}</div>
               </div>
               <div style="text-align:right;">
-                <div style="font-weight:800;color:var(--primary);">₱${Number(p.price).toLocaleString()}/mo</div>
-                <div style="margin-top:5px;display:flex;gap:4px;justify-content:flex-end;">${profBtn}${msgBtn}</div>
+                ${p.kind === "listing" ? `<div style="font-weight:800;color:var(--primary);">₱${Number(p.price).toLocaleString()}/mo</div>` : ""}
+                <div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end;">
+                  ${isOwnerPost ? `<button type="button" class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}', ${Boolean(p.unavailable)})">${p.unavailable ? "Mark Available" : "Mark Unavailable"}</button>` : ""}
+                  ${p.authorUid !== me.uid ? `<button type="button" class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}
+                </div>
               </div>
             </div>
-            <div class="meta-grid">
-              <div><strong>Gender:</strong> ${esc(p.gender)}</div>
-              <div><strong>Bunk:</strong> ${esc(p.bunk)}</div>
-              <div><strong>Room:</strong> ${esc(sizeLabel(p.size))}</div>
-              <div><strong>Slots left:</strong> ${esc(p.slots)}</div>
+
+            ${p.kind === "inquiry"
+              ? `<p style="margin:6px 0 0;">${esc(p.text)}</p>`
+              : `
+                <div style="font-weight:700;margin-top:4px;">${esc(p.propName)}</div>
+                <div class="meta-grid">
+                  <div><strong>Gender:</strong> ${esc(p.gender)}</div>
+                  <div><strong>Bunk:</strong> ${esc(p.bunk)}</div>
+                  <div><strong>Room:</strong> ${Number(p.size) === 1 ? "Solo Room (1)" : `Good for ${p.size}`}</div>
+                  <div><strong>Slots left:</strong> ${p.unavailable ? 0 : esc(p.slots)}</div>
+                </div>
+                <div class="chips">${(p.inc || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+                <div style="font-size:0.85rem;"><strong>Contract:</strong> ${esc(p.contract)}</div>
+                <div style="font-size:0.85rem;"><strong>Rules:</strong> ${esc(p.rules)}</div>
+              `
+            }
+
+            <div class="post-actions">
+              <button type="button" class="post-action-btn ${liked ? "liked" : ""}" onclick="toggleLike('${esc(p.id)}')">Like (${(p.likes || []).length})</button>
+              <button type="button" class="post-action-btn" onclick="toggleComments('${esc(p.id)}')">Comment (${comments.length})</button>
+              <button type="button" class="post-action-btn" onclick="sharePost('${esc(p.id)}')">Share (${Number(p.shares || 0)})</button>
             </div>
-            <div class="chips">${(p.inc || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
-            <div style="font-size:0.86rem;"><strong>Contract:</strong> ${esc(p.contract)}</div>
-            <div style="font-size:0.86rem;margin-top:3px;"><strong>Rules:</strong> ${esc(p.rules)}</div>
+
+            <div class="comments-box ${openComments[p.id] ? "" : "hidden"}">
+              ${comments.map((c) => `<div class="comment-item"><strong>@${esc(c.username)}:</strong> ${esc(c.text)}</div>`).join("")}
+              <form onsubmit="addComment(event, '${esc(p.id)}')" style="flex-direction:row;gap:5px;">
+                <input type="text" id="cinput-${esc(p.id)}" placeholder="Write a comment..." required />
+                <button type="submit" class="btn btn-sm btn-primary">Send</button>
+              </form>
+            </div>
           </article>
         `;
-      }).join("") : '<div class="card muted">No matches.</div>';
-    }
-
-    function directory() {
-      const list = read(DB.users, []).map((u) => ({ username: u.username, name: u.name, role: u.role }));
-      if (!list.some((u) => u.username === "sunrise_bh")) list.push({ username: "sunrise_bh", name: "Ate Marites Santos", role: "owner" });
-      return list.filter((u) => me && u.username !== me.username);
+      }).join("") : '<div class="card muted">No posts yet.</div>';
     }
 
     function dmId(a, b) { return "dm__" + [a, b].sort().join("__"); }
 
     function renderThreads() {
       if (!me) return;
-      const q = document.getElementById("chatSearch").value.trim().toLowerCase();
-      const groups = read(DB.groups, []).filter((g) => g.members.includes(me.username) && (!q || g.name.toLowerCase().includes(q)));
-      const users = directory().filter((u) => !q || u.username.includes(q) || u.name.toLowerCase().includes(q));
-
-      const out = [
-        ...groups.map((g) => `<button type="button" class="thread-btn ${activeThread?.id === g.id ? "active" : ""}" onclick="pickThread('group','${esc(g.id)}','${esc(g.name)}',null)"><span>Group: ${esc(g.name)}</span><span class="muted">${g.members.length}</span></button>`),
-        ...users.map((u) => {
-          const id = dmId(me.username, u.username);
-          return `<button type="button" class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="pickThread('dm','${esc(id)}','@${esc(u.username)}','${esc(u.username)}')"><span>@${esc(u.username)}</span><span class="muted">${u.role}</span></button>`;
-        })
-      ];
-      document.getElementById("threads").innerHTML = out.join("") || '<div class="muted">No chats found.</div>';
+      const q = chatSearch.value.trim().toLowerCase();
+      const peers = Object.values(usersMap).filter((u) => u.uid !== me.uid && (!q || u.username.includes(q) || u.name.toLowerCase().includes(q)));
+      threads.innerHTML = peers.length ? peers.map((u) => {
+        const id = dmId(me.uid, u.uid);
+        return `<button type="button" class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="openDM('${esc(u.uid)}')"><span>@${esc(u.username)}</span><span class="muted">${esc(u.role)}</span></button>`;
+      }).join("") : '<div class="muted">No other users yet.</div>';
     }
 
-    function openDM(username) {
+    window.openDM = (peerUid) => {
+      const peer = usersMap[peerUid];
+      if (!peer || !me) return;
       toggleChat(false);
-      pickThread("dm", dmId(me.username, username), "@" + username, username);
-    }
-
-    function pickThread(type, id, label, peerUsername) {
-      activeThread = { type, id, label, peerUsername };
+      activeThread = { id: dmId(me.uid, peerUid), label: `@${peer.username}`, peerUid };
+      chatTitle.textContent = activeThread.label;
+      chatProfBtn.classList.remove("hidden");
       renderThreads();
-      renderChat();
-    }
 
-    function renderChat() {
-      const title = document.getElementById("chatTitle");
-      const calls = document.getElementById("callBtns");
-      const log = document.getElementById("chatLog");
-      if (!me || !activeThread) {
-        title.textContent = "Select chat";
-        calls.classList.add("hidden");
-        log.innerHTML = "";
-        return;
-      }
-      title.textContent = activeThread.label;
-      calls.classList.remove("hidden");
-      const msgs = read(DB.msgs, {})[activeThread.id] || [];
-      log.innerHTML = msgs.map((m) => {
-        const isMe = m.sender === me.username;
-        const who = activeThread.type === "group" && !isMe ? `<div class="bubble-who">@${esc(m.sender)}</div>` : "";
-        let body = m.text ? `<div>${esc(m.text)}</div>` : "";
-        if (m.fileData && m.fileType?.startsWith("image/")) body += `<img src="${m.fileData}" alt="${esc(m.fileName)}" />`;
-        else if (m.fileData) body += `<a href="${m.fileData}" download="${esc(m.fileName)}" style="color:inherit;font-size:0.78rem;">${esc(m.fileName)}</a>`;
-        return `<div class="bubble ${isMe ? "me" : "them"}">${who}${body}</div>`;
-      }).join("");
-      log.scrollTop = log.scrollHeight;
-    }
+      if (unsubMsgs) unsubMsgs();
+      unsubMsgs = onSnapshot(query(collection(db, "chats", activeThread.id, "messages"), orderBy("createdAt", "asc")), (snap) => {
+        chatLog.innerHTML = snap.docs.map((d) => {
+          const m = d.data();
+          return `<div class="bubble ${m.senderUid === me.uid ? "me" : "them"}">${esc(m.text)}</div>`;
+        }).join("");
+        chatLog.scrollTop = chatLog.scrollHeight;
+      });
+    };
 
-    function pushMsg(data) {
-      if (!me || !activeThread) return;
-      const msgs = read(DB.msgs, {});
-      msgs[activeThread.id] = msgs[activeThread.id] || [];
-      msgs[activeThread.id].push({ sender: me.username, ...data });
-      write(DB.msgs, msgs);
-      renderChat();
-    }
-
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
+    chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const inp = document.getElementById("chatInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      pushMsg({ text });
-      inp.value = "";
+      const text = chatInput.value.trim();
+      if (!text || !me || !activeThread) return;
+      await addDoc(collection(db, "chats", activeThread.id, "messages"), {
+        senderUid: me.uid, text, createdAt: serverTimestamp()
+      });
+      chatInput.value = "";
     });
-
-    function sendFile(ev) {
-      const f = ev.target.files?.[0];
-      if (!f || !activeThread) return;
-      const r = new FileReader();
-      r.onload = () => pushMsg({ fileName: f.name, fileType: f.type, fileData: r.result });
-      r.readAsDataURL(f);
-      ev.target.value = "";
-    }
-
-    function openGroupModal() {
-      document.getElementById("groupMembers").innerHTML = directory().map((u) =>
-        `<label class="check"><input type="checkbox" class="gm" value="${esc(u.username)}" /><span>${esc(u.name)} (@${esc(u.username)})</span></label>`
-      ).join("") || '<div class="muted">No other users yet.</div>';
-      openModal("groupModal");
-    }
-
-    document.getElementById("groupForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("groupName").value.trim();
-      const members = [...new Set([me.username, ...[...document.querySelectorAll(".gm:checked")].map((x) => x.value)])];
-      const groups = read(DB.groups, []);
-      const g = { id: "grp-" + Date.now(), name, members };
-      groups.unshift(g);
-      write(DB.groups, groups);
-      e.target.reset();
-      closeModal("groupModal");
-      pickThread("group", g.id, g.name, null);
-    });
-
-    function startCall(type) {
-      if (!activeThread) return;
-      callSec = 0;
-      document.getElementById("callType").textContent = type;
-      document.getElementById("callPeer").textContent = activeThread.label;
-      document.getElementById("callClock").textContent = "00:00";
-      document.getElementById("muteBtn").textContent = "Mute";
-      openModal("callModal");
-      clearInterval(callTimer);
-      callTimer = setInterval(() => {
-        callSec++;
-        document.getElementById("callClock").textContent =
-          `${String(Math.floor(callSec / 60)).padStart(2, "0")}:${String(callSec % 60).padStart(2, "0")}`;
-      }, 1000);
-    }
-    function toggleMute() {
-      const b = document.getElementById("muteBtn");
-      b.textContent = b.textContent === "Mute" ? "Unmute" : "Mute";
-    }
-    function endCall() {
-      clearInterval(callTimer);
-      closeModal("callModal");
-    }
-
-    document.getElementById("langAuth").addEventListener("change", (e) => applyLang(e.target.value));
-    document.getElementById("langApp").addEventListener("change", (e) => applyLang(e.target.value));
-
-    try {
-      seed();
-      localStorage.removeItem(DB.session);
-      me = null;
-      applyLang(read(DB.lang, "en"));
-    } catch (err) {
-      console.error("DormFind boot error:", err);
-      me = null;
-    }
-    syncGate();
   </script>
 </body>
 </html>
