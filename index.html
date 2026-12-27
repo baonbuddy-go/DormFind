@@ -91,31 +91,33 @@
     .support-fab {
       position: fixed;
       left: 14px;
-      bottom: calc(62px + env(safe-area-inset-bottom));
-      z-index: 40;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      z-index: 55;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 9px 13px;
+      padding: 9px 14px;
       border-radius: 999px;
       background: var(--primary);
       color: #fff;
-      border: 0;
+      border: 2px solid #fff;
       font-weight: 700;
       font-size: 0.82rem;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
     }
-    .support-fab:hover { opacity: 0.92; }
+    .support-fab:hover { opacity: 0.94; }
 
     body.is-standalone .support-fab,
-    body.is-native-app .support-fab { display: none !important; }
+    body.is-native-app .support-fab {
+      bottom: calc(16px + env(safe-area-inset-bottom));
+    }
 
     .apk-fab {
       position: fixed;
       left: 14px;
       bottom: calc(14px + env(safe-area-inset-bottom));
-      z-index: 40;
+      z-index: 54;
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -169,7 +171,7 @@
     }
 
     .layout {
-      max-width: 1180px; margin: 14px auto; padding: 0 12px calc(116px + env(safe-area-inset-bottom));
+      max-width: 1180px; margin: 14px auto; padding: 0 12px calc(124px + env(safe-area-inset-bottom));
       display: grid; grid-template-columns: 265px 1fr 345px; gap: 14px; align-items: start;
     }
     .layout.chat-hidden { grid-template-columns: 265px 1fr; }
@@ -225,10 +227,6 @@
     }
     .profile-head { display: flex; gap: 10px; align-items: center; }
     .profile-meta { margin-top: 8px; font-size: 0.84rem; display: flex; flex-direction: column; gap: 4px; }
-
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; background: var(--bg); padding: 9px; border-radius: 9px; margin: 9px 0; font-size: 0.85rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
-    .chip { font-size: 0.76rem; padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
 
     .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 9px; }
     .media-item { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #0f172a; }
@@ -292,7 +290,7 @@
     .bubble.them { background: var(--surface); border: 1px solid var(--line); }
     .bubble-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; padding: 0 3px; }
 
-    .modal { position: fixed; inset: 0; z-index: 70; background: rgba(15, 23, 42, 0.45); display: grid; place-items: center; padding: 16px; }
+    .modal { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.45); display: grid; place-items: center; padding: 16px; }
     .modal-box { width: 100%; max-width: 560px; background: var(--surface); border-radius: 12px; padding: 18px; max-height: 86vh; overflow-y: auto; }
     .legal-copy { font-size: 0.86rem; line-height: 1.55; color: var(--text); }
     .member-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px; padding: 8px; }
@@ -778,8 +776,7 @@
     function formatDayLabel(d) {
       if (!d) return "Today";
       const now = new Date();
-      const sameDay = d.toDateString() === now.toDateString();
-      if (sameDay) return "Today";
+      if (d.toDateString() === now.toDateString()) return "Today";
       return d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     }
 
@@ -1015,9 +1012,7 @@
         nicknamesMap = {};
         snap.forEach((d) => { nicknamesMap[d.id] = d.data()?.nickname || ""; });
         renderThreads();
-        if (activeThread?.type === "dm") {
-          chatTitle.textContent = peerLabel(activeThread.peerUid);
-        }
+        if (activeThread?.type === "dm") chatTitle.textContent = peerLabel(activeThread.peerUid);
       });
 
       unsubBlocks = onSnapshot(collection(db, "users", me.uid, "blocked"), (snap) => {
@@ -1355,4 +1350,4 @@
   </script>
 </body>
 </html>
-```[cite: 2]
+```[cite: 1]
