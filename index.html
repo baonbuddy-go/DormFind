@@ -978,7 +978,11 @@
           chatLog.innerHTML = '<div class="muted" style="text-align:center;">You blocked this user.</div>';
           return;
         }
-        const clr = Number(clearedMap[th.id] || 0);
+        const clr = Math.max(
+  Number(clearedMap[th.id] || 0),
+  Number(localStorage.getItem(`dormfind_cleared_${me.uid}_${th.id}`) || 0)
+);
+
         let last = "";
         const html = [];
         currentMsgsMap = {};
@@ -1039,27 +1043,43 @@
       nkForm.onsubmit = async (e) => { e.preventDefault(); await setDoc(doc(db, "users", me.uid, "nicknames", uid), { nickname: nkInput.value.trim(), updatedAt: serverTimestamp() }); closeModal("profileModal"); };
     };
     window.toggleBlockActivePeer = async () => { if (!me || activeThread?.type !== "dm") return; const uid = activeThread.peerUid; if (blockedSet.has(uid)) await deleteDoc(doc(db, "users", me.uid, "blocked", uid)); else if (confirm("Block this user?")) await setDoc(doc(db, "users", me.uid, "blocked", uid), { blockedAt: Date.now() }); };
-   window.deleteActiveConversation = async () => {
+  window.deleteActiveConversation = async () => {
   if (!me || !activeThread || !confirm("Delete conversation for you?")) return;
   const tid = activeThread.id;
+  const nowMs = Date.now();
 
   try {
-    await setDoc(doc(db, "users", me.uid, "clearedChats", tid), { clearedAt: Date.now() });
+    // 1. I-update dayon ang local state para mawala dayon sa imong screen
+    clearedMap[tid] = nowMs;
+    localStorage.setItem(readKey(me.uid, tid), String(nowMs));
+    unreadByThread[tid] = 0;
+
+    // 2. I-save sa imong Firestore clearedChats (para sa imong account ra)
+    await setDoc(
+      doc(db, "users", me.uid, "clearedChats", tid),
+      { clearedAt: nowMs },
+      { merge: true }
+    );
 
     if (activeThread.type === "group") {
       await updateDoc(doc(db, "groups", tid), { members: arrayRemove(me.uid) }).catch(() => {});
+      groupsList = groupsList.filter((g) => g.id !== tid);
     }
 
+    // 3. I-stop ang message listener ug i-reset ang chat UI
     unsubMsgs?.();
     unsubMsgs = null;
+    currentMsgsMap = {};
     activeThread = null;
+
     chatTitle.textContent = t("selectChat");
-    chatLog.innerHTML = '<div class="muted" style="text-align:center;">Conversation deleted.</div>';
+    chatLog.innerHTML = '<div class="muted" style="text-align:center;">Conversation cleared for you.</div>';
     syncChatActionButtons();
+    updateChatBadges();
     renderThreads();
   } catch (err) {
-    console.error(err);
-    alert("Failed to delete conversation: " + err.message);
+    console.error("Delete conversation error:", err);
+    alert("Failed to clear conversation: " + err.message);
   }
 };
 
