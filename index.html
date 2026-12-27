@@ -33,7 +33,6 @@
       color: var(--text);
     }
 
-    /* Centered Facebook-style splash loader */
     #splashLoader {
       position: fixed; inset: 0; z-index: 90;
       background: var(--surface);
@@ -79,7 +78,7 @@
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
-    .link-btn { border: 0; background: none; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+    .link-btn { border: 0; background: none; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; font-weight: 600; }
     .error { color: var(--danger); font-size: 0.84rem; min-height: 18px; margin: 6px 0 0; }
 
     .topbar {
@@ -93,6 +92,7 @@
       cursor: pointer; flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .icon-btn.has-files { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
     .search-inline {
       width: 0; max-width: 320px; opacity: 0; overflow: hidden;
       transition: width 0.2s ease, opacity 0.2s ease;
@@ -119,6 +119,13 @@
 
     .check { display: flex; align-items: flex-start; gap: 7px; font-size: 0.84rem; color: var(--muted); }
     .check input { width: auto; margin-top: 2px; }
+
+    .composer-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .composer-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .media-count { font-size: 0.78rem; font-weight: 700; color: var(--primary); }
 
     .badge-owner { background: var(--owner-soft); color: var(--owner); border: 1px solid #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
     .badge-renter { background: var(--primary-soft); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
@@ -188,6 +195,8 @@
 
     .modal { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.45); display: grid; place-items: center; padding: 16px; }
     .modal-box { width: 100%; max-width: 560px; background: var(--surface); border-radius: 12px; padding: 18px; max-height: 86vh; overflow-y: auto; }
+    .legal-copy { font-size: 0.86rem; line-height: 1.55; color: var(--text); }
+    .legal-copy h4 { margin: 12px 0 4px; }
   </style>
 </head>
 <body>
@@ -219,6 +228,10 @@
       <form id="loginForm" novalidate>
         <input type="email" id="loginEmail" placeholder="Email" required />
         <input type="password" id="loginPassword" placeholder="Password" required />
+        <label class="check">
+          <input type="checkbox" id="remember7Days" checked />
+          <span>Remember me for 7 days</span>
+        </label>
         <button type="submit" id="loginBtn" class="btn btn-primary">Sign In</button>
       </form>
 
@@ -234,7 +247,12 @@
         <input type="text" id="signupLocation" placeholder="Location / Area (optional)" />
         <label class="check">
           <input type="checkbox" id="agreeTerms" required />
-          <span>I agree to the Terms &amp; Conditions and Privacy Policy.</span>
+          <span>
+            I agree to the
+            <button type="button" class="link-btn" onclick="openLegalModal('terms')">Terms &amp; Conditions</button>
+            and
+            <button type="button" class="link-btn" onclick="openLegalModal('privacy')">Privacy Policy</button>.
+          </span>
         </label>
         <button type="submit" id="signupBtn" class="btn btn-primary">Create Account</button>
       </form>
@@ -293,9 +311,19 @@
           <strong id="renterBoxTitle">Post Inquiry</strong>
           <form id="inquiryForm" style="margin-top:8px;">
             <textarea id="inquiryText" rows="2" placeholder="Ask about rooms, location, or budget..." required></textarea>
-            <input type="file" id="inquiryMedia" accept="image/*,video/*" multiple />
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <label class="check"><input type="checkbox" id="inquiryAnon" /><span>Post anonymously</span></label>
+            <input type="file" id="inquiryMedia" accept="image/*,video/*" multiple class="hidden" />
+            <div class="composer-bar">
+              <div class="composer-left">
+                <button type="button" class="icon-btn" id="inquiryMediaBtn" aria-label="Attach media" onclick="requestMediaPermission('inquiry')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                </button>
+                <span id="inquiryMediaCount" class="media-count"></span>
+                <label class="check"><input type="checkbox" id="inquiryAnon" /><span>Post anonymously</span></label>
+              </div>
               <button type="submit" class="btn btn-primary btn-sm">Post</button>
             </div>
           </form>
@@ -320,15 +348,25 @@
             </div>
             <input type="text" id="lContract" placeholder="Contract / Lease terms" required />
             <textarea id="lRules" rows="2" placeholder="House rules" required></textarea>
-            <input type="file" id="lMedia" accept="image/*,video/*" multiple />
+            <input type="file" id="lMedia" accept="image/*,video/*" multiple class="hidden" />
             <div class="row-2" style="font-size:0.84rem;">
               <label class="check"><input type="checkbox" class="inc" value="Aircon" />Aircon</label>
               <label class="check"><input type="checkbox" class="inc" value="Own CR" />Own CR</label>
               <label class="check"><input type="checkbox" class="inc" value="Free Water" />Free Water</label>
               <label class="check"><input type="checkbox" class="inc" value="Wi-Fi" />Wi-Fi</label>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <label class="check"><input type="checkbox" id="lAnon" /><span>Post anonymously</span></label>
+            <div class="composer-bar">
+              <div class="composer-left">
+                <button type="button" class="icon-btn" id="listingMediaBtn" aria-label="Attach media" onclick="requestMediaPermission('listing')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                </button>
+                <span id="listingMediaCount" class="media-count"></span>
+                <label class="check"><input type="checkbox" id="lAnon" /><span>Post anonymously</span></label>
+              </div>
               <button type="submit" class="btn btn-primary btn-sm">Publish Listing</button>
             </div>
           </form>
@@ -350,13 +388,19 @@
             <button type="button" id="chatProfBtn" class="btn btn-sm hidden" onclick="openProfile(activeThread?.peerUid)">Profile</button>
           </div>
           <div id="chatLog" class="chat-log"></div>
-          <form id="chatForm" style="flex-direction:column;gap:5px;">
-            <div style="display:flex;gap:5px;">
-              <input type="text" id="chatInput" placeholder="Write a message..." />
-              <button type="submit" class="btn btn-primary btn-sm">Send</button>
-            </div>
-            <input type="file" id="chatMedia" accept="image/*,video/*" multiple style="padding:5px 7px;font-size:0.78rem;" />
+          <form id="chatForm" style="flex-direction:row;gap:5px;align-items:center;">
+            <input type="file" id="chatMedia" accept="image/*,video/*" multiple class="hidden" />
+            <button type="button" class="icon-btn" id="chatMediaBtn" aria-label="Attach media" onclick="requestMediaPermission('chat')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </button>
+            <input type="text" id="chatInput" placeholder="Write a message..." />
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
           </form>
+          <div id="chatMediaCount" class="media-count" style="margin-top:4px;"></div>
         </div>
         <div id="chatClosed" class="hidden" style="text-align:center;">
           <button type="button" class="btn btn-primary btn-sm" onclick="toggleChat(false)">Show Chats</button>
@@ -365,7 +409,7 @@
     </main>
   </div>
 
-  <!-- Profile / Stalk / Edit Modal -->
+  <!-- Profile / Stalk / Edit / Legal / Media Permission Modal -->
   <div id="profileModal" class="modal hidden" onclick="closeModal('profileModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="chat-head">
@@ -399,6 +443,10 @@
     const db = getFirestore(app);
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const SESSION_KEY = "dormfind_session_exp_v1";
+    const MEDIA_PERM_KEY = "dormfind_media_perm_v1";
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const initials = (name) => String(name || "DF").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "DF";
 
@@ -416,6 +464,103 @@
       if (!d || Number.isNaN(d.getTime())) return "Just now";
       return d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
     }
+
+    function setSessionExpiry(remember) {
+      if (remember) {
+        localStorage.setItem(SESSION_KEY, String(Date.now() + SEVEN_DAYS_MS));
+      } else {
+        localStorage.setItem(SESSION_KEY, "session_only");
+      }
+    }
+
+    function isSessionExpired() {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw || raw === "session_only") return false;
+      const exp = Number(raw);
+      return Number.isFinite(exp) && Date.now() > exp;
+    }
+
+    let pendingMediaTarget = null;
+    window.requestMediaPermission = (target) => {
+      pendingMediaTarget = target;
+      const inputMap = { inquiry: inquiryMedia, listing: lMedia, chat: chatMedia };
+      const inputEl = inputMap[target];
+      if (!inputEl) return;
+
+      if (localStorage.getItem(MEDIA_PERM_KEY) === "granted") {
+        inputEl.click();
+        return;
+      }
+
+      profileModalTitle.textContent = "Photo & Video Access Permission";
+      profileModalBody.innerHTML = `
+        <div class="legal-copy">
+          <p>Allow <strong>DormFind</strong> to access your device photo/video files so you can attach media to posts or direct messages.</p>
+          <p class="muted">You confirm you have permission to share the selected files and understand that attachments are stored in Firestore (small compressed files only on the free Spark plan).</p>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+            <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Deny</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="grantMediaPermission()">Allow Access</button>
+          </div>
+        </div>
+      `;
+      openModal("profileModal");
+    };
+
+    window.grantMediaPermission = () => {
+      localStorage.setItem(MEDIA_PERM_KEY, "granted");
+      closeModal("profileModal");
+      const inputMap = { inquiry: inquiryMedia, listing: lMedia, chat: chatMedia };
+      inputMap[pendingMediaTarget]?.click();
+    };
+
+    function bindMediaCounters() {
+      const pairs = [
+        [inquiryMedia, inquiryMediaBtn, inquiryMediaCount],
+        [lMedia, listingMediaBtn, listingMediaCount],
+        [chatMedia, chatMediaBtn, chatMediaCount]
+      ];
+      for (const [inp, btn, lbl] of pairs) {
+        inp.addEventListener("change", () => {
+          const count = inp.files?.length || 0;
+          lbl.textContent = count ? `${count}` : "";
+          btn.classList.toggle("has-files", count > 0);
+        });
+      }
+    }
+    bindMediaCounters();
+
+    window.openLegalModal = (docType) => {
+      if (docType === "terms") {
+        profileModalTitle.textContent = "Terms & Conditions";
+        profileModalBody.innerHTML = `
+          <div class="legal-copy">
+            <p class="muted">Effective Date: December 2026 · DormFind</p>
+            <h4>1. Account &amp; Role Responsibility</h4>
+            <p>You are responsible for accurate account details, room listings, pricing, slot availability, and respectful communication with renters or property owners.</p>
+            <h4>2. Anonymous Posts &amp; Moderation</h4>
+            <p>Anonymous mode hides your public name and @username in the feed, while keeping your account owner record for edit/delete ownership and abuse prevention.</p>
+            <h4>3. Media Uploads</h4>
+            <p>Only upload photos or videos you own or have permission to share. Do not upload illegal, explicit, or misleading property media.</p>
+            <h4>4. No Guaranteed Bookings</h4>
+            <p>DormFind connects renters and owners; verify contracts, payments, and actual rooms in person before paying deposits.</p>
+          </div>
+        `;
+      } else {
+        profileModalTitle.textContent = "Privacy Policy";
+        profileModalBody.innerHTML = `
+          <div class="legal-copy">
+            <p class="muted">Effective Date: December 2026 · DormFind</p>
+            <h4>1. Information We Collect</h4>
+            <p>We store your authentication record, profile info (name, @username, role, optional location/contact/bio), posts, comments, and direct messages via Firebase Authentication and Cloud Firestore.</p>
+            <h4>2. Local Session &amp; Permissions</h4>
+            <p>We use browser storage for your 7-day Remember Me expiration check and your media-picker permission preference.</p>
+            <h4>3. Data Control</h4>
+            <p>You can edit or delete your own posts and update your profile details anytime. Publicly shared listings and messages may remain visible to signed-in users until removed.</p>
+          </div>
+        `;
+      }
+      openModal("profileModal");
+    };
 
     async function filesToMedia(fileList) {
       const files = [...(fileList || [])].slice(0, 4);
@@ -492,6 +637,7 @@
     };
 
     window.logout = async () => {
+      localStorage.removeItem(SESSION_KEY);
       await signOut(auth);
       activeThread = null;
     };
@@ -510,9 +656,10 @@
       if (!/^[a-z0-9_]{3,20}$/.test(username)) return (authError.textContent = "Invalid @username (3-20 chars, a-z, 0-9, _).");
       if (!EMAIL_REGEX.test(email)) return (authError.textContent = "Please enter a valid email.");
       if (password.length < 6) return (authError.textContent = "Password must be at least 6 characters.");
-      if (!agreeTerms.checked) return (authError.textContent = "Please agree to Terms & Privacy.");
+      if (!agreeTerms.checked) return (authError.textContent = "Please agree to Terms & Conditions and Privacy Policy.");
 
       try {
+        setSessionExpiry(true);
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         await setDoc(doc(db, "users", cred.user.uid), {
           uid: cred.user.uid, name, username, email, role, location, contact: "", bio: "", createdAt: serverTimestamp()
@@ -529,6 +676,7 @@
       const password = loginPassword.value;
       if (!EMAIL_REGEX.test(email)) return (authError.textContent = "Please enter a valid email.");
       try {
+        setSessionExpiry(Boolean(remember7Days.checked));
         await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
         authError.textContent = err.message || "Sign in failed.";
@@ -556,6 +704,14 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        me = null;
+        document.body.classList.remove("is-authed");
+        hideSplash();
+        return;
+      }
+      if (isSessionExpired()) {
+        localStorage.removeItem(SESSION_KEY);
+        await signOut(auth);
         me = null;
         document.body.classList.remove("is-authed");
         hideSplash();
@@ -690,6 +846,8 @@
         createdAt: serverTimestamp()
       });
       e.target.reset();
+      listingMediaCount.textContent = "";
+      listingMediaBtn.classList.remove("has-files");
     });
 
     inquiryForm.addEventListener("submit", async (e) => {
@@ -711,6 +869,8 @@
         createdAt: serverTimestamp()
       });
       e.target.reset();
+      inquiryMediaCount.textContent = "";
+      inquiryMediaBtn.classList.remove("has-files");
     });
 
     window.openEditPost = (postId) => {
@@ -987,6 +1147,8 @@
       });
       chatInput.value = "";
       chatMedia.value = "";
+      chatMediaCount.textContent = "";
+      chatMediaBtn.classList.remove("has-files");
     });
   </script>
 </body>
