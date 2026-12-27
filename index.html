@@ -87,12 +87,19 @@
     }
     .topbar-left { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; }
     .icon-btn {
+      position: relative;
       width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--bg); color: var(--text); display: grid; place-items: center;
       cursor: pointer; flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
-    .icon-btn.has-files { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .icon-btn.has-files, .icon-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .icon-badge {
+      position: absolute; top: -4px; right: -4px;
+      background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800;
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+      display: grid; place-items: center;
+    }
     .search-inline {
       width: 0; max-width: 320px; opacity: 0; overflow: hidden;
       transition: width 0.2s ease, opacity 0.2s ease;
@@ -100,6 +107,11 @@
     .search-inline.open { width: 280px; opacity: 1; }
     .search-inline input { padding: 7px 11px; font-size: 0.86rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .notif-badge {
+      background: var(--danger); color: #fff; font-size: 0.72rem; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px; margin-left: 4px;
+    }
 
     .layout {
       max-width: 1180px; margin: 16px auto; padding: 0 12px;
@@ -128,6 +140,18 @@
     .media-count { font-size: 0.78rem; font-weight: 700; color: var(--primary); }
 
     .badge-owner { background: var(--owner-soft); color: var(--owner); border: 1px solid #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .badge-admin {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
     .badge-renter { background: var(--primary-soft); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
     .badge-unavail { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
 
@@ -152,7 +176,7 @@
     }
     .dots-btn:hover { background: var(--bg); color: var(--text); }
     .post-menu {
-      position: absolute; right: 0; top: 34px; z-index: 15; min-width: 120px;
+      position: absolute; right: 0; top: 34px; z-index: 15; min-width: 132px;
       background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); padding: 4px; display: flex; flex-direction: column;
     }
@@ -283,6 +307,21 @@
         <select id="langApp" style="width:auto;padding:6px 8px;font-size:0.82rem;">
           <option value="en">EN</option><option value="fil">FIL</option><option value="bis">BIS</option>
         </select>
+        <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" onclick="toggleNotifModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="bellBadge" class="icon-badge hidden">0</span>
+        </button>
+        <button type="button" class="icon-btn" id="chatToggleBtn" aria-label="Messages" onclick="toggleChatPanel()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+        </button>
+        <button type="button" class="btn btn-sm hidden" id="adminBtn" onclick="openAdminPanel()">
+          Admin Panel<span id="reportBadge" class="notif-badge hidden">0</span>
+        </button>
         <button type="button" class="btn btn-sm" id="profileBtn" onclick="openProfile(me?.uid)">Profile</button>
         <button type="button" class="btn btn-sm btn-danger" id="logoutBtn" onclick="logout()">Log Out</button>
       </div>
@@ -378,8 +417,17 @@
       <aside class="card" id="chatCard">
         <div id="chatOpen">
           <div class="chat-head">
-            <strong id="msgTitle">Messages</strong>
-            <button type="button" class="btn btn-sm" onclick="toggleChat(true)">Hide</button>
+            <span class="icon-btn" aria-hidden="true" style="width:30px;height:30px;cursor:default;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
+            </span>
+            <button type="button" class="icon-btn" aria-label="Hide messages" style="width:30px;height:30px;" onclick="toggleChat(true)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
           </div>
           <input type="search" id="chatSearch" placeholder="Search users..." oninput="renderThreads()" style="padding:7px 9px;font-size:0.83rem;" />
           <div id="threads" class="chat-threads"></div>
@@ -403,13 +451,17 @@
           <div id="chatMediaCount" class="media-count" style="margin-top:4px;"></div>
         </div>
         <div id="chatClosed" class="hidden" style="text-align:center;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="toggleChat(false)">Show Chats</button>
+          <button type="button" class="icon-btn" style="margin:0 auto;" aria-label="Show messages" onclick="toggleChat(false)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+          </button>
         </div>
       </aside>
     </main>
   </div>
 
-  <!-- Profile / Stalk / Edit / Legal / Media Permission Modal -->
+  <!-- Profile / Stalk / Edit / Legal / Media Permission / Admin / Notifications Modal -->
   <div id="profileModal" class="modal hidden" onclick="closeModal('profileModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="chat-head">
@@ -449,6 +501,12 @@
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const initials = (name) => String(name || "DF").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "DF";
+
+    function roleBadge(role) {
+      if (role === "admin") return '<span class="badge-admin">&#128081; ADMIN</span>';
+      if (role === "owner") return '<span class="badge-owner">OWNER</span>';
+      return '<span class="badge-renter">RENTER</span>';
+    }
 
     function hideSplash() {
       const el = document.getElementById("splashLoader");
@@ -551,7 +609,7 @@
           <div class="legal-copy">
             <p class="muted">Effective Date: December 2026 · DormFind</p>
             <h4>1. Information We Collect</h4>
-            <p>We store your authentication record, profile info (name, @username, role, optional location/contact/bio), posts, comments, and direct messages via Firebase Authentication and Cloud Firestore.</p>
+            <p>We store your authentication record, profile info (name, @username, role, optional location/contact/bio), posts, comments, reports, and direct messages via Firebase Authentication and Cloud Firestore.</p>
             <h4>2. Local Session &amp; Permissions</h4>
             <p>We use browser storage for your 7-day Remember Me expiration check and your media-picker permission preference.</p>
             <h4>3. Data Control</h4>
@@ -595,16 +653,74 @@
     let me = null;
     let usersMap = {};
     let posts = [];
+    let reports = [];
     let openComments = {};
     let openMenus = {};
     let activeThread = null;
     let unsubPosts = null;
     let unsubUsers = null;
     let unsubMsgs = null;
+    let unsubReports = null;
 
     window.toggleSearch = () => {
       searchWrap.classList.toggle("open");
       if (searchWrap.classList.contains("open")) searchFeed.focus();
+    };
+
+    window.toggleChatPanel = () => {
+      const isHidden = !chatOpen.classList.contains("hidden");
+      toggleChat(isHidden);
+      document.getElementById("chatToggleBtn")?.classList.toggle("active", !isHidden);
+    };
+
+    window.toggleNotifModal = () => {
+      if (!profileModal.classList.contains("hidden") && profileModalTitle.textContent === "Notifications") {
+        closeModal("profileModal");
+        return;
+      }
+      openNotifications();
+    };
+
+    window.openNotifications = () => {
+      if (!me) return;
+      profileModalTitle.textContent = "Notifications";
+      if (me.role === "admin") {
+        profileModalBody.innerHTML = reports.length ? `
+          <div class="stack">
+            ${reports.map((r) => `
+              <div class="card" style="padding:10px;border-color:${r.status === "resolved" ? "var(--line)" : "#fecaca"};">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                  <strong>Reported: ${esc(r.reason)}</strong>
+                  <span class="${r.status === "resolved" ? "badge-owner" : "badge-unavail"}">${esc((r.status || "open").toUpperCase())}</span>
+                </div>
+                <div class="muted" style="margin-top:4px;">By @${esc(r.reporterUsername)} · Post by @${esc(r.postAuthorUsername)}</div>
+                <div style="font-size:0.85rem;margin-top:4px;">${esc(r.details || r.postPreview || "")}</div>
+                <div style="display:flex;gap:6px;margin-top:8px;">
+                  ${r.status !== "resolved" ? `<button type="button" class="btn btn-sm" onclick="adminResolveReport('${esc(r.id)}')">Mark Resolved</button>` : ""}
+                  <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteReportedPost('${esc(r.postId)}', '${esc(r.id)}')">Delete Post</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : '<div class="muted">No notifications yet.</div>';
+      } else {
+        const myPosts = posts.filter((p) => p.authorUid === me.uid);
+        const items = [];
+        for (const p of myPosts) {
+          for (const c of (p.comments || [])) {
+            if (c.uid !== me.uid) items.push({ text: `@${c.username} commented on your post: "${c.text}"`, at: c.at || 0 });
+          }
+          if ((p.likes || []).length) {
+            items.push({ text: `${p.likes.length} user(s) interested in your post.`, at: 0 });
+          }
+        }
+        profileModalBody.innerHTML = items.length ? `
+          <div class="stack">
+            ${items.map((it) => `<div class="card" style="padding:10px;font-size:0.85rem;">${esc(it.text)}</div>`).join("")}
+          </div>
+        ` : '<div class="muted">No notifications yet.</div>';
+      }
+      openModal("profileModal");
     };
 
     window.togglePostMenu = (e, postId) => {
@@ -634,6 +750,7 @@
       chatOpen.classList.toggle("hidden", hide);
       chatClosed.classList.toggle("hidden", !hide);
       layout.classList.toggle("chat-hidden", hide);
+      document.getElementById("chatToggleBtn")?.classList.toggle("active", !hide);
     };
 
     window.logout = async () => {
@@ -683,9 +800,24 @@
       }
     });
 
+    function updateReportBadge() {
+      const openCount = reports.filter((r) => r.status !== "resolved").length;
+      const badge = document.getElementById("reportBadge");
+      const bell = document.getElementById("bellBadge");
+      if (badge) {
+        badge.textContent = String(openCount);
+        badge.classList.toggle("hidden", openCount === 0);
+      }
+      if (bell) {
+        bell.textContent = String(openCount);
+        bell.classList.toggle("hidden", openCount === 0);
+      }
+    }
+
     function startListeners() {
       if (unsubUsers) unsubUsers();
       if (unsubPosts) unsubPosts();
+      if (unsubReports) unsubReports();
 
       unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
         usersMap = {};
@@ -700,6 +832,17 @@
         posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         renderFeed();
       });
+
+      if (me?.role === "admin") {
+        unsubReports = onSnapshot(query(collection(db, "reports"), orderBy("createdAt", "desc")), (snap) => {
+          reports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          updateReportBadge();
+          if (!profileModal.classList.contains("hidden")) {
+            if (profileModalTitle.textContent.startsWith("Admin Panel")) openAdminPanel();
+            else if (profileModalTitle.textContent === "Notifications") openNotifications();
+          }
+        });
+      }
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -719,20 +862,32 @@
       }
       const snap = await getDoc(doc(db, "users", user.uid));
       me = snap.exists() ? snap.data() : { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
+      if (me.blocked) {
+        alert("Your account has been blocked by the admin.");
+        await signOut(auth);
+        hideSplash();
+        return;
+      }
       document.body.classList.add("is-authed");
+      const isAdmin = me.role === "admin";
+      document.getElementById("adminBtn")?.classList.toggle("hidden", !isAdmin);
+      document.getElementById("chatToggleBtn")?.classList.add("active");
       ownerBox.classList.toggle("hidden", me.role !== "owner");
       renterBox.classList.toggle("hidden", me.role === "owner");
+      document.getElementById("renterBoxTitle").textContent = isAdmin ? "Post Admin Update / Announcement" : "Post Inquiry";
+      document.getElementById("inquiryText").placeholder = isAdmin
+        ? "Post an announcement, new rule, or DormFind update..."
+        : "Ask about rooms, location, or budget...";
       startListeners();
       hideSplash();
     });
 
     function renderMeCard() {
       if (!me) return;
-      const badge = me.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
       meCard.innerHTML = `
         <div class="profile-head">
           <div class="avatar">${esc(initials(me.name))}</div>
-          <div><div><strong>${esc(me.name)}</strong> ${badge}</div><div class="muted">@${esc(me.username)}</div></div>
+          <div><div><strong>${esc(me.name)}</strong> ${roleBadge(me.role)}</div><div class="muted">@${esc(me.username)}</div></div>
         </div>
         <div class="profile-meta">
           <div><strong>Location:</strong> ${esc(me.location || "Not set")}</div>
@@ -777,7 +932,6 @@
     window.openProfile = (uid) => {
       const u = usersMap[uid];
       if (!u) return;
-      const badge = u.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
       const userPosts = posts.filter((p) => p.authorUid === uid && !p.isAnonymous);
       const isMe = me && uid === me.uid;
 
@@ -786,7 +940,7 @@
         <div class="profile-head">
           <div class="avatar">${esc(initials(u.name))}</div>
           <div>
-            <div style="font-size:1.06rem;font-weight:700;">${esc(u.name)} ${badge}</div>
+            <div style="font-size:1.06rem;font-weight:700;">${esc(u.name)} ${roleBadge(u.role)}</div>
             <div class="muted">@${esc(u.username)}</div>
           </div>
         </div>
@@ -854,8 +1008,10 @@
       e.preventDefault();
       if (!me) return;
       const media = await filesToMedia(inquiryMedia.files);
+      const isAdmin = me.role === "admin";
       await addDoc(collection(db, "posts"), {
-        kind: "inquiry",
+        kind: isAdmin ? "announcement" : "inquiry",
+        pinned: isAdmin,
         authorUid: me.uid,
         authorName: me.name,
         authorUsername: me.username,
@@ -873,12 +1029,128 @@
       inquiryMediaBtn.classList.remove("has-files");
     });
 
+    window.openReportModal = (postId) => {
+      const p = posts.find((x) => x.id === postId);
+      if (!me || !p) return;
+      openMenus = {};
+      profileModalTitle.textContent = "Report Post";
+      profileModalBody.innerHTML = `
+        <form id="reportPostForm">
+          <div class="muted">Why are you reporting this post?</div>
+          <select id="reportReason" required>
+            <option value="Fake listing / scam">Fake listing / scam</option>
+            <option value="Spam or misleading info">Spam or misleading info</option>
+            <option value="Harassment or hate speech">Harassment or hate speech</option>
+            <option value="Inappropriate photo or video">Inappropriate photo or video</option>
+            <option value="Other">Other</option>
+          </select>
+          <textarea id="reportDetails" rows="3" placeholder="Additional details (optional)..." required></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button>
+            <button type="submit" class="btn btn-danger btn-sm">Submit Report</button>
+          </div>
+        </form>
+      `;
+      openModal("profileModal");
+
+      reportPostForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await addDoc(collection(db, "reports"), {
+          postId: p.id,
+          postAuthorUid: p.authorUid,
+          postAuthorUsername: p.isAnonymous ? "anonymous" : (p.authorUsername || ""),
+          postPreview: p.kind === "listing" ? `${p.propName} (${p.address})` : (p.text || ""),
+          reporterUid: me.uid,
+          reporterUsername: me.username,
+          reason: reportReason.value,
+          details: reportDetails.value.trim(),
+          status: "open",
+          createdAt: serverTimestamp()
+        });
+        closeModal("profileModal");
+        alert("Report sent to the admin.");
+      });
+    };
+
+    window.openAdminPanel = () => {
+      if (!me || me.role !== "admin") return;
+      profileModalTitle.textContent = "Admin Panel — Reports & Users";
+      const allUsers = Object.values(usersMap);
+      const openReports = reports.filter((r) => r.status !== "resolved");
+
+      profileModalBody.innerHTML = `
+        <strong>Reported Posts (${openReports.length} open)</strong>
+        <div class="stack" style="margin:8px 0 16px;">
+          ${reports.length ? reports.map((r) => `
+            <div class="card" style="padding:10px;border-color:${r.status === "resolved" ? "var(--line)" : "#fecaca"};">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                <strong>${esc(r.reason)}</strong>
+                <span class="${r.status === "resolved" ? "badge-owner" : "badge-unavail"}">${esc((r.status || "open").toUpperCase())}</span>
+              </div>
+              <div class="muted" style="margin-top:4px;">Reported by @${esc(r.reporterUsername)} · Post by @${esc(r.postAuthorUsername)} · ${esc(formatPostDate(r.createdAt))}</div>
+              <div style="font-size:0.85rem;margin-top:6px;"><strong>Reason details:</strong> ${esc(r.details || "None")}</div>
+              <div class="muted" style="margin-top:4px;"><strong>Post:</strong> ${esc(r.postPreview || r.postId)}</div>
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                ${r.status !== "resolved" ? `<button type="button" class="btn btn-sm" onclick="adminResolveReport('${esc(r.id)}')">Mark Resolved</button>` : ""}
+                <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteReportedPost('${esc(r.postId)}', '${esc(r.id)}')">Delete Post</button>
+              </div>
+            </div>
+          `).join("") : '<div class="muted">No reports yet.</div>'}
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
+        <strong>Manage Users (${allUsers.length})</strong>
+        <div class="stack" style="margin-top:8px;">
+          ${allUsers.map((u) => `
+            <div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <strong>${esc(u.name)}</strong>
+                ${u.role === "admin" ? '<span class="badge-admin">&#128081; ADMIN</span>' : u.blocked ? '<span class="badge-unavail">BLOCKED</span>' : ''}
+                <div class="muted">@${esc(u.username)} · ${esc(u.role)} · ${esc(u.email || "")}</div>
+              </div>
+              ${u.uid !== me.uid ? `
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm" onclick="adminToggleBlock('${esc(u.uid)}', ${Boolean(u.blocked)})">
+                    ${u.blocked ? "Unblock" : "Block"}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteUser('${esc(u.uid)}')">Delete</button>
+                </div>
+              ` : '<span class="muted">You</span>'}
+            </div>
+          `).join("")}
+        </div>
+      `;
+      openModal("profileModal");
+    };
+
+    window.adminResolveReport = async (reportId) => {
+      if (!me || me.role !== "admin") return;
+      await updateDoc(doc(db, "reports", reportId), { status: "resolved", resolvedAt: serverTimestamp() });
+    };
+
+    window.adminDeleteReportedPost = async (postId, reportId) => {
+      if (!me || me.role !== "admin") return;
+      if (!confirm("Delete this reported post?")) return;
+      try { await deleteDoc(doc(db, "posts", postId)); } catch {}
+      await updateDoc(doc(db, "reports", reportId), { status: "resolved", resolvedAt: serverTimestamp() });
+    };
+
+    window.adminToggleBlock = async (uid, currentlyBlocked) => {
+      if (!me || me.role !== "admin") return;
+      await updateDoc(doc(db, "users", uid), { blocked: !currentlyBlocked });
+    };
+
+    window.adminDeleteUser = async (uid) => {
+      if (!me || me.role !== "admin") return;
+      if (!confirm("Delete this user profile from DormFind?")) return;
+      await deleteDoc(doc(db, "users", uid));
+    };
+
     window.openEditPost = (postId) => {
       const p = posts.find((x) => x.id === postId);
       if (!me || !p || p.authorUid !== me.uid) return;
       openMenus = {};
       profileModalTitle.textContent = "Edit Post";
-      if (p.kind === "inquiry") {
+      if (p.kind !== "listing") {
         profileModalBody.innerHTML = `
           <form id="editPostForm">
             <textarea id="epText" rows="4" required>${esc(p.text)}</textarea>
@@ -911,7 +1183,7 @@
       openModal("profileModal");
       editPostForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (p.kind === "inquiry") {
+        if (p.kind !== "listing") {
           await updateDoc(doc(db, "posts", postId), {
             text: epText.value.trim(),
             isAnonymous: Boolean(epAnon.checked),
@@ -935,7 +1207,7 @@
 
     window.deletePost = async (postId) => {
       const p = posts.find((x) => x.id === postId);
-      if (!me || !p || p.authorUid !== me.uid) return;
+      if (!me || !p || (p.authorUid !== me.uid && me.role !== "admin")) return;
       if (!confirm("Delete this post?")) return;
       openMenus = {};
       await deleteDoc(doc(db, "posts", postId));
@@ -1006,17 +1278,21 @@
         return `${p.propName || ""} ${p.address || ""} ${handle} ${p.text || ""}`.toLowerCase().includes(q);
       });
 
+      filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
       feed.innerHTML = filtered.length ? filtered.map((p) => {
         const author = usersMap[p.authorUid] || { name: p.authorName, username: p.authorUsername, role: p.authorRole };
         const isAnon = Boolean(p.isAnonymous);
         const displayName = isAnon ? "Anonymous" : author.name;
         const displayHandle = isAnon ? "anonymous" : `@${author.username}`;
-        const badge = isAnon ? "" : (author.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>');
+        const badge = isAnon ? "" : roleBadge(author.role);
         const unavailBadge = p.kind === "listing" && p.unavailable ? '<span class="badge-unavail">UNAVAILABLE</span>' : '';
         const liked = (p.likes || []).includes(me.uid);
         const comments = p.comments || [];
-        const isAuthor = p.authorUid === me.uid;
-        const isOwnerPost = p.kind === "listing" && isAuthor;
+        const isAdmin = me.role === "admin";
+        const isSelf = p.authorUid === me.uid;
+        const canManage = isSelf || isAdmin;
+        const isOwnerPost = p.kind === "listing" && isSelf;
         const menuOpen = Boolean(openMenus[p.id]);
 
         return `
@@ -1035,23 +1311,22 @@
                   ${p.kind === "listing" ? `<div style="font-weight:800;color:var(--primary);">₱${Number(p.price).toLocaleString()}/mo</div>` : ""}
                   <div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end;">
                     ${isOwnerPost ? `<button type="button" class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}', ${Boolean(p.unavailable)})">${p.unavailable ? "Mark Available" : "Mark Unavailable"}</button>` : ""}
-                    ${!isAuthor && !isAnon ? `<button type="button" class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}
+                    ${!isSelf && !isAnon ? `<button type="button" class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}
                   </div>
                 </div>
-                ${isAuthor ? `
-                  <div class="post-menu-wrap">
-                    <button type="button" class="dots-btn" aria-label="Post options" onclick="togglePostMenu(event, '${esc(p.id)}')">&#8942;</button>
-                    <div class="post-menu ${menuOpen ? "" : "hidden"}" onclick="event.stopPropagation()">
-                      <button type="button" onclick="openEditPost('${esc(p.id)}')">Edit</button>
-                      <button type="button" class="danger" onclick="deletePost('${esc(p.id)}')">Delete</button>
-                    </div>
+                <div class="post-menu-wrap">
+                  <button type="button" class="dots-btn" aria-label="Post options" onclick="togglePostMenu(event, '${esc(p.id)}')">&#8942;</button>
+                  <div class="post-menu ${menuOpen ? "" : "hidden"}" onclick="event.stopPropagation()">
+                    ${isSelf ? `<button type="button" onclick="openEditPost('${esc(p.id)}')">Edit</button>` : ""}
+                    ${!isSelf ? `<button type="button" onclick="openReportModal('${esc(p.id)}')">Report</button>` : ""}
+                    ${canManage ? `<button type="button" class="danger" onclick="deletePost('${esc(p.id)}')">Delete</button>` : ""}
                   </div>
-                ` : ""}
+                </div>
               </div>
             </div>
 
-            ${p.kind === "inquiry"
-              ? `<p style="margin:6px 0 0;">${esc(p.text)}</p>`
+            ${p.kind !== "listing"
+              ? `<p style="margin:6px 0 0;${p.kind === "announcement" ? "font-weight:500;" : ""}">${esc(p.text)}</p>`
               : `
                 <div style="font-weight:700;margin-top:4px;">${esc(p.propName)}</div>
                 <div class="meta-grid">
