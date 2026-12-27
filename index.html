@@ -83,6 +83,30 @@
     .link-btn { border: 0; background: none; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; font-weight: 600; }
     .error { color: var(--danger); font-size: 0.84rem; min-height: 18px; margin: 6px 0 0; }
 
+    .apk-fab {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+    .apk-fab:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
     .topbar {
       position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
       padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
@@ -116,7 +140,7 @@
     }
 
     .layout {
-      max-width: 1180px; margin: 16px auto; padding: 0 12px;
+      max-width: 1180px; margin: 16px auto; padding: 0 12px 68px;
       display: grid; grid-template-columns: 265px 1fr 325px; gap: 14px; align-items: start;
     }
     .layout.chat-hidden { grid-template-columns: 265px 1fr auto; }
@@ -231,6 +255,23 @@
   <div id="splashLoader" aria-hidden="true">
     <img src="logo.png" alt="DormFind" class="splash-logo" />
   </div>
+
+  <!-- LOWER-LEFT FREE APK DOWNLOAD BUTTON -->
+  <a
+    id="downloadApkBtn"
+    class="apk-fab"
+    href="https://github.com/baonbuddy-go/DormFind/releases/download/v1.0.0/DormFind.apk"
+    download="DormFind.apk"
+    rel="noopener noreferrer"
+    aria-label="Download DormFind APK for free"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="7 10 12 15 17 10"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3"></line>
+    </svg>
+    <span>Free APK</span>
+  </a>
 
   <!-- AUTH GATE -->
   <section id="authGate" class="gate">
@@ -517,7 +558,6 @@
       setTimeout(() => el.remove(), 260);
     }
 
-    // Fallback para dili ma-freeze ang splash logo kung dugay o mo-hang ang auth/network
     const splashFallbackTimer = setTimeout(hideSplash, 4500);
 
     function formatPostDate(createdAt) {
