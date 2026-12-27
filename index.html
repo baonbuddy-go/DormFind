@@ -266,10 +266,12 @@
 </head>
 <body>
 
+  <!-- CENTERED LOGO SPLASH -->
   <div id="splashLoader" aria-hidden="true">
     <img src="logo.png" alt="DormFind" class="splash-logo" />
   </div>
 
+  <!-- LOWER-LEFT FREE APK DOWNLOAD BUTTON (auto-hidden inside installed app) -->
   <a
     id="downloadApkBtn"
     class="apk-fab"
@@ -286,6 +288,7 @@
     <span>Free APK</span>
   </a>
 
+  <!-- AUTH GATE -->
   <section id="authGate" class="gate">
     <div class="gate-card">
       <div class="gate-top">
@@ -294,9 +297,7 @@
           <h1 style="margin:0;font-size:1.35rem;">DormFind</h1>
         </div>
         <select id="langAuth" style="width:auto;padding:5px 8px;font-size:0.82rem;">
-          <option value="en">EN</option>
-          <option value="es">ES</option>
-          <option value="fr">FR</option>
+          <option value="en">EN</option><option value="fil">FIL</option><option value="bis">BIS</option>
         </select>
       </div>
       <p id="authSubtitle" class="muted" style="margin:6px 0 0;"></p>
@@ -311,7 +312,7 @@
         <input type="password" id="loginPassword" placeholder="Password" required />
         <label class="check">
           <input type="checkbox" id="remember7Days" checked />
-          <span id="rememberLabel">Remember me for 7 days</span>
+          <span>Remember me for 7 days</span>
         </label>
         <button type="submit" id="loginBtn" class="btn btn-primary">Sign In</button>
       </form>
@@ -328,7 +329,7 @@
         <input type="text" id="signupLocation" placeholder="Location / Area (optional)" />
         <label class="check">
           <input type="checkbox" id="agreeTerms" required />
-          <span id="agreeTermsLabel">
+          <span>
             I agree to the
             <button type="button" class="link-btn" onclick="openLegalModal('terms')">Terms &amp; Conditions</button>
             and
@@ -342,6 +343,7 @@
     </div>
   </section>
 
+  <!-- APP SHELL -->
   <div id="appShell">
     <header class="topbar">
       <div class="topbar-left">
@@ -361,9 +363,7 @@
       </div>
       <div class="actions">
         <select id="langApp" style="width:auto;padding:6px 8px;font-size:0.82rem;">
-          <option value="en">EN</option>
-          <option value="es">ES</option>
-          <option value="fr">FR</option>
+          <option value="en">EN</option><option value="fil">FIL</option><option value="bis">BIS</option>
         </select>
         <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" onclick="toggleNotifModal()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -420,9 +420,9 @@
                   </svg>
                 </button>
                 <span id="inquiryMediaCount" class="media-count"></span>
-                <label class="check"><input type="checkbox" id="inquiryAnon" /><span id="anonLabel1">Post anonymously</span></label>
+                <label class="check"><input type="checkbox" id="inquiryAnon" /><span>Post anonymously</span></label>
               </div>
-              <button type="submit" id="postInquiryBtn" class="btn btn-primary btn-sm">Post</button>
+              <button type="submit" class="btn btn-primary btn-sm">Post</button>
             </div>
           </form>
         </div>
@@ -463,9 +463,9 @@
                   </svg>
                 </button>
                 <span id="listingMediaCount" class="media-count"></span>
-                <label class="check"><input type="checkbox" id="lAnon" /><span id="anonLabel2">Post anonymously</span></label>
+                <label class="check"><input type="checkbox" id="lAnon" /><span>Post anonymously</span></label>
               </div>
-              <button type="submit" id="publishListingBtn" class="btn btn-primary btn-sm">Publish Listing</button>
+              <button type="submit" class="btn btn-primary btn-sm">Publish Listing</button>
             </div>
           </form>
         </div>
@@ -505,7 +505,7 @@
               </svg>
             </button>
             <input type="text" id="chatInput" placeholder="Write a message..." />
-            <button type="submit" id="chatSendBtn" class="btn btn-primary btn-sm">Send</button>
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
           </form>
           <div id="chatMediaCount" class="media-count" style="margin-top:4px;"></div>
         </div>
@@ -513,11 +513,12 @@
     </main>
   </div>
 
+  <!-- Profile / Stalk / Edit / Legal / Media Permission / Admin / Notifications Modal -->
   <div id="profileModal" class="modal hidden" onclick="closeModal('profileModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="chat-head">
         <h3 id="profileModalTitle" style="margin:0;">User Profile</h3>
-        <button type="button" id="modalCloseBtn" class="btn btn-sm" onclick="closeModal('profileModal')">Close</button>
+        <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Close</button>
       </div>
       <div id="profileModalBody"></div>
     </div>
@@ -549,180 +550,7 @@
     const SESSION_KEY = "dormfind_session_exp_v1";
     const MEDIA_PERM_KEY = "dormfind_media_perm_v1";
     const SEEN_NOTIF_KEY = "dormfind_seen_notif_v1";
-    const LANG_KEY = "dormfind_lang_v1";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-
-    const TRANSLATIONS = {
-      en: {
-        authSubtitle: "Find boarding houses, dorms, and rooms near you.",
-        tabLogin: "Sign In",
-        tabSignup: "Sign Up",
-        loginBtn: "Sign In",
-        signupBtn: "Create Account",
-        rememberLabel: "Remember me for 7 days",
-        profileBtn: "Profile",
-        logoutBtn: "Log Out",
-        filtersTitle: "Filters",
-        availOnlyLabel: "Available only",
-        renterBoxTitle: "Post Inquiry",
-        adminBoxTitle: "Post Admin Update / Announcement",
-        inquiryPlaceholder: "Ask about rooms, location, or budget...",
-        adminPlaceholder: "Post an announcement, new rule, or DormFind update...",
-        ownerBoxTitle: "Owner Property Listing",
-        publishListingBtn: "Publish Listing",
-        postBtn: "Post",
-        anonLabel: "Post anonymously",
-        searchPlaceholder: "Search dorm, location, or @username...",
-        chatSearchPlaceholder: "Search users...",
-        chatInputPlaceholder: "Write a message...",
-        chatSendBtn: "Send",
-        selectChat: "Select chat",
-        editProfileBtn: "Edit Profile",
-        locationLabel: "Location",
-        bioLabel: "Bio",
-        notSet: "Not set",
-        noBio: "No bio yet.",
-        messageBtn: "Message",
-        markAvail: "Mark Available",
-        markUnavail: "Mark Unavailable",
-        noPosts: "No posts yet.",
-        genderAll: "All genders",
-        sizeAll: "All room sizes",
-        bunkAll: "All bunk types",
-        closeBtn: "Close",
-        notifTitle: "Notifications",
-        noNotif: "No notifications yet."
-      },
-      es: {
-        authSubtitle: "Encuentra pensiones, residencias y habitaciones cerca de ti.",
-        tabLogin: "Iniciar sesión",
-        tabSignup: "Registrarse",
-        loginBtn: "Iniciar sesión",
-        signupBtn: "Crear cuenta",
-        rememberLabel: "Recordarme por 7 días",
-        profileBtn: "Perfil",
-        logoutBtn: "Cerrar sesión",
-        filtersTitle: "Filtros",
-        availOnlyLabel: "Solo disponibles",
-        renterBoxTitle: "Publicar consulta",
-        adminBoxTitle: "Publicar actualización / anuncio",
-        inquiryPlaceholder: "Pregunta sobre habitaciones, ubicación o presupuesto...",
-        adminPlaceholder: "Publica un anuncio, regla o novedad de DormFind...",
-        ownerBoxTitle: "Publicar propiedad",
-        publishListingBtn: "Publicar anuncio",
-        postBtn: "Publicar",
-        anonLabel: "Publicar de forma anónima",
-        searchPlaceholder: "Buscar residencia, ubicación o @usuario...",
-        chatSearchPlaceholder: "Buscar usuarios...",
-        chatInputPlaceholder: "Escribe un mensaje...",
-        chatSendBtn: "Enviar",
-        selectChat: "Seleccionar chat",
-        editProfileBtn: "Editar perfil",
-        locationLabel: "Ubicación",
-        bioLabel: "Biografía",
-        notSet: "No definido",
-        noBio: "Sin biografía aún.",
-        messageBtn: "Mensaje",
-        markAvail: "Marcar disponible",
-        markUnavail: "Marcar no disponible",
-        noPosts: "Aún no hay publicaciones.",
-        genderAll: "Todos los géneros",
-        sizeAll: "Todos los tamaños",
-        bunkAll: "Todos los tipos de cama",
-        closeBtn: "Cerrar",
-        notifTitle: "Notificaciones",
-        noNotif: "Sin notificaciones aún."
-      },
-      fr: {
-        authSubtitle: "Trouvez des pensions, résidences et chambres près de vous.",
-        tabLogin: "Connexion",
-        tabSignup: "Inscription",
-        loginBtn: "Connexion",
-        signupBtn: "Créer un compte",
-        rememberLabel: "Se souvenir de moi pendant 7 jours",
-        profileBtn: "Profil",
-        logoutBtn: "Déconnexion",
-        filtersTitle: "Filtres",
-        availOnlyLabel: "Disponibles uniquement",
-        renterBoxTitle: "Publier une demande",
-        adminBoxTitle: "Publier une annonce admin",
-        inquiryPlaceholder: "Posez des questions sur les chambres, le lieu ou le budget...",
-        adminPlaceholder: "Publiez une annonce, une règle ou une mise à jour...",
-        ownerBoxTitle: "Annonce de logement",
-        publishListingBtn: "Publier l'annonce",
-        postBtn: "Publier",
-        anonLabel: "Publier anonymement",
-        searchPlaceholder: "Rechercher un logement, un lieu ou @utilisateur...",
-        chatSearchPlaceholder: "Rechercher des utilisateurs...",
-        chatInputPlaceholder: "Écrire un message...",
-        chatSendBtn: "Envoyer",
-        selectChat: "Choisir une discussion",
-        editProfileBtn: "Modifier le profil",
-        locationLabel: "Lieu",
-        bioLabel: "Bio",
-        notSet: "Non défini",
-        noBio: "Aucune bio pour l'instant.",
-        messageBtn: "Message",
-        markAvail: "Marquer disponible",
-        markUnavail: "Marquer indisponible",
-        noPosts: "Aucune publication pour l'instant.",
-        genderAll: "Tous les genres",
-        sizeAll: "Toutes les tailles",
-        bunkAll: "Tous les types de couchage",
-        closeBtn: "Fermer",
-        notifTitle: "Notifications",
-        noNotif: "Aucune notification pour l'instant."
-      }
-    };
-
-    let currentLang = localStorage.getItem(LANG_KEY) || "en";
-    if (!TRANSLATIONS[currentLang]) currentLang = "en";
-    const t = (key) => TRANSLATIONS[currentLang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
-
-    function applyLanguage(lang) {
-      currentLang = TRANSLATIONS[lang] ? lang : "en";
-      document.documentElement.lang = currentLang;
-      localStorage.setItem(LANG_KEY, currentLang);
-      langAuth.value = currentLang;
-      langApp.value = currentLang;
-
-      authSubtitle.textContent = t("authSubtitle");
-      tabLogin.textContent = t("tabLogin");
-      tabSignup.textContent = t("tabSignup");
-      loginBtn.textContent = t("loginBtn");
-      signupBtn.textContent = t("signupBtn");
-      rememberLabel.textContent = t("rememberLabel");
-      profileBtn.textContent = t("profileBtn");
-      logoutBtn.textContent = t("logoutBtn");
-      filtersTitle.textContent = t("filtersTitle");
-      availOnlyLabel.textContent = t("availOnlyLabel");
-      ownerBoxTitle.textContent = t("ownerBoxTitle");
-      publishListingBtn.textContent = t("publishListingBtn");
-      postInquiryBtn.textContent = t("postBtn");
-      anonLabel1.textContent = t("anonLabel");
-      anonLabel2.textContent = t("anonLabel");
-      searchFeed.placeholder = t("searchPlaceholder");
-      chatSearch.placeholder = t("chatSearchPlaceholder");
-      chatInput.placeholder = t("chatInputPlaceholder");
-      chatSendBtn.textContent = t("chatSendBtn");
-      modalCloseBtn.textContent = t("closeBtn");
-      if (!activeThread) chatTitle.textContent = t("selectChat");
-
-      const isAdmin = me?.role === "admin";
-      renterBoxTitle.textContent = isAdmin ? t("adminBoxTitle") : t("renterBoxTitle");
-      inquiryText.placeholder = isAdmin ? t("adminPlaceholder") : t("inquiryPlaceholder");
-
-      fGender.options[0].textContent = t("genderAll");
-      fSize.options[0].textContent = t("sizeAll");
-      fBunk.options[0].textContent = t("bunkAll");
-
-      renderMeCard();
-      renderFeed();
-    }
-
-    langAuth.addEventListener("change", (e) => applyLanguage(e.target.value));
-    langApp.addEventListener("change", (e) => applyLanguage(e.target.value));
-    applyLanguage(currentLang);
 
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -963,7 +791,7 @@
     };
 
     window.toggleNotifModal = () => {
-      if (!profileModal.classList.contains("hidden") && profileModalTitle.textContent === t("notifTitle")) {
+      if (!profileModal.classList.contains("hidden") && profileModalTitle.textContent === "Notifications") {
         closeModal("profileModal");
         return;
       }
@@ -972,7 +800,7 @@
 
     window.openNotifications = () => {
       if (!me) return;
-      profileModalTitle.textContent = t("notifTitle");
+      profileModalTitle.textContent = "Notifications";
       if (me.role === "admin") {
         profileModalBody.innerHTML = reports.length ? `
           <div class="stack">
@@ -991,7 +819,7 @@
               </div>
             `).join("")}
           </div>
-        ` : `<div class="muted">${esc(t("noNotif"))}</div>`;
+        ` : '<div class="muted">No notifications yet.</div>';
       } else {
         const items = getUserNotifItems();
         seenNotifCount = items.length;
@@ -1001,7 +829,7 @@
           <div class="stack">
             ${items.map((it) => `<div class="card" style="padding:10px;font-size:0.85rem;">${esc(it.text)}</div>`).join("")}
           </div>
-        ` : `<div class="muted">${esc(t("noNotif"))}</div>`;
+        ` : '<div class="muted">No notifications yet.</div>';
       }
       openModal("profileModal");
     };
@@ -1040,7 +868,6 @@
       localStorage.removeItem(SESSION_KEY);
       await signOut(auth);
       activeThread = null;
-      chatTitle.textContent = t("selectChat");
     };
 
     signupForm.addEventListener("submit", async (e) => {
@@ -1111,7 +938,7 @@
           updateNotifBadge();
           if (!profileModal.classList.contains("hidden")) {
             if (profileModalTitle.textContent.startsWith("Admin Panel")) openAdminPanel();
-            else if (profileModalTitle.textContent === t("notifTitle")) openNotifications();
+            else if (profileModalTitle.textContent === "Notifications") openNotifications();
           }
         });
       }
@@ -1148,7 +975,10 @@
         toggleChat(true);
         ownerBox.classList.toggle("hidden", me.role !== "owner");
         renterBox.classList.toggle("hidden", me.role === "owner");
-        applyLanguage(currentLang);
+        document.getElementById("renterBoxTitle").textContent = isAdmin ? "Post Admin Update / Announcement" : "Post Inquiry";
+        document.getElementById("inquiryText").placeholder = isAdmin
+          ? "Post an announcement, new rule, or DormFind update..."
+          : "Ask about rooms, location, or budget...";
         startListeners();
       } finally {
         clearTimeout(splashFallbackTimer);
@@ -1164,19 +994,19 @@
           <div><div><strong>${esc(me.name)}</strong> ${roleBadge(me.role)}</div><div class="muted">@${esc(me.username)}</div></div>
         </div>
         <div class="profile-meta">
-          <div><strong>${esc(t("locationLabel"))}:</strong> ${esc(me.location || t("notSet"))}</div>
-          <div><strong>${esc(t("bioLabel"))}:</strong> ${esc(me.bio || t("noBio"))}</div>
+          <div><strong>Location:</strong> ${esc(me.location || "Not set")}</div>
+          <div><strong>Bio:</strong> ${esc(me.bio || "No bio yet.")}</div>
         </div>
         <div style="display:flex;gap:6px;margin-top:9px;">
-          <button type="button" class="btn btn-sm" onclick="openEditProfile()">${esc(t("editProfileBtn"))}</button>
-          <button type="button" class="btn btn-sm btn-danger" onclick="logout()">${esc(t("logoutBtn"))}</button>
+          <button type="button" class="btn btn-sm" onclick="openEditProfile()">Edit Profile</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="logout()">Log Out</button>
         </div>
       `;
     }
 
     window.openEditProfile = () => {
       if (!me) return;
-      profileModalTitle.textContent = t("editProfileBtn");
+      profileModalTitle.textContent = "Edit Profile";
       profileModalBody.innerHTML = `
         <form id="editProfileForm">
           <input type="text" id="epName" value="${esc(me.name)}" placeholder="Full Name" required />
@@ -1184,7 +1014,7 @@
           <input type="text" id="epContact" value="${esc(me.contact || "")}" placeholder="Contact Number / FB Link" />
           <textarea id="epBio" rows="3" placeholder="Bio">${esc(me.bio || "")}</textarea>
           <div style="display:flex;gap:8px;justify-content:flex-end;">
-            <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('profileModal');logout()">${esc(t("logoutBtn"))}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('profileModal');logout()">Log Out</button>
             <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
           </div>
         </form>
@@ -1219,15 +1049,15 @@
           </div>
         </div>
         <div class="profile-meta" style="margin-top:10px;">
-          <div><strong>${esc(t("bioLabel"))}:</strong> ${esc(u.bio || t("noBio"))}</div>
-          <div><strong>${esc(t("locationLabel"))}:</strong> ${esc(u.location || t("notSet"))}</div>
+          <div><strong>Bio:</strong> ${esc(u.bio || "No bio yet.")}</div>
+          <div><strong>Location:</strong> ${esc(u.location || "Not set")}</div>
           <div><strong>Contact:</strong> ${esc(u.contact || "Not provided")}</div>
           ${u.email ? `<div><strong>Email:</strong> ${esc(u.email)}</div>` : ""}
         </div>
         <div style="display:flex;gap:8px;margin:12px 0;">
-          ${!isMe ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeModal('profileModal');openDM('${esc(u.uid)}')">${esc(t("messageBtn"))}</button>` : ""}
-          ${isMe ? `<button type="button" class="btn btn-sm" onclick="openEditProfile()">${esc(t("editProfileBtn"))}</button>` : ""}
-          ${isMe ? `<button type="button" class="btn btn-sm btn-danger" onclick="closeModal('profileModal');logout()">${esc(t("logoutBtn"))}</button>` : ""}
+          ${!isMe ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeModal('profileModal');openDM('${esc(u.uid)}')">Message</button>` : ""}
+          ${isMe ? `<button type="button" class="btn btn-sm" onclick="openEditProfile()">Edit Profile</button>` : ""}
+          ${isMe ? `<button type="button" class="btn btn-sm btn-danger" onclick="closeModal('profileModal');logout()">Log Out</button>` : ""}
         </div>
         <hr style="border:0;border-top:1px solid var(--line);margin:12px 0;" />
         <strong>Posts by @${esc(u.username)} (${userPosts.length})</strong>
@@ -1245,7 +1075,7 @@
               }
               ${renderMedia(p.media)}
             </div>
-          `).join("") : `<div class="muted">${esc(t("noPosts"))}</div>`}
+          `).join("") : '<div class="muted">No public posts yet.</div>'}
         </div>
       `;
       openModal("profileModal");
@@ -1436,7 +1266,7 @@
         profileModalBody.innerHTML = `
           <form id="editPostForm">
             <textarea id="epText" rows="4" required>${esc(p.text)}</textarea>
-            <label class="check"><input type="checkbox" id="epAnon" ${p.isAnonymous ? "checked" : ""} /><span>${esc(t("anonLabel"))}</span></label>
+            <label class="check"><input type="checkbox" id="epAnon" ${p.isAnonymous ? "checked" : ""} /><span>Post anonymously</span></label>
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button>
               <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
@@ -1454,7 +1284,7 @@
             <input type="number" id="epSlots" value="${Number(p.slots)}" min="0" required />
             <input type="text" id="epContract" value="${esc(p.contract)}" required />
             <textarea id="epRules" rows="3" required>${esc(p.rules)}</textarea>
-            <label class="check"><input type="checkbox" id="epAnon" ${p.isAnonymous ? "checked" : ""} /><span>${esc(t("anonLabel"))}</span></label>
+            <label class="check"><input type="checkbox" id="epAnon" ${p.isAnonymous ? "checked" : ""} /><span>Post anonymously</span></label>
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button>
               <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
@@ -1592,8 +1422,8 @@
                 <div>
                   ${p.kind === "listing" ? `<div style="font-weight:800;color:var(--primary);">₱${Number(p.price).toLocaleString()}/mo</div>` : ""}
                   <div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end;">
-                    ${isOwnerPost ? `<button type="button" class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}', ${Boolean(p.unavailable)})">${esc(p.unavailable ? t("markAvail") : t("markUnavail"))}</button>` : ""}
-                    ${!isSelf && !isAnon ? `<button type="button" class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">${esc(t("messageBtn"))}</button>` : ""}
+                    ${isOwnerPost ? `<button type="button" class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}', ${Boolean(p.unavailable)})">${p.unavailable ? "Mark Available" : "Mark Unavailable"}</button>` : ""}
+                    ${!isSelf && !isAnon ? `<button type="button" class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}
                   </div>
                 </div>
                 <div class="post-menu-wrap">
@@ -1655,12 +1485,12 @@
               ${comments.map((c) => `<div class="comment-item"><strong>@${esc(c.username)}:</strong> ${esc(c.text)}</div>`).join("")}
               <form onsubmit="addComment(event, '${esc(p.id)}')" style="flex-direction:row;gap:5px;">
                 <input type="text" id="cinput-${esc(p.id)}" placeholder="Write a comment..." required />
-                <button type="submit" class="btn btn-sm btn-primary">${esc(t("chatSendBtn"))}</button>
+                <button type="submit" class="btn btn-sm btn-primary">Send</button>
               </form>
             </div>
           </article>
         `;
-      }).join("") : `<div class="card muted">${esc(t("noPosts"))}</div>`;
+      }).join("") : '<div class="card muted">No posts yet.</div>';
     }
 
     function renderThreads() {
