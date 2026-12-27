@@ -37,7 +37,6 @@
     body.is-authed #authGate { display: none !important; }
     body.is-authed #appShell { display: block !important; min-height: 100dvh; }
 
-    /* Itago ang Free APK kung naka-install na isip app */
     body.is-standalone #downloadApkBtn { display: none !important; }
 
     #splashLoader {
@@ -128,8 +127,8 @@
     .icon-badge {
       position: absolute; top: -4px; right: -4px;
       background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800;
-      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
-      display: grid; place-items: center;
+      min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+      display: grid; place-items: center; border: 2px solid var(--surface);
     }
     .search-inline {
       width: 0; max-width: 320px; opacity: 0; overflow: hidden;
@@ -150,7 +149,6 @@
     }
     .layout.chat-hidden { grid-template-columns: 265px 1fr auto; }
 
-    /* Mobile-first stacking para sa phones ug tablets */
     @media (max-width: 1024px) {
       .layout, .layout.chat-hidden {
         grid-template-columns: 1fr;
@@ -247,6 +245,12 @@
       font-size: 0.83rem; cursor: pointer; text-align: left;
     }
     .thread-btn.active { background: var(--primary-soft); border-color: #bfdbfe; font-weight: 600; }
+    .thread-left { display: inline-flex; align-items: center; gap: 6px; }
+    .unread-dot {
+      background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800;
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+      display: inline-grid; place-items: center;
+    }
     .chat-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--bg); padding: 6px 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem; }
     .chat-log { height: 225px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
     .bubble { max-width: 85%; padding: 8px 10px; border-radius: 11px; font-size: 0.84rem; word-break: break-word; }
@@ -371,6 +375,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
           </svg>
+          <span id="chatBadge" class="icon-badge hidden">0</span>
         </button>
         <button type="button" class="btn btn-sm hidden" id="adminBtn" onclick="openAdminPanel()">
           Admin Panel<span id="reportBadge" class="notif-badge hidden">0</span>
@@ -530,7 +535,7 @@
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc,
-      query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp
+      query, orderBy, limit, onSnapshot, arrayUnion, arrayRemove, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
@@ -550,9 +555,9 @@
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const SESSION_KEY = "dormfind_session_exp_v1";
     const MEDIA_PERM_KEY = "dormfind_media_perm_v1";
+    const SEEN_NOTIF_KEY = "dormfind_seen_notif_v1";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-    // Detect if running inside installed PWA or Android TWA
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       window.navigator.standalone === true ||
@@ -586,11 +591,8 @@
     }
 
     function setSessionExpiry(remember) {
-      if (remember) {
-        localStorage.setItem(SESSION_KEY, String(Date.now() + SEVEN_DAYS_MS));
-      } else {
-        localStorage.setItem(SESSION_KEY, "session_only");
-      }
+      if (remember) localStorage.setItem(SESSION_KEY, String(Date.now() + SEVEN_DAYS_MS));
+      else localStorage.setItem(SESSION_KEY, "session_only");
     }
 
     function isSessionExpired() {
@@ -616,7 +618,6 @@
       profileModalBody.innerHTML = `
         <div class="legal-copy">
           <p>Allow <strong>DormFind</strong> to access your device photo/video files so you can attach media to posts or direct messages.</p>
-          <p class="muted">You confirm you have permission to share the selected files and understand that attachments are stored in Firestore (small compressed files only on the free Spark plan).</p>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
             <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Deny</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="grantMediaPermission()">Allow Access</button>
@@ -652,32 +653,10 @@
     window.openLegalModal = (docType) => {
       if (docType === "terms") {
         profileModalTitle.textContent = "Terms & Conditions";
-        profileModalBody.innerHTML = `
-          <div class="legal-copy">
-            <p class="muted">Effective Date: December 2026 · DormFind</p>
-            <h4>1. Account &amp; Role Responsibility</h4>
-            <p>You are responsible for accurate account details, room listings, pricing, slot availability, and respectful communication with renters or property owners.</p>
-            <h4>2. Anonymous Posts &amp; Moderation</h4>
-            <p>Anonymous mode hides your public name and @username in the feed, while keeping your account owner record for edit/delete ownership and abuse prevention.</p>
-            <h4>3. Media Uploads</h4>
-            <p>Only upload photos or videos you own or have permission to share. Do not upload illegal, explicit, or misleading property media.</p>
-            <h4>4. No Guaranteed Bookings</h4>
-            <p>DormFind connects renters and owners; verify contracts, payments, and actual rooms in person before paying deposits.</p>
-          </div>
-        `;
+        profileModalBody.innerHTML = `<div class="legal-copy"><p>DormFind connects renters and owners. Verify contracts and rooms in person before paying deposits.</p></div>`;
       } else {
         profileModalTitle.textContent = "Privacy Policy";
-        profileModalBody.innerHTML = `
-          <div class="legal-copy">
-            <p class="muted">Effective Date: December 2026 · DormFind</p>
-            <h4>1. Information We Collect</h4>
-            <p>We store your authentication record, profile info (name, @username, role, optional location/contact/bio), posts, comments, reports, and direct messages via Firebase Authentication and Cloud Firestore.</p>
-            <h4>2. Local Session &amp; Permissions</h4>
-            <p>We use browser storage for your 7-day Remember Me expiration check and your media-picker permission preference.</p>
-            <h4>3. Data Control</h4>
-            <p>You can edit or delete your own posts and update your profile details anytime. Publicly shared listings and messages may remain visible to signed-in users until removed.</p>
-          </div>
-        `;
+        profileModalBody.innerHTML = `<div class="legal-copy"><p>Account details, posts, reports, and messages are stored in Firebase Authentication and Firestore.</p></div>`;
       }
       openModal("profileModal");
     };
@@ -689,7 +668,7 @@
         const isVideo = file.type.startsWith("video/");
         const maxBytes = isVideo ? 650000 : 500000;
         if (file.size > maxBytes) {
-          alert(`${file.name} is too large for Firestore inline storage. Use a smaller photo/clip.`);
+          alert(`${file.name} is too large for Firestore inline storage.`);
           continue;
         }
         const dataUrl = await new Promise((resolve, reject) => {
@@ -716,6 +695,8 @@
     let usersMap = {};
     let posts = [];
     let reports = [];
+    let unreadByPeer = {};
+    let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0");
     let openComments = {};
     let openMenus = {};
     let activeThread = null;
@@ -723,6 +704,87 @@
     let unsubUsers = null;
     let unsubMsgs = null;
     let unsubReports = null;
+    let threadUnsubs = {};
+
+    function dmId(a, b) { return "dm__" + [a, b].sort().join("__"); }
+    function readKey(uid, tid) { return `dormfind_last_read_${uid}_${tid}`; }
+
+    function updateChatBadges() {
+      const totalUnread = Object.values(unreadByPeer).reduce((sum, n) => sum + Number(n || 0), 0);
+      const badge = document.getElementById("chatBadge");
+      if (badge) {
+        badge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+        badge.classList.toggle("hidden", totalUnread <= 0);
+      }
+    }
+
+    function getUserNotifItems() {
+      if (!me) return [];
+      const myPosts = posts.filter((p) => p.authorUid === me.uid);
+      const items = [];
+      for (const p of myPosts) {
+        for (const c of (p.comments || [])) {
+          if (c.uid !== me.uid) items.push({ text: `@${c.username} commented on your post: "${c.text}"`, at: c.at || 0 });
+        }
+        if ((p.likes || []).length) {
+          items.push({ text: `${p.likes.length} user(s) interested in your post.`, at: 0 });
+        }
+      }
+      return items;
+    }
+
+    function updateNotifBadge() {
+      const bell = document.getElementById("bellBadge");
+      const repBadge = document.getElementById("reportBadge");
+      if (!me) return;
+
+      if (me.role === "admin") {
+        const openCount = reports.filter((r) => r.status !== "resolved").length;
+        if (repBadge) {
+          repBadge.textContent = String(openCount);
+          repBadge.classList.toggle("hidden", openCount === 0);
+        }
+        if (bell) {
+          bell.textContent = openCount > 99 ? "99+" : String(openCount);
+          bell.classList.toggle("hidden", openCount <= 0);
+        }
+      } else {
+        const totalItems = getUserNotifItems().length;
+        const unread = Math.max(0, totalItems - seenNotifCount);
+        if (bell) {
+          bell.textContent = unread > 99 ? "99+" : String(unread);
+          bell.classList.toggle("hidden", unread <= 0);
+        }
+      }
+    }
+
+    function syncThreadUnreadListeners() {
+      if (!me) return;
+      const peers = Object.values(usersMap).filter((u) => u.uid !== me.uid);
+      for (const u of peers) {
+        const tid = dmId(me.uid, u.uid);
+        if (threadUnsubs[tid]) continue;
+        const lastRead = Number(localStorage.getItem(readKey(me.uid, tid)) || "0");
+        threadUnsubs[tid] = onSnapshot(
+          query(collection(db, "chats", tid, "messages"), orderBy("createdAt", "desc"), limit(20)),
+          (snap) => {
+            const currentLastRead = Number(localStorage.getItem(readKey(me.uid, tid)) || "0");
+            const threshold = Math.max(lastRead, currentLastRead);
+            let count = 0;
+            snap.forEach((d) => {
+              const m = d.data();
+              const ms = m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now();
+              if (m.senderUid !== me.uid && ms > threshold && activeThread?.id !== tid) {
+                count++;
+              }
+            });
+            unreadByPeer[u.uid] = count;
+            updateChatBadges();
+            renderThreads();
+          }
+        );
+      }
+    }
 
     window.toggleSearch = () => {
       searchWrap.classList.toggle("open");
@@ -766,16 +828,10 @@
           </div>
         ` : '<div class="muted">No notifications yet.</div>';
       } else {
-        const myPosts = posts.filter((p) => p.authorUid === me.uid);
-        const items = [];
-        for (const p of myPosts) {
-          for (const c of (p.comments || [])) {
-            if (c.uid !== me.uid) items.push({ text: `@${c.username} commented on your post: "${c.text}"`, at: c.at || 0 });
-          }
-          if ((p.likes || []).length) {
-            items.push({ text: `${p.likes.length} user(s) interested in your post.`, at: 0 });
-          }
-        }
+        const items = getUserNotifItems();
+        seenNotifCount = items.length;
+        localStorage.setItem(SEEN_NOTIF_KEY, String(seenNotifCount));
+        updateNotifBadge();
         profileModalBody.innerHTML = items.length ? `
           <div class="stack">
             ${items.map((it) => `<div class="card" style="padding:10px;font-size:0.85rem;">${esc(it.text)}</div>`).join("")}
@@ -862,20 +918,6 @@
       }
     });
 
-    function updateReportBadge() {
-      const openCount = reports.filter((r) => r.status !== "resolved").length;
-      const badge = document.getElementById("reportBadge");
-      const bell = document.getElementById("bellBadge");
-      if (badge) {
-        badge.textContent = String(openCount);
-        badge.classList.toggle("hidden", openCount === 0);
-      }
-      if (bell) {
-        bell.textContent = String(openCount);
-        bell.classList.toggle("hidden", openCount === 0);
-      }
-    }
-
     function startListeners() {
       if (unsubUsers) unsubUsers();
       if (unsubPosts) unsubPosts();
@@ -886,19 +928,21 @@
         snap.forEach((d) => { usersMap[d.id] = d.data(); });
         if (me && usersMap[me.uid]) me = usersMap[me.uid];
         renderMeCard();
+        syncThreadUnreadListeners();
         renderThreads();
         renderFeed();
       });
 
       unsubPosts = onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
         posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        updateNotifBadge();
         renderFeed();
       });
 
       if (me?.role === "admin") {
         unsubReports = onSnapshot(query(collection(db, "reports"), orderBy("createdAt", "desc")), (snap) => {
           reports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          updateReportBadge();
+          updateNotifBadge();
           if (!profileModal.classList.contains("hidden")) {
             if (profileModalTitle.textContent.startsWith("Admin Panel")) openAdminPanel();
             else if (profileModalTitle.textContent === "Notifications") openNotifications();
@@ -1008,13 +1052,14 @@
           <div class="avatar">${esc(initials(u.name))}</div>
           <div>
             <div style="font-size:1.06rem;font-weight:700;">${esc(u.name)} ${roleBadge(u.role)}</div>
-            <div class="muted">@${esc(u.username)}</div>
+            <div class="muted">@${esc(u.username)} · ${esc(u.role || "renter")}</div>
           </div>
         </div>
         <div class="profile-meta" style="margin-top:10px;">
+          <div><strong>Bio:</strong> ${esc(u.bio || "No bio yet.")}</div>
           <div><strong>Location:</strong> ${esc(u.location || "Not set")}</div>
           <div><strong>Contact:</strong> ${esc(u.contact || "Not provided")}</div>
-          <div><strong>Bio:</strong> ${esc(u.bio || "No bio yet.")}</div>
+          ${u.email ? `<div><strong>Email:</strong> ${esc(u.email)}</div>` : ""}
         </div>
         <div style="display:flex;gap:8px;margin:12px 0;">
           ${!isMe ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeModal('profileModal');openDM('${esc(u.uid)}')">Message</button>` : ""}
@@ -1026,9 +1071,16 @@
         <div class="stack" style="margin-top:8px;">
           ${userPosts.length ? userPosts.map((p) => `
             <div class="card" style="padding:10px;">
+              <div class="muted" style="margin-bottom:4px;">${esc(formatPostDate(p.createdAt))}${p.kind === "listing" ? ` · ${esc(p.propType)} · ${esc(p.address)}` : ""}</div>
               ${p.kind === "listing"
-                ? `<div><strong>${esc(p.propName)}</strong> ${p.unavailable ? '<span class="badge-unavail">UNAVAILABLE</span>' : ''}</div><div class="muted">₱${Number(p.price).toLocaleString()}/mo · ${esc(p.address)}</div>`
-                : `<div>${esc(p.text)}</div>`}
+                ? `
+                  <div><strong>${esc(p.propName)}</strong> <span style="color:var(--primary);font-weight:700;">₱${Number(p.price).toLocaleString()}/mo</span> ${p.unavailable ? '<span class="badge-unavail">UNAVAILABLE</span>' : ''}</div>
+                  <div class="muted" style="margin-top:3px;">Gender: ${esc(p.gender)} · Bunk: ${esc(p.bunk)} · Slots: ${p.unavailable ? 0 : esc(p.slots)}</div>
+                  ${p.rules ? `<div style="font-size:0.84rem;margin-top:4px;"><strong>Rules:</strong> ${esc(p.rules)}</div>` : ""}
+                `
+                : `<div style="font-size:0.88rem;">${esc(p.text)}</div>`
+              }
+              ${renderMedia(p.media)}
             </div>
           `).join("") : '<div class="muted">No public posts yet.</div>'}
         </div>
@@ -1448,15 +1500,22 @@
       }).join("") : '<div class="card muted">No posts yet.</div>';
     }
 
-    function dmId(a, b) { return "dm__" + [a, b].sort().join("__"); }
-
     function renderThreads() {
       if (!me) return;
       const q = chatSearch.value.trim().toLowerCase();
       const peers = Object.values(usersMap).filter((u) => u.uid !== me.uid && (!q || u.username.includes(q) || u.name.toLowerCase().includes(q)));
       threads.innerHTML = peers.length ? peers.map((u) => {
         const id = dmId(me.uid, u.uid);
-        return `<button type="button" class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="openDM('${esc(u.uid)}')"><span>@${esc(u.username)}</span><span class="muted">${esc(u.role)}</span></button>`;
+        const unread = Number(unreadByPeer[u.uid] || 0);
+        return `
+          <button type="button" class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="openDM('${esc(u.uid)}')">
+            <span class="thread-left">
+              <span>@${esc(u.username)}</span>
+              ${unread > 0 ? `<span class="unread-dot">${unread > 99 ? "99+" : unread}</span>` : ""}
+            </span>
+            <span class="muted">${esc(u.role)}</span>
+          </button>
+        `;
       }).join("") : '<div class="muted">No other users yet.</div>';
     }
 
@@ -1464,13 +1523,20 @@
       const peer = usersMap[peerUid];
       if (!peer || !me) return;
       toggleChat(false);
-      activeThread = { id: dmId(me.uid, peerUid), label: `@${peer.username}`, peerUid };
+      const tid = dmId(me.uid, peerUid);
+      activeThread = { id: tid, label: `@${peer.username}`, peerUid };
+      localStorage.setItem(readKey(me.uid, tid), String(Date.now()));
+      unreadByPeer[peerUid] = 0;
+      updateChatBadges();
       chatTitle.textContent = activeThread.label;
       chatProfBtn.classList.remove("hidden");
       renderThreads();
 
       if (unsubMsgs) unsubMsgs();
-      unsubMsgs = onSnapshot(query(collection(db, "chats", activeThread.id, "messages"), orderBy("createdAt", "asc")), (snap) => {
+      unsubMsgs = onSnapshot(query(collection(db, "chats", tid, "messages"), orderBy("createdAt", "asc")), (snap) => {
+        localStorage.setItem(readKey(me.uid, tid), String(Date.now()));
+        unreadByPeer[peerUid] = 0;
+        updateChatBadges();
         chatLog.innerHTML = snap.docs.map((d) => {
           const m = d.data();
           return `<div class="bubble ${m.senderUid === me.uid ? "me" : "them"}">${m.text ? `<div>${esc(m.text)}</div>` : ""}${renderMedia(m.media)}</div>`;
