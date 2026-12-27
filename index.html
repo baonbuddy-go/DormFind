@@ -88,6 +88,29 @@
     .link-btn { border: 0; background: none; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; font-weight: 600; }
     .error { color: var(--danger); font-size: 0.84rem; min-height: 18px; margin: 6px 0 0; }
 
+    .support-fab {
+      position: fixed;
+      left: 14px;
+      bottom: calc(62px + env(safe-area-inset-bottom));
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    }
+    .support-fab:hover { opacity: 0.92; }
+
+    body.is-standalone .support-fab,
+    body.is-native-app .support-fab { display: none !important; }
+
     .apk-fab {
       position: fixed;
       left: 14px;
@@ -146,8 +169,8 @@
     }
 
     .layout {
-      max-width: 1180px; margin: 14px auto; padding: 0 12px calc(76px + env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: 265px 1fr 325px; gap: 14px; align-items: start;
+      max-width: 1180px; margin: 14px auto; padding: 0 12px calc(116px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: 265px 1fr 345px; gap: 14px; align-items: start;
     }
     .layout.chat-hidden { grid-template-columns: 265px 1fr; }
     #chatCard.collapsed { display: none; }
@@ -159,7 +182,6 @@
       }
       .search-inline.open { width: 170px; }
 
-      /* Dedicated full-screen focus mode for Messages on mobile */
       #chatCard:not(.collapsed) {
         position: fixed;
         inset: 0;
@@ -246,28 +268,34 @@
     .comment-item { background: var(--bg); border-radius: 8px; padding: 7px 9px; font-size: 0.83rem; }
 
     .chat-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
-    .chat-threads { max-height: 135px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+    .chat-threads { max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
     .thread-btn {
       width: 100%; border: 1px solid transparent; background: var(--bg); border-radius: 8px;
       padding: 7px 9px; display: flex; justify-content: space-between; align-items: center;
       font-size: 0.83rem; cursor: pointer; text-align: left;
     }
     .thread-btn.active { background: var(--primary-soft); border-color: #bfdbfe; font-weight: 600; }
-    .thread-left { display: inline-flex; align-items: center; gap: 6px; }
+    .thread-left { display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .unread-dot {
       background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800;
       min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
       display: inline-grid; place-items: center;
     }
-    .chat-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--bg); padding: 6px 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem; }
-    .chat-log { height: 225px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
-    .bubble { max-width: 85%; padding: 8px 10px; border-radius: 11px; font-size: 0.84rem; word-break: break-word; }
-    .bubble.me { align-self: flex-end; background: var(--primary); color: #fff; }
-    .bubble.them { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); }
+    .chat-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--bg); padding: 6px 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem; flex-wrap: wrap; }
+    .chat-log { height: 245px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .date-divider { text-align: center; font-size: 0.72rem; color: var(--muted); margin: 6px 0 2px; font-weight: 600; }
+    .bubble-wrap { display: flex; flex-direction: column; max-width: 85%; }
+    .bubble-wrap.me { align-self: flex-end; align-items: flex-end; }
+    .bubble-wrap.them { align-self: flex-start; align-items: flex-start; }
+    .bubble { padding: 8px 10px; border-radius: 11px; font-size: 0.84rem; word-break: break-word; }
+    .bubble.me { background: var(--primary); color: #fff; }
+    .bubble.them { background: var(--surface); border: 1px solid var(--line); }
+    .bubble-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; padding: 0 3px; }
 
     .modal { position: fixed; inset: 0; z-index: 70; background: rgba(15, 23, 42, 0.45); display: grid; place-items: center; padding: 16px; }
     .modal-box { width: 100%; max-width: 560px; background: var(--surface); border-radius: 12px; padding: 18px; max-height: 86vh; overflow-y: auto; }
     .legal-copy { font-size: 0.86rem; line-height: 1.55; color: var(--text); }
+    .member-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px; padding: 8px; }
   </style>
 </head>
 <body>
@@ -275,6 +303,10 @@
   <div id="splashLoader" aria-hidden="true">
     <img src="logo.png" alt="DormFind" class="splash-logo" />
   </div>
+
+  <button type="button" id="supportBtn" class="support-fab" onclick="openSupportModal()">
+    Support
+  </button>
 
   <a
     id="downloadApkBtn"
@@ -482,11 +514,14 @@
       <aside class="card collapsed" id="chatCard">
         <div id="chatOpen" class="hidden">
           <div class="chat-head">
-            <span class="icon-btn" aria-hidden="true" style="width:30px;height:30px;cursor:default;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-              </svg>
-            </span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="icon-btn" aria-hidden="true" style="width:30px;height:30px;cursor:default;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+              </span>
+              <button type="button" class="btn btn-sm btn-primary" onclick="openCreateGroupModal()">+ Group</button>
+            </div>
             <button type="button" class="icon-btn" aria-label="Hide messages" style="width:30px;height:30px;" onclick="toggleChat(true)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -494,11 +529,16 @@
               </svg>
             </button>
           </div>
-          <input type="search" id="chatSearch" placeholder="Search users..." oninput="renderThreads()" style="padding:7px 9px;font-size:0.83rem;" />
+          <input type="search" id="chatSearch" placeholder="Search users or groups..." oninput="renderThreads()" style="padding:7px 9px;font-size:0.83rem;" />
           <div id="threads" class="chat-threads"></div>
           <div class="chat-bar">
             <span id="chatTitle" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Select chat</span>
-            <button type="button" id="chatProfBtn" class="btn btn-sm hidden" onclick="openProfile(activeThread?.peerUid)">Profile</button>
+            <div id="chatActions" style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" id="chatProfBtn" class="btn btn-sm hidden" onclick="openProfile(activeThread?.peerUid)">Profile</button>
+              <button type="button" id="chatNickBtn" class="btn btn-sm hidden" onclick="openNicknameModal()">Nickname</button>
+              <button type="button" id="chatBlockBtn" class="btn btn-sm hidden" onclick="toggleBlockActivePeer()">Block</button>
+              <button type="button" id="chatDeleteBtn" class="btn btn-sm btn-danger hidden" onclick="deleteActiveConversation()">Delete</button>
+            </div>
           </div>
           <div id="chatLog" class="chat-log"></div>
           <form id="chatForm" style="flex-direction:row;gap:5px;align-items:center;">
@@ -567,12 +607,12 @@
         adminBoxTitle: "Post Admin Update / Announcement", inquiryPlaceholder: "Ask about rooms, location, or budget...",
         adminPlaceholder: "Post an announcement, new rule, or DormFind update...", ownerBoxTitle: "Owner Property Listing",
         publishListingBtn: "Publish Listing", postBtn: "Post", anonLabel: "Post anonymously",
-        searchPlaceholder: "Search dorm, location, or @username...", chatSearchPlaceholder: "Search users...",
+        searchPlaceholder: "Search dorm, location, or @username...", chatSearchPlaceholder: "Search users or groups...",
         chatInputPlaceholder: "Write a message...", chatSendBtn: "Send", selectChat: "Select chat",
         editProfileBtn: "Edit Profile", locationLabel: "Location", bioLabel: "Bio", notSet: "Not set",
         noBio: "No bio yet.", messageBtn: "Message", markAvail: "Mark Available", markUnavail: "Mark Unavailable",
         noPosts: "No posts yet.", genderAll: "All genders", sizeAll: "All room sizes", bunkAll: "All bunk types",
-        closeBtn: "Close", notifTitle: "Notifications", noNotif: "No notifications yet."
+        closeBtn: "Close", notifTitle: "Notifications", noNotif: "No notifications yet.", supportBtn: "Support"
       },
       es: {
         authSubtitle: "Encuentra pensiones, residencias y habitaciones cerca de ti.",
@@ -582,12 +622,12 @@
         adminBoxTitle: "Publicar actualización / anuncio", inquiryPlaceholder: "Pregunta sobre habitaciones, ubicación o presupuesto...",
         adminPlaceholder: "Publica un anuncio, regla o novedad de DormFind...", ownerBoxTitle: "Publicar propiedad",
         publishListingBtn: "Publicar anuncio", postBtn: "Publicar", anonLabel: "Publicar de forma anónima",
-        searchPlaceholder: "Buscar residencia, ubicación o @usuario...", chatSearchPlaceholder: "Buscar usuarios...",
+        searchPlaceholder: "Buscar residencia, ubicación o @usuario...", chatSearchPlaceholder: "Buscar usuarios o grupos...",
         chatInputPlaceholder: "Escribe un mensaje...", chatSendBtn: "Enviar", selectChat: "Seleccionar chat",
         editProfileBtn: "Editar perfil", locationLabel: "Ubicación", bioLabel: "Biografía", notSet: "No definido",
         noBio: "Sin biografía aún.", messageBtn: "Mensaje", markAvail: "Marcar disponible", markUnavail: "Marcar no disponible",
         noPosts: "Aún no hay publicaciones.", genderAll: "Todos los géneros", sizeAll: "Todos los tamaños", bunkAll: "Todos los tipos de cama",
-        closeBtn: "Cerrar", notifTitle: "Notificaciones", noNotif: "Sin notificaciones aún."
+        closeBtn: "Cerrar", notifTitle: "Notificaciones", noNotif: "Sin notificaciones aún.", supportBtn: "Apoyar"
       },
       fr: {
         authSubtitle: "Trouvez des pensions, résidences et chambres près de vous.",
@@ -597,12 +637,12 @@
         adminBoxTitle: "Publier une annonce admin", inquiryPlaceholder: "Posez des questions sur les chambres, le lieu ou le budget...",
         adminPlaceholder: "Publiez une annonce, une règle ou une mise à jour...", ownerBoxTitle: "Annonce de logement",
         publishListingBtn: "Publier l'annonce", postBtn: "Publier", anonLabel: "Publier anonymement",
-        searchPlaceholder: "Rechercher un logement, un lieu ou @utilisateur...", chatSearchPlaceholder: "Rechercher des utilisateurs...",
+        searchPlaceholder: "Rechercher un logement, un lieu ou @utilisateur...", chatSearchPlaceholder: "Rechercher des utilisateurs ou groupes...",
         chatInputPlaceholder: "Écrire un message...", chatSendBtn: "Envoyer", selectChat: "Choisir une discussion",
         editProfileBtn: "Modifier le profil", locationLabel: "Lieu", bioLabel: "Bio", notSet: "Non défini",
         noBio: "Aucune bio pour l'instant.", messageBtn: "Message", markAvail: "Marquer disponible", markUnavail: "Marquer indisponible",
         noPosts: "Aucune publication pour l'instant.", genderAll: "Tous les genres", sizeAll: "Toutes les tailles", bunkAll: "Tous les types de couchage",
-        closeBtn: "Fermer", notifTitle: "Notifications", noNotif: "Aucune notification pour l'instant."
+        closeBtn: "Fermer", notifTitle: "Notifications", noNotif: "Aucune notification pour l'instant.", supportBtn: "Soutenir"
       }
     };
 
@@ -634,14 +674,19 @@
 
     let me = null;
     let usersMap = {};
+    let groupsList = [];
+    let nicknamesMap = {};
+    let blockedSet = new Set();
+    let clearedMap = {};
     let posts = [];
     let reports = [];
-    let unreadByPeer = {};
+    let unreadByThread = {};
     let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0");
     let openComments = {};
     let openMenus = {};
     let activeThread = null;
-    let unsubPosts = null, unsubUsers = null, unsubMsgs = null, unsubReports = null;
+    let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null;
+    let unsubNicks = null, unsubBlocks = null, unsubCleared = null;
     let threadUnsubs = {};
 
     let currentLang = localStorage.getItem(LANG_KEY) || "en";
@@ -661,6 +706,7 @@
       loginBtn.textContent = t("loginBtn");
       signupBtn.textContent = t("signupBtn");
       rememberLabel.textContent = t("rememberLabel");
+      supportBtn.textContent = t("supportBtn");
       profileBtn.textContent = t("profileBtn");
       logoutBtn.textContent = t("logoutBtn");
       filtersTitle.textContent = t("filtersTitle");
@@ -692,12 +738,54 @@
     langAuth.addEventListener("change", (e) => applyLanguage(e.target.value));
     langApp.addEventListener("change", (e) => applyLanguage(e.target.value));
 
+    window.openSupportModal = () => {
+      toggleChat(true);
+      profileModalTitle.textContent = "Support DormFind";
+      profileModalBody.innerHTML = `
+        <div style="text-align:center;" class="legal-copy">
+          <p style="margin-top:0;">
+            <strong>Thank you so much for your support!</strong><br />
+            Every donation helps the owner keep DormFind running, improve features, and keep it free for everyone.
+          </p>
+          <img
+            src="gcash-qr.png"
+            onerror="this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22><rect width=%22240%22 height=%22240%22 fill=%22%23fff%22/><text x=%22120%22 y=%22125%22 font-size=%2214%22 text-anchor=%22middle%22 fill=%22%230f172a%22>InstaPay QR</text></svg>')"
+            alt="InstaPay QR Code"
+            style="width:230px;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:10px auto;display:block;"
+          />
+          <div class="muted" style="font-size:0.78rem;margin:8px 0 12px;">
+            Voluntary tip/donation only (not a room deposit or listing fee).
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('profileModal')">Close</button>
+        </div>
+      `;
+      openModal("profileModal");
+    };
+
+    function toDate(createdAt) {
+      if (!createdAt) return null;
+      if (createdAt?.toDate) return createdAt.toDate();
+      if (typeof createdAt === "number") return new Date(createdAt);
+      return null;
+    }
+
     function formatPostDate(createdAt) {
-      let d = null;
-      if (createdAt?.toDate) d = createdAt.toDate();
-      else if (typeof createdAt === "number") d = new Date(createdAt);
+      const d = toDate(createdAt);
       if (!d || Number.isNaN(d.getTime())) return "Just now";
       return d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+
+    function formatDayLabel(d) {
+      if (!d) return "Today";
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      if (sameDay) return "Today";
+      return d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function formatTimeLabel(d) {
+      if (!d) return "";
+      return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     }
 
     function setSessionExpiry(remember) {
@@ -774,8 +862,15 @@
     function dmId(a, b) { return "dm__" + [a, b].sort().join("__"); }
     function readKey(uid, tid) { return `dormfind_last_read_${uid}_${tid}`; }
 
+    function peerLabel(peerUid) {
+      const peer = usersMap[peerUid];
+      if (!peer) return "User";
+      const nick = nicknamesMap[peerUid];
+      return nick ? `${nick} (@${peer.username})` : `@${peer.username}`;
+    }
+
     function updateChatBadges() {
-      const totalUnread = Object.values(unreadByPeer).reduce((sum, n) => sum + Number(n || 0), 0);
+      const totalUnread = Object.values(unreadByThread).reduce((sum, n) => sum + Number(n || 0), 0);
       chatBadge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
       chatBadge.classList.toggle("hidden", totalUnread <= 0);
     }
@@ -805,23 +900,38 @@
       }
     }
 
+    function listenThreadUnread(tid, peerUid) {
+      if (!me || threadUnsubs[tid]) return;
+      threadUnsubs[tid] = onSnapshot(query(collection(db, "chats", tid, "messages"), orderBy("createdAt", "desc"), limit(20)), (snap) => {
+        if (peerUid && blockedSet.has(peerUid)) {
+          unreadByThread[tid] = 0;
+          updateChatBadges();
+          renderThreads();
+          return;
+        }
+        const threshold = Math.max(
+          Number(localStorage.getItem(readKey(me.uid, tid)) || "0"),
+          Number(clearedMap[tid] || "0")
+        );
+        let count = 0;
+        snap.forEach((d) => {
+          const m = d.data();
+          const ms = m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now();
+          if (m.senderUid !== me.uid && ms > threshold && activeThread?.id !== tid) count++;
+        });
+        unreadByThread[tid] = count;
+        updateChatBadges();
+        renderThreads();
+      });
+    }
+
     function syncThreadUnreadListeners() {
       if (!me) return;
       for (const u of Object.values(usersMap).filter((x) => x.uid !== me.uid)) {
-        const tid = dmId(me.uid, u.uid);
-        if (threadUnsubs[tid]) continue;
-        threadUnsubs[tid] = onSnapshot(query(collection(db, "chats", tid, "messages"), orderBy("createdAt", "desc"), limit(20)), (snap) => {
-          const threshold = Number(localStorage.getItem(readKey(me.uid, tid)) || "0");
-          let count = 0;
-          snap.forEach((d) => {
-            const m = d.data();
-            const ms = m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now();
-            if (m.senderUid !== me.uid && ms > threshold && activeThread?.id !== tid) count++;
-          });
-          unreadByPeer[u.uid] = count;
-          updateChatBadges();
-          renderThreads();
-        });
+        listenThreadUnread(dmId(me.uid, u.uid), u.uid);
+      }
+      for (const g of groupsList) {
+        listenThreadUnread(g.id, null);
       }
     }
 
@@ -881,16 +991,54 @@
     });
 
     function startListeners() {
-      unsubUsers?.(); unsubPosts?.(); unsubReports?.();
+      unsubUsers?.(); unsubPosts?.(); unsubReports?.(); unsubGroups?.();
+      unsubNicks?.(); unsubBlocks?.(); unsubCleared?.();
+      Object.values(threadUnsubs).forEach((fn) => fn?.());
+      threadUnsubs = {};
+
       unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
         usersMap = {}; snap.forEach((d) => { usersMap[d.id] = d.data(); });
         if (me && usersMap[me.uid]) me = usersMap[me.uid];
         renderMeCard(); syncThreadUnreadListeners(); renderThreads(); renderFeed();
       });
+
+      unsubGroups = onSnapshot(collection(db, "groups"), (snap) => {
+        groupsList = [];
+        snap.forEach((d) => {
+          const g = { id: d.id, ...d.data() };
+          if (me && Array.isArray(g.members) && g.members.includes(me.uid)) groupsList.push(g);
+        });
+        syncThreadUnreadListeners(); renderThreads();
+      });
+
+      unsubNicks = onSnapshot(collection(db, "users", me.uid, "nicknames"), (snap) => {
+        nicknamesMap = {};
+        snap.forEach((d) => { nicknamesMap[d.id] = d.data()?.nickname || ""; });
+        renderThreads();
+        if (activeThread?.type === "dm") {
+          chatTitle.textContent = peerLabel(activeThread.peerUid);
+        }
+      });
+
+      unsubBlocks = onSnapshot(collection(db, "users", me.uid, "blocked"), (snap) => {
+        blockedSet = new Set();
+        snap.forEach((d) => blockedSet.add(d.id));
+        renderThreads();
+        syncChatActionButtons();
+      });
+
+      unsubCleared = onSnapshot(collection(db, "users", me.uid, "clearedChats"), (snap) => {
+        clearedMap = {};
+        snap.forEach((d) => { clearedMap[d.id] = Number(d.data()?.clearedAt || 0); });
+        renderThreads();
+        if (activeThread) openThread(activeThread);
+      });
+
       unsubPosts = onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
         posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         updateNotifBadge(); renderFeed();
       });
+
       if (me?.role === "admin") {
         unsubReports = onSnapshot(query(collection(db, "reports"), orderBy("createdAt", "desc")), (snap) => {
           reports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1008,35 +1156,194 @@
     function renderThreads() {
       if (!me) return;
       const q = chatSearch.value.trim().toLowerCase();
-      const peers = Object.values(usersMap).filter((u) => u.uid !== me.uid && (!q || u.username.includes(q) || u.name.toLowerCase().includes(q)));
-      threads.innerHTML = peers.length ? peers.map((u) => {
-        const id = dmId(me.uid, u.uid), unread = Number(unreadByPeer[u.uid] || 0);
-        return `<button class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="openDM('${esc(u.uid)}')"><span class="thread-left"><span>@${esc(u.username)}</span>${unread > 0 ? `<span class="unread-dot">${unread}</span>` : ""}</span><span class="muted">${esc(u.role)}</span></button>`;
-      }).join("") : '<div class="muted">No other users yet.</div>';
+      const groupRows = groupsList
+        .filter((g) => !q || (g.name || "").toLowerCase().includes(q))
+        .map((g) => {
+          const unread = Number(unreadByThread[g.id] || 0);
+          return `<button class="thread-btn ${activeThread?.id === g.id ? "active" : ""}" onclick="openGroup('${esc(g.id)}')"><span class="thread-left"><span>👥 ${esc(g.name || "Group")}</span>${unread > 0 ? `<span class="unread-dot">${unread}</span>` : ""}</span><span class="muted">${(g.members || []).length}</span></button>`;
+        });
+
+      const peers = Object.values(usersMap).filter((u) => {
+        if (u.uid === me.uid) return false;
+        const label = peerLabel(u.uid).toLowerCase();
+        return !q || u.username.includes(q) || u.name.toLowerCase().includes(q) || label.includes(q);
+      });
+      const dmRows = peers.map((u) => {
+        const id = dmId(me.uid, u.uid);
+        const unread = blockedSet.has(u.uid) ? 0 : Number(unreadByThread[id] || 0);
+        const blockedTag = blockedSet.has(u.uid) ? ' <span class="badge-unavail">BLOCKED</span>' : "";
+        return `<button class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="openDM('${esc(u.uid)}')"><span class="thread-left"><span>${esc(peerLabel(u.uid))}</span>${blockedTag}${unread > 0 ? `<span class="unread-dot">${unread}</span>` : ""}</span><span class="muted">${esc(u.role)}</span></button>`;
+      });
+
+      const all = [...groupRows, ...dmRows];
+      threads.innerHTML = all.length ? all.join("") : '<div class="muted">No chats yet.</div>';
+    }
+
+    function syncChatActionButtons() {
+      const hasThread = Boolean(activeThread);
+      const isDm = activeThread?.type === "dm";
+      chatProfBtn.classList.toggle("hidden", !isDm);
+      chatNickBtn.classList.toggle("hidden", !isDm);
+      chatBlockBtn.classList.toggle("hidden", !isDm);
+      chatDeleteBtn.classList.toggle("hidden", !hasThread);
+      if (isDm) {
+        const isBlocked = blockedSet.has(activeThread.peerUid);
+        chatBlockBtn.textContent = isBlocked ? "Unblock" : "Block";
+        chatInput.disabled = isBlocked;
+        chatInput.placeholder = isBlocked ? "User is blocked" : t("chatInputPlaceholder");
+      } else {
+        chatInput.disabled = !hasThread;
+        chatInput.placeholder = t("chatInputPlaceholder");
+      }
+    }
+
+    function openThread(thread) {
+      if (!me || !thread) return;
+      activeThread = thread;
+      localStorage.setItem(readKey(me.uid, thread.id), String(Date.now()));
+      unreadByThread[thread.id] = 0;
+      updateChatBadges();
+      chatTitle.textContent = thread.type === "dm" ? peerLabel(thread.peerUid) : `👥 ${thread.label}`;
+      syncChatActionButtons();
+      renderThreads();
+
+      unsubMsgs?.();
+      unsubMsgs = onSnapshot(query(collection(db, "chats", thread.id, "messages"), orderBy("createdAt", "asc")), (snap) => {
+        if (thread.type === "dm" && blockedSet.has(thread.peerUid)) {
+          chatLog.innerHTML = '<div class="muted" style="text-align:center;">You blocked this user.</div>';
+          return;
+        }
+        const clearedAt = Number(clearedMap[thread.id] || 0);
+        localStorage.setItem(readKey(me.uid, thread.id), String(Date.now()));
+        unreadByThread[thread.id] = 0;
+        updateChatBadges();
+
+        let lastDay = "";
+        const html = [];
+        snap.docs.forEach((d) => {
+          const m = d.data();
+          const dt = toDate(m.createdAt);
+          const ms = dt ? dt.getTime() : Date.now();
+          if (ms <= clearedAt) return;
+          const dayLabel = formatDayLabel(dt);
+          if (dayLabel !== lastDay) {
+            lastDay = dayLabel;
+            html.push(`<div class="date-divider">${esc(dayLabel)}</div>`);
+          }
+          const isMe = m.senderUid === me.uid;
+          const sender = usersMap[m.senderUid];
+          const senderName = isMe ? "You" : (thread.type === "dm" ? peerLabel(m.senderUid) : (nicknamesMap[m.senderUid] || sender?.username || "User"));
+          html.push(`
+            <div class="bubble-wrap ${isMe ? "me" : "them"}">
+              <div class="bubble ${isMe ? "me" : "them"}">${m.text ? `<div>${esc(m.text)}</div>` : ""}${renderMedia(m.media)}</div>
+              <div class="bubble-meta">${esc(senderName)} · ${esc(formatTimeLabel(dt))}</div>
+            </div>
+          `);
+        });
+        chatLog.innerHTML = html.length ? html.join("") : '<div class="muted" style="text-align:center;">No messages yet.</div>';
+        chatLog.scrollTop = chatLog.scrollHeight;
+      });
     }
 
     window.openDM = (peerUid) => {
       const peer = usersMap[peerUid]; if (!peer || !me) return;
       closeModal("profileModal");
       toggleChat(false);
-      const tid = dmId(me.uid, peerUid);
-      activeThread = { id: tid, label: `@${peer.username}`, peerUid };
-      localStorage.setItem(readKey(me.uid, tid), String(Date.now()));
-      unreadByPeer[peerUid] = 0; updateChatBadges();
-      chatTitle.textContent = activeThread.label; chatProfBtn.classList.remove("hidden"); renderThreads();
-      unsubMsgs?.();
-      unsubMsgs = onSnapshot(query(collection(db, "chats", tid, "messages"), orderBy("createdAt", "asc")), (snap) => {
-        localStorage.setItem(readKey(me.uid, tid), String(Date.now()));
-        unreadByPeer[peerUid] = 0; updateChatBadges();
-        chatLog.innerHTML = snap.docs.map((d) => { const m = d.data(); return `<div class="bubble ${m.senderUid === me.uid ? "me" : "them"}">${m.text ? `<div>${esc(m.text)}</div>` : ""}${renderMedia(m.media)}</div>`; }).join("");
-        chatLog.scrollTop = chatLog.scrollHeight;
+      openThread({ id: dmId(me.uid, peerUid), type: "dm", peerUid, label: peerLabel(peerUid) });
+    };
+
+    window.openGroup = (groupId) => {
+      const g = groupsList.find((x) => x.id === groupId); if (!g || !me) return;
+      closeModal("profileModal");
+      toggleChat(false);
+      openThread({ id: g.id, type: "group", label: g.name || "Group" });
+    };
+
+    window.openCreateGroupModal = () => {
+      if (!me) return;
+      const peers = Object.values(usersMap).filter((u) => u.uid !== me.uid && !blockedSet.has(u.uid));
+      profileModalTitle.textContent = "Create Group Chat";
+      profileModalBody.innerHTML = `
+        <form id="createGroupForm">
+          <input type="text" id="groupNameInput" placeholder="Group name" required />
+          <div class="muted">Select members:</div>
+          <div class="member-list">
+            ${peers.length ? peers.map((u) => `<label class="check"><input type="checkbox" class="grp-member" value="${esc(u.uid)}" /><span>${esc(peerLabel(u.uid))}</span></label>`).join("") : '<div class="muted">No other users available.</div>'}
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Create Group</button>
+          </div>
+        </form>
+      `;
+      openModal("profileModal");
+      createGroupForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = groupNameInput.value.trim();
+        const members = [...new Set([me.uid, ...[...document.querySelectorAll(".grp-member:checked")].map((x) => x.value)])];
+        if (!name || members.length < 2) return alert("Enter a group name and pick at least 1 member.");
+        const ref = await addDoc(collection(db, "groups"), { name, members, createdBy: me.uid, createdAt: serverTimestamp() });
+        closeModal("profileModal");
+        openThread({ id: ref.id, type: "group", label: name });
       });
+    };
+
+    window.openNicknameModal = () => {
+      if (!me || activeThread?.type !== "dm") return;
+      const peerUid = activeThread.peerUid;
+      const currentNick = nicknamesMap[peerUid] || "";
+      profileModalTitle.textContent = "Edit Nickname";
+      profileModalBody.innerHTML = `
+        <form id="nickForm">
+          <input type="text" id="nickInput" value="${esc(currentNick)}" placeholder="Enter nickname (leave blank to reset)" maxlength="30" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </form>
+      `;
+      openModal("profileModal");
+      nickForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nick = nickInput.value.trim();
+        await setDoc(doc(db, "users", me.uid, "nicknames", peerUid), { nickname: nick, updatedAt: serverTimestamp() });
+        closeModal("profileModal");
+      });
+    };
+
+    window.toggleBlockActivePeer = async () => {
+      if (!me || activeThread?.type !== "dm") return;
+      const peerUid = activeThread.peerUid;
+      const isBlocked = blockedSet.has(peerUid);
+      if (isBlocked) {
+        await deleteDoc(doc(db, "users", me.uid, "blocked", peerUid));
+      } else {
+        if (!confirm("Block this user? You won't send or see new messages from them.")) return;
+        await setDoc(doc(db, "users", me.uid, "blocked", peerUid), { blockedAt: Date.now() });
+      }
+    };
+
+    window.deleteActiveConversation = async () => {
+      if (!me || !activeThread) return;
+      if (!confirm("Delete this conversation from your chat list?")) return;
+      const tid = activeThread.id;
+      await setDoc(doc(db, "users", me.uid, "clearedChats", tid), { clearedAt: Date.now() });
+      if (activeThread.type === "group") {
+        await updateDoc(doc(db, "groups", tid), { members: arrayRemove(me.uid) }).catch(() => {});
+      }
+      activeThread = null;
+      chatTitle.textContent = t("selectChat");
+      chatLog.innerHTML = "";
+      syncChatActionButtons();
+      renderThreads();
     };
 
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!me || !activeThread) return;
+      if (activeThread.type === "dm" && blockedSet.has(activeThread.peerUid)) return;
       const text = chatInput.value.trim(), media = await filesToMedia(chatMedia.files);
-      if ((!text && !media.length) || !me || !activeThread) return;
+      if (!text && !media.length) return;
       await addDoc(collection(db, "chats", activeThread.id, "messages"), { senderUid: me.uid, text, media, createdAt: serverTimestamp() });
       chatInput.value = ""; chatMedia.value = ""; chatMediaCount.textContent = ""; chatMediaBtn.classList.remove("has-files");
     });
@@ -1048,3 +1355,4 @@
   </script>
 </body>
 </html>
+```[cite: 2]
