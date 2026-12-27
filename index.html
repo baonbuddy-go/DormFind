@@ -540,5 +540,6 @@
     chatForm.onsubmit = async (e) => { e.preventDefault(); if (!me || !activeThread || (activeThread.type === "dm" && blockedSet.has(activeThread.peerUid))) return; const text = chatInput.value.trim(), media = await filesToMedia(chatMedia.files); if (!text && !media.length) return; await addDoc(collection(db, "chats", activeThread.id, "messages"), { senderUid: me.uid, text, media, createdAt: serverTimestamp() }); chatInput.value = ""; chatMedia.value = ""; chatMediaCount.textContent = ""; };
   </script>
   <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
+window.openSupportModal = () => alert("Thank you for supporting DormFind!");
 </body>
 </html>
