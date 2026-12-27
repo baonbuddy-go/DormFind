@@ -33,6 +33,25 @@
       color: var(--text);
     }
 
+    /* Centered Facebook-style splash loader */
+    #splashLoader {
+      position: fixed; inset: 0; z-index: 90;
+      background: var(--surface);
+      display: grid; place-items: center;
+      transition: opacity 0.25s ease;
+    }
+    #splashLoader.fade-out { opacity: 0; pointer-events: none; }
+    .splash-logo {
+      width: 76px; height: 76px; border-radius: 18px;
+      object-fit: cover; background: #0f172a;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      animation: splashPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(0.96); }
+      50% { transform: scale(1.05); }
+    }
+
     .gate { min-height: 100vh; display: grid; place-items: center; padding: 18px; }
     .gate-card {
       width: 100%; max-width: 430px; background: var(--surface);
@@ -67,7 +86,19 @@
       position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
       padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .search-box { flex: 1 1 240px; max-width: 420px; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); display: grid; place-items: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .search-inline {
+      width: 0; max-width: 320px; opacity: 0; overflow: hidden;
+      transition: width 0.2s ease, opacity 0.2s ease;
+    }
+    .search-inline.open { width: 280px; opacity: 1; }
+    .search-inline input { padding: 7px 11px; font-size: 0.86rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
     .layout {
@@ -75,8 +106,10 @@
       display: grid; grid-template-columns: 265px 1fr 325px; gap: 14px; align-items: start;
     }
     .layout.chat-hidden { grid-template-columns: 265px 1fr auto; }
-    body.mobile-mode .layout { max-width: 440px; grid-template-columns: 1fr; }
-    @media (max-width: 940px) { .layout, .layout.chat-hidden { grid-template-columns: 1fr; } }
+    @media (max-width: 940px) {
+      .layout, .layout.chat-hidden { grid-template-columns: 1fr; }
+      .search-inline.open { width: 190px; }
+    }
 
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
     .stack { display: flex; flex-direction: column; gap: 11px; }
@@ -102,14 +135,36 @@
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
     .chip { font-size: 0.76rem; padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
 
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 9px; }
+    .media-item { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #0f172a; }
+
+    .post-menu-wrap { position: relative; display: inline-block; }
+    .dots-btn {
+      border: 0; background: transparent; color: var(--muted); border-radius: 999px;
+      width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; font-weight: 800;
+    }
+    .dots-btn:hover { background: var(--bg); color: var(--text); }
+    .post-menu {
+      position: absolute; right: 0; top: 34px; z-index: 15; min-width: 120px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); padding: 4px; display: flex; flex-direction: column;
+    }
+    .post-menu button {
+      border: 0; background: transparent; text-align: left; padding: 7px 10px;
+      border-radius: 7px; font-size: 0.84rem; cursor: pointer; color: var(--text);
+    }
+    .post-menu button:hover { background: var(--bg); }
+    .post-menu button.danger { color: var(--danger); }
+
     .post-actions {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
       padding: 6px 0; margin-top: 10px;
     }
     .post-action-btn {
-      border: 0; background: transparent; padding: 6px; border-radius: 8px;
-      font-weight: 600; font-size: 0.83rem; color: var(--muted); cursor: pointer;
+      border: 0; background: transparent; padding: 7px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-weight: 700; font-size: 0.85rem; color: var(--muted); cursor: pointer;
     }
     .post-action-btn:hover { background: var(--bg); color: var(--text); }
     .post-action-btn.liked { color: var(--primary); background: var(--primary-soft); }
@@ -136,6 +191,11 @@
   </style>
 </head>
 <body>
+
+  <!-- CENTERED LOGO SPLASH -->
+  <div id="splashLoader" aria-hidden="true">
+    <img src="logo.png" alt="DormFind" class="splash-logo" />
+  </div>
 
   <!-- AUTH GATE -->
   <section id="authGate" class="gate">
@@ -186,19 +246,26 @@
   <!-- APP SHELL -->
   <div id="appShell">
     <header class="topbar">
-      <div class="brand">
-        <img src="logo.png" alt="DormFind logo" class="brand-logo" />
-        <span>DormFind</span>
-      </div>
-      <div class="search-box">
-        <input type="search" id="searchFeed" placeholder="Search dorm, location, or @username..." oninput="renderFeed()" />
+      <div class="topbar-left">
+        <div class="brand">
+          <img src="logo.png" alt="DormFind logo" class="brand-logo" />
+          <span>DormFind</span>
+        </div>
+        <button type="button" class="icon-btn" id="searchToggleBtn" title="Search" aria-label="Search" onclick="toggleSearch()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <div id="searchWrap" class="search-inline">
+          <input type="search" id="searchFeed" placeholder="Search dorm, location, or @username..." oninput="renderFeed()" />
+        </div>
       </div>
       <div class="actions">
         <select id="langApp" style="width:auto;padding:6px 8px;font-size:0.82rem;">
           <option value="en">EN</option><option value="fil">FIL</option><option value="bis">BIS</option>
         </select>
         <button type="button" class="btn btn-sm" id="profileBtn" onclick="openProfile(me?.uid)">Profile</button>
-        <button type="button" class="btn btn-sm" id="modeBtn" onclick="toggleMode()">Mobile Mode</button>
         <button type="button" class="btn btn-sm btn-danger" id="logoutBtn" onclick="logout()">Log Out</button>
       </div>
     </header>
@@ -226,7 +293,11 @@
           <strong id="renterBoxTitle">Post Inquiry</strong>
           <form id="inquiryForm" style="margin-top:8px;">
             <textarea id="inquiryText" rows="2" placeholder="Ask about rooms, location, or budget..." required></textarea>
-            <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end;">Post</button>
+            <input type="file" id="inquiryMedia" accept="image/*,video/*" multiple />
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label class="check"><input type="checkbox" id="inquiryAnon" /><span>Post anonymously</span></label>
+              <button type="submit" class="btn btn-primary btn-sm">Post</button>
+            </div>
           </form>
         </div>
 
@@ -249,13 +320,17 @@
             </div>
             <input type="text" id="lContract" placeholder="Contract / Lease terms" required />
             <textarea id="lRules" rows="2" placeholder="House rules" required></textarea>
+            <input type="file" id="lMedia" accept="image/*,video/*" multiple />
             <div class="row-2" style="font-size:0.84rem;">
               <label class="check"><input type="checkbox" class="inc" value="Aircon" />Aircon</label>
               <label class="check"><input type="checkbox" class="inc" value="Own CR" />Own CR</label>
               <label class="check"><input type="checkbox" class="inc" value="Free Water" />Free Water</label>
               <label class="check"><input type="checkbox" class="inc" value="Wi-Fi" />Wi-Fi</label>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end;">Publish Listing</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label class="check"><input type="checkbox" id="lAnon" /><span>Post anonymously</span></label>
+              <button type="submit" class="btn btn-primary btn-sm">Publish Listing</button>
+            </div>
           </form>
         </div>
 
@@ -275,9 +350,12 @@
             <button type="button" id="chatProfBtn" class="btn btn-sm hidden" onclick="openProfile(activeThread?.peerUid)">Profile</button>
           </div>
           <div id="chatLog" class="chat-log"></div>
-          <form id="chatForm" style="flex-direction:row;gap:5px;">
-            <input type="text" id="chatInput" placeholder="Write a message..." />
-            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          <form id="chatForm" style="flex-direction:column;gap:5px;">
+            <div style="display:flex;gap:5px;">
+              <input type="text" id="chatInput" placeholder="Write a message..." />
+              <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            </div>
+            <input type="file" id="chatMedia" accept="image/*,video/*" multiple style="padding:5px 7px;font-size:0.78rem;" />
           </form>
         </div>
         <div id="chatClosed" class="hidden" style="text-align:center;">
@@ -287,7 +365,7 @@
     </main>
   </div>
 
-  <!-- Profile / Stalk Modal -->
+  <!-- Profile / Stalk / Edit Modal -->
   <div id="profileModal" class="modal hidden" onclick="closeModal('profileModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="chat-head">
@@ -302,19 +380,18 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc,
+      getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc,
       query, orderBy, onSnapshot, arrayUnion, arrayRemove, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // I-ILIS NI SA IMONG FIREBASE PROJECT CONFIG
     const FIREBASE_CONFIG = {
-       apiKey: "AIzaSyBZ0N6N9j18_CFf0JTGl6RtQ6McQu2xwzg",
-  authDomain: "dormfind-bc04b.firebaseapp.com",
-  projectId: "dormfind-bc04b",
-  storageBucket: "dormfind-bc04b.firebasestorage.app",
-  messagingSenderId: "436226164078",
-  appId: "1:436226164078:web:f4160bee27bb25688fad7f",
-  measurementId: "G-4SB33YEF8K"
+      apiKey: "AIzaSyBZ0N6N9j18_CFf0JTGl6RtQ6McQu2xwzg",
+      authDomain: "dormfind-bc04b.firebaseapp.com",
+      projectId: "dormfind-bc04b",
+      storageBucket: "dormfind-bc04b.firebasestorage.app",
+      messagingSenderId: "436226164078",
+      appId: "1:436226164078:web:f4160bee27bb25688fad7f",
+      measurementId: "G-4SB33YEF8K"
     };
 
     const app = initializeApp(FIREBASE_CONFIG);
@@ -325,14 +402,77 @@
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const initials = (name) => String(name || "DF").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "DF";
 
+    function hideSplash() {
+      const el = document.getElementById("splashLoader");
+      if (!el || el.classList.contains("fade-out")) return;
+      el.classList.add("fade-out");
+      setTimeout(() => el.remove(), 260);
+    }
+
+    function formatPostDate(createdAt) {
+      let d = null;
+      if (createdAt?.toDate) d = createdAt.toDate();
+      else if (typeof createdAt === "number") d = new Date(createdAt);
+      if (!d || Number.isNaN(d.getTime())) return "Just now";
+      return d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+
+    async function filesToMedia(fileList) {
+      const files = [...(fileList || [])].slice(0, 4);
+      const out = [];
+      for (const file of files) {
+        const isVideo = file.type.startsWith("video/");
+        const maxBytes = isVideo ? 650000 : 500000;
+        if (file.size > maxBytes) {
+          alert(`${file.name} is too large for Firestore inline storage. Use a smaller photo/clip.`);
+          continue;
+        }
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        out.push({ type: isVideo ? "video" : "image", url: dataUrl });
+      }
+      return out;
+    }
+
+    function renderMedia(media) {
+      if (!Array.isArray(media) || !media.length) return "";
+      return `<div class="media-grid">${media.map((m) =>
+        m.type === "video"
+          ? `<video class="media-item" controls src="${m.url}"></video>`
+          : `<img class="media-item" src="${m.url}" alt="Attachment" />`
+      ).join("")}</div>`;
+    }
+
     let me = null;
     let usersMap = {};
     let posts = [];
     let openComments = {};
+    let openMenus = {};
     let activeThread = null;
     let unsubPosts = null;
     let unsubUsers = null;
     let unsubMsgs = null;
+
+    window.toggleSearch = () => {
+      searchWrap.classList.toggle("open");
+      if (searchWrap.classList.contains("open")) searchFeed.focus();
+    };
+
+    window.togglePostMenu = (e, postId) => {
+      e.stopPropagation();
+      openMenus = { [postId]: !openMenus[postId] };
+      renderFeed();
+    };
+    document.addEventListener("click", () => {
+      if (Object.values(openMenus).some(Boolean)) {
+        openMenus = {};
+        renderFeed();
+      }
+    });
 
     window.setTab = (tab) => {
       const isLogin = tab === "login";
@@ -345,7 +485,6 @@
 
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
     window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
-    window.toggleMode = () => document.body.classList.toggle("mobile-mode");
     window.toggleChat = (hide) => {
       chatOpen.classList.toggle("hidden", hide);
       chatClosed.classList.toggle("hidden", !hide);
@@ -419,6 +558,7 @@
       if (!user) {
         me = null;
         document.body.classList.remove("is-authed");
+        hideSplash();
         return;
       }
       const snap = await getDoc(doc(db, "users", user.uid));
@@ -427,6 +567,7 @@
       ownerBox.classList.toggle("hidden", me.role !== "owner");
       renterBox.classList.toggle("hidden", me.role === "owner");
       startListeners();
+      hideSplash();
     });
 
     function renderMeCard() {
@@ -481,7 +622,7 @@
       const u = usersMap[uid];
       if (!u) return;
       const badge = u.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
-      const userPosts = posts.filter((p) => p.authorUid === uid);
+      const userPosts = posts.filter((p) => p.authorUid === uid && !p.isAnonymous);
       const isMe = me && uid === me.uid;
 
       profileModalTitle.textContent = `@${u.username} Profile`;
@@ -512,7 +653,7 @@
                 ? `<div><strong>${esc(p.propName)}</strong> ${p.unavailable ? '<span class="badge-unavail">UNAVAILABLE</span>' : ''}</div><div class="muted">₱${Number(p.price).toLocaleString()}/mo · ${esc(p.address)}</div>`
                 : `<div>${esc(p.text)}</div>`}
             </div>
-          `).join("") : '<div class="muted">No posts yet.</div>'}
+          `).join("") : '<div class="muted">No public posts yet.</div>'}
         </div>
       `;
       openModal("profileModal");
@@ -522,12 +663,14 @@
       e.preventDefault();
       if (!me || me.role !== "owner") return;
       const inc = [...document.querySelectorAll(".inc:checked")].map((x) => x.value);
+      const media = await filesToMedia(lMedia.files);
       await addDoc(collection(db, "posts"), {
         kind: "listing",
         authorUid: me.uid,
         authorName: me.name,
         authorUsername: me.username,
         authorRole: "owner",
+        isAnonymous: Boolean(lAnon.checked),
         propName: lName.value.trim(),
         propType: lType.value,
         address: lAddress.value.trim(),
@@ -539,6 +682,7 @@
         contract: lContract.value.trim(),
         rules: lRules.value.trim(),
         inc,
+        media,
         unavailable: false,
         likes: [],
         shares: 0,
@@ -551,13 +695,16 @@
     inquiryForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!me) return;
+      const media = await filesToMedia(inquiryMedia.files);
       await addDoc(collection(db, "posts"), {
         kind: "inquiry",
         authorUid: me.uid,
         authorName: me.name,
         authorUsername: me.username,
         authorRole: me.role,
+        isAnonymous: Boolean(inquiryAnon.checked),
         text: inquiryText.value.trim(),
+        media,
         likes: [],
         shares: 0,
         comments: [],
@@ -565,6 +712,74 @@
       });
       e.target.reset();
     });
+
+    window.openEditPost = (postId) => {
+      const p = posts.find((x) => x.id === postId);
+      if (!me || !p || p.authorUid !== me.uid) return;
+      openMenus = {};
+      profileModalTitle.textContent = "Edit Post";
+      if (p.kind === "inquiry") {
+        profileModalBody.innerHTML = `
+          <form id="editPostForm">
+            <textarea id="epText" rows="4" required>${esc(p.text)}</textarea>
+            <label class="check"><input type="checkbox" id="epAnon" ${p.isAnonymous ? "checked" : ""} /><span>Post anonymously</span></label>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+            </div>
+          </form>
+        `;
+      } else {
+        profileModalBody.innerHTML = `
+          <form id="editPostForm">
+            <input type="text" id="epPropName" value="${esc(p.propName)}" required />
+            <div class="row-2">
+              <input type="text" id="epAddress" value="${esc(p.address)}" required />
+              <input type="number" id="epPrice" value="${Number(p.price)}" min="1" required />
+            </div>
+            <input type="number" id="epSlots" value="${Number(p.slots)}" min="0" required />
+            <input type="text" id="epContract" value="${esc(p.contract)}" required />
+            <textarea id="epRules" rows="3" required>${esc(p.rules)}</textarea>
+            <label class="check"><input type="checkbox" id="epAnon" ${p.isAnonymous ? "checked" : ""} /><span>Post anonymously</span></label>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+            </div>
+          </form>
+        `;
+      }
+      openModal("profileModal");
+      editPostForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (p.kind === "inquiry") {
+          await updateDoc(doc(db, "posts", postId), {
+            text: epText.value.trim(),
+            isAnonymous: Boolean(epAnon.checked),
+            editedAt: serverTimestamp()
+          });
+        } else {
+          await updateDoc(doc(db, "posts", postId), {
+            propName: epPropName.value.trim(),
+            address: epAddress.value.trim(),
+            price: Number(epPrice.value),
+            slots: Number(epSlots.value),
+            contract: epContract.value.trim(),
+            rules: epRules.value.trim(),
+            isAnonymous: Boolean(epAnon.checked),
+            editedAt: serverTimestamp()
+          });
+        }
+        closeModal("profileModal");
+      });
+    };
+
+    window.deletePost = async (postId) => {
+      const p = posts.find((x) => x.id === postId);
+      if (!me || !p || p.authorUid !== me.uid) return;
+      if (!confirm("Delete this post?")) return;
+      openMenus = {};
+      await deleteDoc(doc(db, "posts", postId));
+    };
 
     window.toggleLike = async (postId) => {
       if (!me) return;
@@ -627,31 +842,51 @@
           }
         }
         if (!q) return true;
-        return `${p.propName || ""} ${p.address || ""} ${p.authorUsername || ""} ${p.text || ""}`.toLowerCase().includes(q);
+        const handle = p.isAnonymous ? "anonymous" : (p.authorUsername || "");
+        return `${p.propName || ""} ${p.address || ""} ${handle} ${p.text || ""}`.toLowerCase().includes(q);
       });
 
       feed.innerHTML = filtered.length ? filtered.map((p) => {
         const author = usersMap[p.authorUid] || { name: p.authorName, username: p.authorUsername, role: p.authorRole };
-        const badge = author.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
+        const isAnon = Boolean(p.isAnonymous);
+        const displayName = isAnon ? "Anonymous" : author.name;
+        const displayHandle = isAnon ? "anonymous" : `@${author.username}`;
+        const badge = isAnon ? "" : (author.role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>');
         const unavailBadge = p.kind === "listing" && p.unavailable ? '<span class="badge-unavail">UNAVAILABLE</span>' : '';
         const liked = (p.likes || []).includes(me.uid);
         const comments = p.comments || [];
-        const isOwnerPost = p.kind === "listing" && p.authorUid === me.uid;
+        const isAuthor = p.authorUid === me.uid;
+        const isOwnerPost = p.kind === "listing" && isAuthor;
+        const menuOpen = Boolean(openMenus[p.id]);
 
         return `
           <article class="card">
             <div class="chat-head">
               <div>
-                <button type="button" class="link-btn" style="text-decoration:none;color:inherit;font-weight:700;" onclick="openProfile('${esc(p.authorUid)}')">${esc(author.name)}</button>
+                ${isAnon
+                  ? `<span style="font-weight:700;">Anonymous</span>`
+                  : `<button type="button" class="link-btn" style="text-decoration:none;color:inherit;font-weight:700;" onclick="openProfile('${esc(p.authorUid)}')">${esc(displayName)}</button>`
+                }
                 ${badge} ${unavailBadge}
-                <div class="muted">@${esc(author.username)} ${p.kind === "listing" ? `· ${esc(p.propType)} · ${esc(p.address)}` : ""}</div>
+                <div class="muted">${esc(displayHandle)} · ${esc(formatPostDate(p.createdAt))}${p.editedAt ? " · edited" : ""}${p.kind === "listing" ? ` · ${esc(p.propType)} · ${esc(p.address)}` : ""}</div>
               </div>
-              <div style="text-align:right;">
-                ${p.kind === "listing" ? `<div style="font-weight:800;color:var(--primary);">₱${Number(p.price).toLocaleString()}/mo</div>` : ""}
-                <div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end;">
-                  ${isOwnerPost ? `<button type="button" class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}', ${Boolean(p.unavailable)})">${p.unavailable ? "Mark Available" : "Mark Unavailable"}</button>` : ""}
-                  ${p.authorUid !== me.uid ? `<button type="button" class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}
+              <div style="text-align:right;display:flex;align-items:flex-start;gap:6px;">
+                <div>
+                  ${p.kind === "listing" ? `<div style="font-weight:800;color:var(--primary);">₱${Number(p.price).toLocaleString()}/mo</div>` : ""}
+                  <div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end;">
+                    ${isOwnerPost ? `<button type="button" class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}', ${Boolean(p.unavailable)})">${p.unavailable ? "Mark Available" : "Mark Unavailable"}</button>` : ""}
+                    ${!isAuthor && !isAnon ? `<button type="button" class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}
+                  </div>
                 </div>
+                ${isAuthor ? `
+                  <div class="post-menu-wrap">
+                    <button type="button" class="dots-btn" aria-label="Post options" onclick="togglePostMenu(event, '${esc(p.id)}')">&#8942;</button>
+                    <div class="post-menu ${menuOpen ? "" : "hidden"}" onclick="event.stopPropagation()">
+                      <button type="button" onclick="openEditPost('${esc(p.id)}')">Edit</button>
+                      <button type="button" class="danger" onclick="deletePost('${esc(p.id)}')">Delete</button>
+                    </div>
+                  </div>
+                ` : ""}
               </div>
             </div>
 
@@ -671,10 +906,32 @@
               `
             }
 
+            ${renderMedia(p.media)}
+
             <div class="post-actions">
-              <button type="button" class="post-action-btn ${liked ? "liked" : ""}" onclick="toggleLike('${esc(p.id)}')">Like (${(p.likes || []).length})</button>
-              <button type="button" class="post-action-btn" onclick="toggleComments('${esc(p.id)}')">Comment (${comments.length})</button>
-              <button type="button" class="post-action-btn" onclick="sharePost('${esc(p.id)}')">Share (${Number(p.shares || 0)})</button>
+              <button type="button" class="post-action-btn ${liked ? "liked" : ""}" aria-label="Interested" onclick="toggleLike('${esc(p.id)}')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="${liked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"></path>
+                  <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                </svg>
+                <span>${(p.likes || []).length}</span>
+              </button>
+              <button type="button" class="post-action-btn" aria-label="Comment" onclick="toggleComments('${esc(p.id)}')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>${comments.length}</span>
+              </button>
+              <button type="button" class="post-action-btn" aria-label="Share" onclick="sharePost('${esc(p.id)}')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                <span>${Number(p.shares || 0)}</span>
+              </button>
             </div>
 
             <div class="comments-box ${openComments[p.id] ? "" : "hidden"}">
@@ -714,7 +971,7 @@
       unsubMsgs = onSnapshot(query(collection(db, "chats", activeThread.id, "messages"), orderBy("createdAt", "asc")), (snap) => {
         chatLog.innerHTML = snap.docs.map((d) => {
           const m = d.data();
-          return `<div class="bubble ${m.senderUid === me.uid ? "me" : "them"}">${esc(m.text)}</div>`;
+          return `<div class="bubble ${m.senderUid === me.uid ? "me" : "them"}">${m.text ? `<div>${esc(m.text)}</div>` : ""}${renderMedia(m.media)}</div>`;
         }).join("");
         chatLog.scrollTop = chatLog.scrollHeight;
       });
@@ -723,11 +980,13 @@
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = chatInput.value.trim();
-      if (!text || !me || !activeThread) return;
+      const media = await filesToMedia(chatMedia.files);
+      if ((!text && !media.length) || !me || !activeThread) return;
       await addDoc(collection(db, "chats", activeThread.id, "messages"), {
-        senderUid: me.uid, text, createdAt: serverTimestamp()
+        senderUid: me.uid, text, media, createdAt: serverTimestamp()
       });
       chatInput.value = "";
+      chatMedia.value = "";
     });
   </script>
 </body>
