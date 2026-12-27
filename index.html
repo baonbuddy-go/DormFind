@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DormFind</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="theme-color" content="#1d4ed8" />f
   <style>
     :root {
       --bg: #f4f5f7;
@@ -1039,7 +1039,30 @@
       nkForm.onsubmit = async (e) => { e.preventDefault(); await setDoc(doc(db, "users", me.uid, "nicknames", uid), { nickname: nkInput.value.trim(), updatedAt: serverTimestamp() }); closeModal("profileModal"); };
     };
     window.toggleBlockActivePeer = async () => { if (!me || activeThread?.type !== "dm") return; const uid = activeThread.peerUid; if (blockedSet.has(uid)) await deleteDoc(doc(db, "users", me.uid, "blocked", uid)); else if (confirm("Block this user?")) await setDoc(doc(db, "users", me.uid, "blocked", uid), { blockedAt: Date.now() }); };
-    window.deleteActiveConversation = async () => { if (!me || !activeThread || !confirm("Delete whole conversation?")) return; const tid = activeThread.id; await setDoc(doc(db, "users", me.uid, "clearedChats", tid), { clearedAt: Date.now() }); if (activeThread.type === "group") await updateDoc(doc(db, "groups", tid), { members: arrayRemove(me.uid) }).catch(() => {}); activeThread = null; chatTitle.textContent = t("selectChat"); chatLog.innerHTML = ""; syncChatActionButtons(); renderThreads(); };
+   window.deleteActiveConversation = async () => {
+  if (!me || !activeThread || !confirm("Delete conversation for you?")) return;
+  const tid = activeThread.id;
+
+  try {
+    await setDoc(doc(db, "users", me.uid, "clearedChats", tid), { clearedAt: Date.now() });
+
+    if (activeThread.type === "group") {
+      await updateDoc(doc(db, "groups", tid), { members: arrayRemove(me.uid) }).catch(() => {});
+    }
+
+    unsubMsgs?.();
+    unsubMsgs = null;
+    activeThread = null;
+    chatTitle.textContent = t("selectChat");
+    chatLog.innerHTML = '<div class="muted" style="text-align:center;">Conversation deleted.</div>';
+    syncChatActionButtons();
+    renderThreads();
+  } catch (err) {
+    console.error(err);
+    alert("Failed to delete conversation: " + err.message);
+  }
+};
+
     chatForm.addEventListener("submit", async (e) => { e.preventDefault(); if (!me || !activeThread || (activeThread.type === "dm" && blockedSet.has(activeThread.peerUid))) return; const text = chatInput.value.trim(), media = await filesToMedia(chatMedia.files); if (!text && !media.length) return; await addDoc(collection(db, "chats", activeThread.id, "messages"), { senderUid: me.uid, text, media, createdAt: serverTimestamp() }); chatInput.value = ""; chatMedia.value = ""; chatMediaCount.textContent = ""; chatMediaBtn.classList.remove("has-files"); });
   </script>
   <script>
