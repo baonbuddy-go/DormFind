@@ -242,23 +242,23 @@
     .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 9px; }
     .media-item { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #0f172a; }
 
-    .post-menu-wrap { position: relative; display: inline-block; }
+    .post-menu-wrap, .menu-wrap { position: relative; display: inline-block; }
     .dots-btn {
       border: 0; background: transparent; color: var(--muted); border-radius: 999px;
-      width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; font-weight: 800;
+      width: 28px; height: 28px; display: grid; place-items: center; cursor: pointer; font-weight: 800; font-size: 1rem;
     }
     .dots-btn:hover { background: var(--bg); color: var(--text); }
-    .post-menu {
-      position: absolute; right: 0; top: 34px; z-index: 15; min-width: 132px;
+    .post-menu, .dropdown-menu {
+      position: absolute; right: 0; top: 30px; z-index: 25; min-width: 145px;
       background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); padding: 4px; display: flex; flex-direction: column;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); padding: 4px; display: flex; flex-direction: column;
     }
-    .post-menu button {
+    .post-menu button, .dropdown-menu button {
       border: 0; background: transparent; text-align: left; padding: 7px 10px;
-      border-radius: 7px; font-size: 0.84rem; cursor: pointer; color: var(--text);
+      border-radius: 7px; font-size: 0.84rem; cursor: pointer; color: var(--text); width: 100%;
     }
-    .post-menu button:hover { background: var(--bg); }
-    .post-menu button.danger { color: var(--danger); }
+    .post-menu button:hover, .dropdown-menu button:hover { background: var(--bg); }
+    .post-menu button.danger, .dropdown-menu button.danger { color: var(--danger); }
 
     .post-actions {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
@@ -290,12 +290,17 @@
       min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
       display: inline-grid; place-items: center;
     }
-    .chat-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--bg); padding: 6px 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem; flex-wrap: wrap; }
-    .chat-log { height: 245px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .chat-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: var(--bg); padding: 6px 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.86rem;
+    }
+    .chat-log { height: 245px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
     .date-divider { text-align: center; font-size: 0.74rem; color: var(--muted); margin: 6px 0 2px; font-weight: 600; }
-    .bubble-wrap { display: flex; flex-direction: column; max-width: 85%; }
+    .bubble-wrap { display: flex; flex-direction: column; max-width: 88%; }
     .bubble-wrap.me { align-self: flex-end; align-items: flex-end; }
     .bubble-wrap.them { align-self: flex-start; align-items: flex-start; }
+    .bubble-row { display: flex; align-items: flex-start; gap: 3px; }
+    .bubble-wrap.me .bubble-row { flex-direction: row-reverse; }
     .bubble { padding: 8px 11px; border-radius: 11px; font-size: 0.88rem; word-break: break-word; }
     .bubble.me { background: var(--primary); color: #fff; }
     .bubble.them { background: var(--surface); border: 1px solid var(--line); }
@@ -530,15 +535,20 @@
           </div>
           <input type="search" id="chatSearch" placeholder="Search users or groups..." oninput="renderThreads()" style="padding:7px 9px;font-size:0.86rem;" />
           <div id="threads" class="chat-threads"></div>
+
           <div class="chat-bar">
-            <span id="chatTitle" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Select chat</span>
-            <div id="chatActions" style="display:flex;gap:4px;flex-wrap:wrap;">
-              <button type="button" id="chatProfBtn" class="btn btn-sm hidden" onclick="openProfile(activeThread?.peerUid)">Profile</button>
-              <button type="button" id="chatNickBtn" class="btn btn-sm hidden" onclick="openNicknameModal()">Nickname</button>
-              <button type="button" id="chatBlockBtn" class="btn btn-sm hidden" onclick="toggleBlockActivePeer()">Block</button>
-              <button type="button" id="chatDeleteBtn" class="btn btn-sm btn-danger hidden" onclick="deleteActiveConversation()">Delete</button>
+            <span id="chatTitle" style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Select chat</span>
+            <div id="chatHeaderMenuWrap" class="menu-wrap hidden">
+              <button type="button" class="dots-btn" aria-label="Chat options" onclick="toggleChatHeaderMenu(event)">⋮</button>
+              <div id="chatHeaderMenu" class="dropdown-menu hidden" onclick="event.stopPropagation()">
+                <button type="button" id="chatProfBtn" class="hidden" onclick="closeAllMenus();openProfile(activeThread?.peerUid)">View Profile</button>
+                <button type="button" id="chatNickBtn" class="hidden" onclick="closeAllMenus();openNicknameModal()">Edit Nickname</button>
+                <button type="button" id="chatBlockBtn" class="hidden" onclick="closeAllMenus();toggleBlockActivePeer()">Block</button>
+                <button type="button" id="chatDeleteBtn" class="danger hidden" onclick="closeAllMenus();deleteActiveConversation()">Delete Conversation</button>
+              </div>
             </div>
           </div>
+
           <div id="chatLog" class="chat-log"></div>
           <form id="chatForm" style="flex-direction:row;gap:5px;align-items:center;">
             <input type="file" id="chatMedia" accept="image/*,video/*" multiple class="hidden" />
@@ -661,7 +671,7 @@
     const splashFallbackTimer = setTimeout(hideSplash, 3500);
 
     let me = null, usersMap = {}, groupsList = [], nicknamesMap = {}, blockedSet = new Set(), clearedMap = {}, posts = [], reports = [], unreadByThread = {};
-    let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, activeThread = null;
+    let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, currentMsgsMap = {}, activeThread = null;
     let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null, unsubNicks = null, unsubBlocks = null, unsubCleared = null, threadUnsubs = {};
     let currentLang = TRANSLATIONS[localStorage.getItem(LANG_KEY)] ? localStorage.getItem(LANG_KEY) : "en";
     const t = (k) => TRANSLATIONS[currentLang]?.[k] ?? TRANSLATIONS.en[k] ?? k;
@@ -693,6 +703,27 @@
     }
     langAuth.addEventListener("change", (e) => applyLanguage(e.target.value));
     langApp.addEventListener("change", (e) => applyLanguage(e.target.value));
+
+    window.closeAllMenus = () => {
+      openMenus = {};
+      openMsgMenus = {};
+      chatHeaderMenu.classList.add("hidden");
+    };
+    window.toggleChatHeaderMenu = (e) => {
+      e.stopPropagation();
+      const willOpen = chatHeaderMenu.classList.contains("hidden");
+      closeAllMenus();
+      chatHeaderMenu.classList.toggle("hidden", !willOpen);
+    };
+    window.toggleMsgMenu = (e, mid) => {
+      e.stopPropagation();
+      const wasOpen = Boolean(openMsgMenus[mid]);
+      closeAllMenus();
+      if (!wasOpen) openMsgMenus[mid] = true;
+      document.querySelectorAll("[data-msg-menu]").forEach((el) => {
+        el.classList.toggle("hidden", !openMsgMenus[el.getAttribute("data-msg-menu")]);
+      });
+    };
 
     window.openSupportModal = () => {
       toggleChat(true);
@@ -771,8 +802,14 @@
       else { const items = getUserNotifItems(); seenNotifCount = items.length; localStorage.setItem(SEEN_NOTIF_KEY, String(seenNotifCount)); updateNotifBadge(); profileModalBody.innerHTML = items.length ? `<div class="stack">${items.map((i) => `<div class="card" style="padding:10px;">${esc(i.text)}</div>`).join("")}</div>` : `<div class="muted">${esc(t("noNotif"))}</div>`; }
       openModal("profileModal");
     };
-    window.togglePostMenu = (e, id) => { e.stopPropagation(); openMenus = { [id]: !openMenus[id] }; renderFeed(); };
-    document.addEventListener("click", () => { if (Object.values(openMenus).some(Boolean)) { openMenus = {}; renderFeed(); } });
+    window.togglePostMenu = (e, id) => { e.stopPropagation(); const wasOpen = Boolean(openMenus[id]); closeAllMenus(); if (!wasOpen) openMenus[id] = true; renderFeed(); };
+    document.addEventListener("click", () => {
+      const hadPost = Object.values(openMenus).some(Boolean);
+      const hadMsg = Object.values(openMsgMenus).some(Boolean);
+      closeAllMenus();
+      if (hadPost) renderFeed();
+      if (hadMsg) document.querySelectorAll("[data-msg-menu]").forEach((el) => el.classList.add("hidden"));
+    });
     window.setTab = (tab) => { const l = tab === "login"; tabLogin.classList.toggle("active", l); tabSignup.classList.toggle("active", !l); loginForm.classList.toggle("hidden", !l); signupForm.classList.toggle("hidden", l); authError.textContent = ""; };
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
     window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
@@ -875,26 +912,109 @@
 
     function syncChatActionButtons() {
       const has = Boolean(activeThread), dm = activeThread?.type === "dm";
+      chatHeaderMenuWrap.classList.toggle("hidden", !has);
       [chatProfBtn, chatNickBtn, chatBlockBtn].forEach((b) => b.classList.toggle("hidden", !dm));
       chatDeleteBtn.classList.toggle("hidden", !has);
-      if (dm) { const blk = blockedSet.has(activeThread.peerUid); chatBlockBtn.textContent = blk ? "Unblock" : "Block"; chatInput.disabled = blk; chatInput.placeholder = blk ? "User is blocked" : t("chatInputPlaceholder"); }
-      else { chatInput.disabled = !has; chatInput.placeholder = t("chatInputPlaceholder"); }
+      if (dm) {
+        const blk = blockedSet.has(activeThread.peerUid);
+        chatBlockBtn.textContent = blk ? "Unblock" : "Block";
+        chatInput.disabled = blk;
+        chatInput.placeholder = blk ? "User is blocked" : t("chatInputPlaceholder");
+      } else {
+        chatInput.disabled = !has;
+        chatInput.placeholder = t("chatInputPlaceholder");
+      }
     }
+
+    window.openEditMessageModal = (mid) => {
+      if (!me || !activeThread) return;
+      const m = currentMsgsMap[mid];
+      if (!m || m.senderUid !== me.uid) return;
+      profileModalTitle.textContent = "Edit Message";
+      profileModalBody.innerHTML = `
+        <form id="editMsgForm">
+          <textarea id="editMsgInput" rows="3" required>${esc(m.text || "")}</textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </form>
+      `;
+      openModal("profileModal");
+      editMsgForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const newText = editMsgInput.value.trim();
+        if (!newText) return;
+        await updateDoc(doc(db, "chats", activeThread.id, "messages", mid), {
+          text: newText,
+          edited: true,
+          editedAt: serverTimestamp()
+        });
+        closeModal("profileModal");
+      };
+    };
+
+    window.deleteSingleMessage = async (mid) => {
+      if (!me || !activeThread) return;
+      const m = currentMsgsMap[mid];
+      if (!m || m.senderUid !== me.uid) return;
+      if (!confirm("Delete this message?")) return;
+      await deleteDoc(doc(db, "chats", activeThread.id, "messages", mid));
+    };
 
     function openThread(th) {
       if (!me || !th) return;
-      activeThread = th; localStorage.setItem(readKey(me.uid, th.id), String(Date.now())); unreadByThread[th.id] = 0; updateChatBadges();
+      activeThread = th;
+      closeAllMenus();
+      localStorage.setItem(readKey(me.uid, th.id), String(Date.now()));
+      unreadByThread[th.id] = 0;
+      updateChatBadges();
       chatTitle.textContent = th.type === "dm" ? peerLabel(th.peerUid) : `👥 ${th.label}`;
-      syncChatActionButtons(); renderThreads(); unsubMsgs?.();
+      syncChatActionButtons();
+      renderThreads();
+      unsubMsgs?.();
       unsubMsgs = onSnapshot(query(collection(db, "chats", th.id, "messages"), orderBy("createdAt", "asc")), (snap) => {
-        if (th.type === "dm" && blockedSet.has(th.peerUid)) { chatLog.innerHTML = '<div class="muted" style="text-align:center;">You blocked this user.</div>'; return; }
-        const clr = Number(clearedMap[th.id] || 0); let last = ""; const html = [];
+        if (th.type === "dm" && blockedSet.has(th.peerUid)) {
+          chatLog.innerHTML = '<div class="muted" style="text-align:center;">You blocked this user.</div>';
+          return;
+        }
+        const clr = Number(clearedMap[th.id] || 0);
+        let last = "";
+        const html = [];
+        currentMsgsMap = {};
         snap.docs.forEach((d) => {
+          const mid = d.id;
           const m = d.data(), dt = toDate(m.createdAt), ms = dt ? dt.getTime() : Date.now();
           if (ms <= clr) return;
-          const day = formatDayLabel(dt); if (day !== last) { last = day; html.push(`<div class="date-divider">${esc(day)}</div>`); }
-          const isMe = m.senderUid === me.uid, who = isMe ? "You" : (th.type === "dm" ? peerLabel(m.senderUid) : (nicknamesMap[m.senderUid] || usersMap[m.senderUid]?.username || "User"));
-          html.push(`<div class="bubble-wrap ${isMe ? "me" : "them"}"><div class="bubble ${isMe ? "me" : "them"}">${m.text ? `<div>${esc(m.text)}</div>` : ""}${renderMedia(m.media)}</div><div class="bubble-meta">${esc(who)} · ${esc(formatTimeLabel(dt))}</div></div>`);
+          currentMsgsMap[mid] = m;
+          const day = formatDayLabel(dt);
+          if (day !== last) {
+            last = day;
+            html.push(`<div class="date-divider">${esc(day)}</div>`);
+          }
+          const isMe = m.senderUid === me.uid;
+          const who = isMe ? "You" : (th.type === "dm" ? peerLabel(m.senderUid) : (nicknamesMap[m.senderUid] || usersMap[m.senderUid]?.username || "User"));
+          const menuHtml = isMe ? `
+            <div class="menu-wrap">
+              <button type="button" class="dots-btn" aria-label="Message options" style="width:22px;height:22px;font-size:0.9rem;" onclick="toggleMsgMenu(event,'${esc(mid)}')">⋮</button>
+              <div class="dropdown-menu ${openMsgMenus[mid] ? "" : "hidden"}" data-msg-menu="${esc(mid)}" onclick="event.stopPropagation()">
+                <button type="button" onclick="closeAllMenus();openEditMessageModal('${esc(mid)}')">Edit</button>
+                <button type="button" class="danger" onclick="closeAllMenus();deleteSingleMessage('${esc(mid)}')">Delete</button>
+              </div>
+            </div>
+          ` : "";
+          html.push(`
+            <div class="bubble-wrap ${isMe ? "me" : "them"}">
+              <div class="bubble-row">
+                <div class="bubble ${isMe ? "me" : "them"}">
+                  ${m.text ? `<div>${esc(m.text)}</div>` : ""}
+                  ${renderMedia(m.media)}
+                </div>
+                ${menuHtml}
+              </div>
+              <div class="bubble-meta">${esc(who)} · ${esc(formatTimeLabel(dt))}${m.edited ? " · edited" : ""}</div>
+            </div>
+          `);
         });
         chatLog.innerHTML = html.join("") || '<div class="muted" style="text-align:center;">No messages yet.</div>';
         chatLog.scrollTop = chatLog.scrollHeight;
@@ -919,7 +1039,7 @@
       nkForm.onsubmit = async (e) => { e.preventDefault(); await setDoc(doc(db, "users", me.uid, "nicknames", uid), { nickname: nkInput.value.trim(), updatedAt: serverTimestamp() }); closeModal("profileModal"); };
     };
     window.toggleBlockActivePeer = async () => { if (!me || activeThread?.type !== "dm") return; const uid = activeThread.peerUid; if (blockedSet.has(uid)) await deleteDoc(doc(db, "users", me.uid, "blocked", uid)); else if (confirm("Block this user?")) await setDoc(doc(db, "users", me.uid, "blocked", uid), { blockedAt: Date.now() }); };
-    window.deleteActiveConversation = async () => { if (!me || !activeThread || !confirm("Delete conversation?")) return; const tid = activeThread.id; await setDoc(doc(db, "users", me.uid, "clearedChats", tid), { clearedAt: Date.now() }); if (activeThread.type === "group") await updateDoc(doc(db, "groups", tid), { members: arrayRemove(me.uid) }).catch(() => {}); activeThread = null; chatTitle.textContent = t("selectChat"); chatLog.innerHTML = ""; syncChatActionButtons(); renderThreads(); };
+    window.deleteActiveConversation = async () => { if (!me || !activeThread || !confirm("Delete whole conversation?")) return; const tid = activeThread.id; await setDoc(doc(db, "users", me.uid, "clearedChats", tid), { clearedAt: Date.now() }); if (activeThread.type === "group") await updateDoc(doc(db, "groups", tid), { members: arrayRemove(me.uid) }).catch(() => {}); activeThread = null; chatTitle.textContent = t("selectChat"); chatLog.innerHTML = ""; syncChatActionButtons(); renderThreads(); };
     chatForm.addEventListener("submit", async (e) => { e.preventDefault(); if (!me || !activeThread || (activeThread.type === "dm" && blockedSet.has(activeThread.peerUid))) return; const text = chatInput.value.trim(), media = await filesToMedia(chatMedia.files); if (!text && !media.length) return; await addDoc(collection(db, "chats", activeThread.id, "messages"), { senderUid: me.uid, text, media, createdAt: serverTimestamp() }); chatInput.value = ""; chatMedia.value = ""; chatMediaCount.textContent = ""; chatMediaBtn.classList.remove("has-files"); });
   </script>
   <script>
