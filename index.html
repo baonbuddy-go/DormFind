@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#1d4ed8" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DormFind</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4ed8" />
   <style>
     :root {
       --bg: #f4f5f7;
@@ -475,13 +475,6 @@
   </div>
 
   <script type="module">
-    <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    });
-  }
-</script>
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
@@ -523,6 +516,9 @@
       el.classList.add("fade-out");
       setTimeout(() => el.remove(), 260);
     }
+
+    // Fallback para dili ma-freeze ang splash logo kung dugay o mo-hang ang auth/network
+    const splashFallbackTimer = setTimeout(hideSplash, 4500);
 
     function formatPostDate(createdAt) {
       let d = null;
@@ -855,40 +851,45 @@
     }
 
     onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        me = null;
-        document.body.classList.remove("is-authed");
+      try {
+        if (!user) {
+          me = null;
+          document.body.classList.remove("is-authed");
+          return;
+        }
+        if (isSessionExpired()) {
+          localStorage.removeItem(SESSION_KEY);
+          await signOut(auth);
+          me = null;
+          document.body.classList.remove("is-authed");
+          return;
+        }
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          me = snap.exists() ? snap.data() : { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
+        } catch {
+          me = { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
+        }
+        if (me.blocked) {
+          alert("Your account has been blocked by the admin.");
+          await signOut(auth);
+          return;
+        }
+        document.body.classList.add("is-authed");
+        const isAdmin = me.role === "admin";
+        document.getElementById("adminBtn")?.classList.toggle("hidden", !isAdmin);
+        document.getElementById("chatToggleBtn")?.classList.add("active");
+        ownerBox.classList.toggle("hidden", me.role !== "owner");
+        renterBox.classList.toggle("hidden", me.role === "owner");
+        document.getElementById("renterBoxTitle").textContent = isAdmin ? "Post Admin Update / Announcement" : "Post Inquiry";
+        document.getElementById("inquiryText").placeholder = isAdmin
+          ? "Post an announcement, new rule, or DormFind update..."
+          : "Ask about rooms, location, or budget...";
+        startListeners();
+      } finally {
+        clearTimeout(splashFallbackTimer);
         hideSplash();
-        return;
       }
-      if (isSessionExpired()) {
-        localStorage.removeItem(SESSION_KEY);
-        await signOut(auth);
-        me = null;
-        document.body.classList.remove("is-authed");
-        hideSplash();
-        return;
-      }
-      const snap = await getDoc(doc(db, "users", user.uid));
-      me = snap.exists() ? snap.data() : { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
-      if (me.blocked) {
-        alert("Your account has been blocked by the admin.");
-        await signOut(auth);
-        hideSplash();
-        return;
-      }
-      document.body.classList.add("is-authed");
-      const isAdmin = me.role === "admin";
-      document.getElementById("adminBtn")?.classList.toggle("hidden", !isAdmin);
-      document.getElementById("chatToggleBtn")?.classList.add("active");
-      ownerBox.classList.toggle("hidden", me.role !== "owner");
-      renterBox.classList.toggle("hidden", me.role === "owner");
-      document.getElementById("renterBoxTitle").textContent = isAdmin ? "Post Admin Update / Announcement" : "Post Inquiry";
-      document.getElementById("inquiryText").placeholder = isAdmin
-        ? "Post an announcement, new rule, or DormFind update..."
-        : "Ask about rooms, location, or budget...";
-      startListeners();
-      hideSplash();
     });
 
     function renderMeCard() {
@@ -1434,6 +1435,13 @@
       chatMediaCount.textContent = "";
       chatMediaBtn.classList.remove("has-files");
     });
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
