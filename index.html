@@ -600,6 +600,7 @@
 
     let me = null, usersMap = {}, groupsList = [], nicknamesMap = {}, blockedSet = new Set(), clearedMap = {}, posts = [], reports = [], broadcastNotifs = [], editLogs = [], unreadByThread = {};
     let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, openReportMenus = {}, currentMsgsMap = {}, activeThread = null;
+    let adminTab = "reports";
     let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null, unsubBroadcastNotifs = null, unsubEditLogs = null, unsubNicks = null, unsubBlocks = null, unsubCleared = null, threadUnsubs = {};
     let currentLang = localStorage.getItem(LANG_KEY) || "en";
     const t = (k) => ({ en: { logoutBtn: "Log Out", noNotif: "No notifications yet.", noPosts: "No posts yet." } }[currentLang]?.[k] ?? k);
@@ -774,7 +775,7 @@
       unsubBroadcastNotifs = onSnapshot(query(collection(db, "notifications"), where("recipientUid", "==", me.uid), limit(30)), (s) => { broadcastNotifs = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateNotifBadge(); });
       if (me?.role === "admin") {
         unsubReports = onSnapshot(query(collection(db, "reports"), orderBy("createdAt", "desc")), (s) => { reports = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateNotifBadge(); if (profileModalTitle.textContent === "Admin Panel") renderAdminPanelBody(); });
-        unsubEditLogs = onSnapshot(query(collection(db, "postEdits"), orderBy("createdAt", "desc"), limit(40)), (s) => { editLogs = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateNotifBadge(); });
+        unsubEditLogs = onSnapshot(query(collection(db, "postEdits"), orderBy("createdAt", "desc"), limit(40)), (s) => { editLogs = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateNotifBadge(); if (profileModalTitle.textContent === "Admin Panel") renderAdminPanelBody(); });
       }
     }
 
@@ -840,13 +841,31 @@
       };
     };
 
-    window.openProfile = (uid) => {
-      const u = usersMap[uid];
-      if (!u) return;
+    window.openProfile = async (uid) => {
+      const targetUid = uid || me?.uid || auth.currentUser?.uid;
+      if (!targetUid) return;
       toggleChat(true);
-      const isSelf = uid === me?.uid;
+
+      let u = usersMap[targetUid];
+      if (!u) {
+        const snap = await getDoc(doc(db, "users", targetUid)).catch(() => null);
+        if (snap?.exists()) u = snap.data();
+      }
+      if (!u) {
+        const pFallback = posts.find((x) => x.authorUid === targetUid);
+        u = {
+          uid: targetUid,
+          name: pFallback?.authorName || auth.currentUser?.email || "User",
+          username: pFallback?.authorUsername || (auth.currentUser?.email ? auth.currentUser.email.split("@")[0] : "user"),
+          role: pFallback?.authorRole || "renter",
+          location: "",
+          bio: ""
+        };
+      }
+
+      const isSelf = targetUid === (me?.uid || auth.currentUser?.uid);
       profileModalTitle.textContent = isSelf ? "My Profile" : `@${u.username}`;
-      const userPosts = posts.filter((p) => p.authorUid === uid);
+      const userPosts = posts.filter((p) => p.authorUid === targetUid);
       profileModalBody.innerHTML = `
         <div class="profile-head">
           <div class="avatar">${esc(initials(u.name))}</div>
@@ -944,15 +963,44 @@
 
     window.viewReportedPostModal = (postId) => {
       const p = posts.find((x) => x.id === postId);
-      profileModalTitle.textContent = "Reported Post";
+      profileModalTitle.textContent = "Post Details";
       profileModalBody.innerHTML = p
         ? `<div class="card"><div class="muted">@${esc(p.authorUsername || "user")} · ${esc(formatPostDate(p.createdAt))}</div><div class="post-text" style="margin-top:6px;">${esc(p.headline ? `${p.headline}\n${p.text || ""}` : (p.text || p.propName || p.rules || ""))}</div>${renderMedia(p.media)}</div>`
         : `<div class="muted">Post not found or already deleted.</div>`;
       openModal("profileModal");
     };
 
+    window.setAdminTab = (tab) => { adminTab = tab; renderAdminPanelBody(); };
+
     function renderAdminPanelBody() {
-      profileModalBody.innerHTML = `<div class="stack">${reports.map((r) => {
+      const tabsHtml = `
+        <div class="tabs" style="margin-top:0;">
+          <button type="button" class="${adminTab === "reports" ? "active" : ""}" onclick="setAdminTab('reports')">Reports (${reports.length})</button>
+          <button type="button" class="${adminTab === "edits" ? "active" : ""}" onclick="setAdminTab('edits')">Edited Posts (${editLogs.length})</button>
+        </div>
+      `;
+
+      if (adminTab === "edits") {
+        const editsHtml = editLogs.length ? editLogs.map((e) => `
+          <div class="card" style="padding:10px;">
+            <div class="chat-head" style="margin-bottom:4px;">
+              <div><strong>Edited by @${esc(e.editorUsername || "user")}</strong> <span class="muted">· ${esc(formatPostDate(e.createdAt))}</span></div>
+              <div style="display:flex;gap:4px;">
+                ${e.postId ? `<button class="btn btn-sm" onclick="viewReportedPostModal('${esc(e.postId)}')">View Post</button>` : ""}
+                ${e.authorUid ? `<button class="btn btn-sm" onclick="openProfile('${esc(e.authorUid)}')">View Account</button>` : ""}
+              </div>
+            </div>
+            <div class="warn-banner" style="margin-top:4px;">
+              <div class="post-text"><strong>Before:</strong> ${esc(e.beforeText || "")}</div>
+              <div class="post-text" style="margin-top:4px;"><strong>Latest:</strong> ${esc(e.afterText || "")}</div>
+            </div>
+          </div>
+        `).join("") : `<div class="muted">No edited posts logged yet.</div>`;
+        profileModalBody.innerHTML = tabsHtml + `<div class="stack">${editsHtml}</div>`;
+        return;
+      }
+
+      const reportsHtml = reports.map((r) => {
         const isDone = r.status === "resolved" || r.status === "warned";
         return `
           <div class="card" style="padding:10px;">
@@ -976,7 +1024,9 @@
             <div class="muted">Reported by @${esc(r.reporterUsername || "user")} · ${esc(r.details || "")}</div>
           </div>
         `;
-      }).join("") || `<div class="muted">${esc(t("noNotif"))}</div>`}</div>`;
+      }).join("") || `<div class="muted">${esc(t("noNotif"))}</div>`;
+
+      profileModalBody.innerHTML = tabsHtml + `<div class="stack">${reportsHtml}</div>`;
     }
 
     window.openReportModal = (id) => { const p = posts.find((x) => x.id === id); if (!me || !p) return; profileModalTitle.textContent = "Report Post"; profileModalBody.innerHTML = `<form id="rpForm"><select id="rpReason"><option>Fake listing</option><option>Spam</option><option>Account violation</option></select><textarea id="rpDetails" rows="3" required></textarea><button class="btn btn-danger btn-sm" type="submit">Submit</button></form>`; openModal("profileModal"); rpForm.onsubmit = async (e) => { e.preventDefault(); await addDoc(collection(db, "reports"), { postId: p.id, targetUid: p.authorUid, reporterUid: me.uid, reporterUsername: me.username, reason: rpReason.value, details: rpDetails.value.trim(), status: "open", createdAt: serverTimestamp() }); closeModal("profileModal"); }; };
