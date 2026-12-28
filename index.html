@@ -2,894 +2,716 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DormFind</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1d4ed8" />
   <style>
     :root {
-      --bg: #f4f5f7;
-      --surface: #ffffff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --line: #e2e8f0;
-      --primary: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --owner: #0f766e;
-      --owner-soft: #f0fdfa;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
     }
 
     * { box-sizing: border-box; }
-    html, body {
+
+    body {
       margin: 0;
-      min-height: 100%;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 16px;
-      overflow-x: hidden;
     }
 
-    .hidden { display: none !important; }
-
-    body:not(.is-authed) #appShell { display: none !important; }
-    body.is-authed #authGate { display: none !important; }
-    body.is-authed #appShell { display: block !important; min-height: 100dvh; }
-
-    body.is-standalone #downloadApkBtn,
-    body.is-native-app #downloadApkBtn,
-    body.is-standalone .apk-fab,
-    body.is-native-app .apk-fab { display: none !important; }
-
-    #splashLoader {
-      position: fixed; inset: 0; z-index: 90;
-      background: var(--surface);
-      display: grid; place-items: center;
-      transition: opacity 0.25s ease;
-    }
-    #splashLoader.fade-out { opacity: 0; pointer-events: none; }
-    .splash-logo {
-      width: 76px; height: 76px; border-radius: 18px;
-      object-fit: cover; background: #0f172a;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
-      animation: splashPulse 1.1s ease-in-out infinite;
-    }
-    @keyframes splashPulse {
-      0%, 100% { transform: scale(0.96); }
-      50% { transform: scale(1.05); }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px 88px;
     }
 
-    .gate { min-height: 100dvh; display: grid; place-items: center; padding: 18px; }
-    .gate-card {
-      width: 100%; max-width: 430px; background: var(--surface);
-      border: 1px solid var(--line); border-radius: 14px; padding: 22px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    .gate-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand, .auth-brand-left { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.12rem; }
-    .brand-logo { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; background: #0f172a; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
 
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; margin: 14px 0; }
-    .tabs button { border: 0; background: transparent; padding: 9px; border-radius: 8px; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .tabs button.active { background: var(--surface); color: var(--text); }
-
-    form { display: flex; flex-direction: column; gap: 9px; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
-      background: var(--surface); color: var(--text); font: inherit; font-size: 1rem;
-    }
-    .btn {
-      border: 1px solid var(--line); background: var(--surface); color: var(--text);
-      padding: 8px 12px; border-radius: 9px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
-    .link-btn { border: 0; background: none; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; font-weight: 600; }
-    .error { color: var(--danger); font-size: 0.85rem; min-height: 18px; margin: 6px 0 0; }
-
-    .support-fab {
-      position: fixed;
-      left: 14px;
-      bottom: calc(64px + env(safe-area-inset-bottom));
-      z-index: 95;
-      display: inline-flex;
+    .row-between {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 5px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--primary);
-      color: #fff;
-      border: 1.5px solid #fff;
-      font-weight: 700;
-      font-size: 0.78rem;
-      line-height: 1;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
-    }
-    body.is-standalone .support-fab,
-    body.is-native-app .support-fab {
-      left: 10px;
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      padding: 6px 10px;
-      font-size: 0.74rem;
-      opacity: 0.94;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .apk-fab {
-      position: fixed;
-      left: 14px;
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      z-index: 54;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 13px;
-      border-radius: 999px;
-      background: var(--surface);
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
       color: var(--text);
-      border: 1px solid var(--line);
-      text-decoration: none;
-      font-weight: 700;
+      background: #fff;
+    }
+
+    /* Dili magsumpay-sumpay ang post text, bullets, ug line breaks */
+    .post-text,
+    .admin-post-body {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    /* Global auto-expand para sa TANANG textarea */
+    textarea.auto-expand,
+    .auto-expand {
+      min-height: 96px;
+      max-height: 460px;
+      overflow-y: auto;
+      resize: none;
+      line-height: 1.5;
+    }
+
+    /* Admin Broadcast Composer */
+    .admin-composer-card {
+      border: 1px solid #bfdbfe;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .admin-headline {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .admin-post-title {
       font-size: 0.82rem;
-      line-height: 1;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .topbar {
-      position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 180px; }
-    .icon-btn {
-      position: relative;
-      width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line);
-      background: var(--bg); color: var(--text); display: grid; place-items: center;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
-    .icon-btn.has-files, .icon-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
-    .icon-badge {
-      position: absolute; top: -4px; right: -4px;
-      background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800;
-      min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
-      display: grid; place-items: center; border: 2px solid var(--surface);
-    }
-    .search-inline {
-      width: 0; max-width: 320px; opacity: 0; overflow: hidden;
-      transition: width 0.2s ease, opacity 0.2s ease;
-    }
-    .search-inline.open { width: 240px; opacity: 1; }
-    .search-inline input { padding: 7px 11px; font-size: 0.9rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-    .notif-badge {
-      background: var(--danger); color: #fff; font-size: 0.72rem; font-weight: 800;
-      padding: 1px 6px; border-radius: 999px; margin-left: 4px;
+    .admin-post-headline {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+      margin-bottom: 6px;
     }
 
-    .layout {
-      max-width: 1180px; margin: 14px auto; padding: 0 12px calc(124px + env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: 265px 1fr 345px; gap: 14px; align-items: start;
-    }
-    .layout.chat-hidden { grid-template-columns: 265px 1fr; }
-    #chatCard.collapsed { display: none; }
-
-    @media (max-width: 1024px) {
-      .layout, .layout.chat-hidden {
-        grid-template-columns: 1fr;
-        max-width: 560px;
-      }
-      .search-inline.open { width: 170px; }
-      .card { padding: 15px; border-radius: 14px; }
-
-      #chatCard:not(.collapsed) {
-        position: fixed;
-        inset: 0;
-        z-index: 60;
-        border-radius: 0;
-        border: 0;
-        padding: calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
-        overflow-y: auto;
-        background: var(--surface);
-      }
-      #chatCard:not(.collapsed) .chat-log {
-        height: calc(100dvh - 185px);
-      }
+    .badge-admin {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
     }
 
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
-    .stack { display: flex; flex-direction: column; gap: 11px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    @media (max-width: 640px) { .row-2, .row-4 { grid-template-columns: 1fr 1fr; } }
-
-    .check { display: flex; align-items: flex-start; gap: 7px; font-size: 0.86rem; color: var(--muted); }
-    .check input { width: auto; margin-top: 2px; }
-
-    .composer-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .composer-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .media-count { font-size: 0.78rem; font-weight: 700; color: var(--primary); }
-
-    .badge-owner { background: var(--owner-soft); color: var(--owner); border: 1px solid #99f6e4; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-    .badge-admin { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
-    .badge-renter { background: var(--primary-soft); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-    .badge-unavail { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-
-    .avatar { width: 38px; height: 38px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-weight: 800; font-size: 0.92rem; flex-shrink: 0; }
-    .profile-head { display: flex; gap: 10px; align-items: center; }
-    .profile-meta { margin-top: 8px; font-size: 0.86rem; display: flex; flex-direction: column; gap: 4px; }
-
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 9px; }
-    .media-item { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #0f172a; }
-
-    .post-menu-wrap, .menu-wrap { position: relative; display: inline-block; }
-    .dots-btn {
-      border: 0; background: transparent; color: var(--muted); border-radius: 999px;
-      width: 28px; height: 28px; display: grid; place-items: center; cursor: pointer; font-weight: 800; font-size: 1rem;
-    }
-    .dots-btn:hover { background: var(--bg); color: var(--text); }
-    .post-menu, .dropdown-menu {
-      position: absolute; right: 0; top: 30px; z-index: 25; min-width: 155px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); padding: 4px; display: flex; flex-direction: column;
-    }
-    .post-menu button, .dropdown-menu button {
-      border: 0; background: transparent; text-align: left; padding: 7px 10px;
-      border-radius: 7px; font-size: 0.84rem; cursor: pointer; color: var(--text); width: 100%;
-    }
-    .post-menu button:hover, .dropdown-menu button:hover { background: var(--bg); }
-    .post-menu button.danger, .dropdown-menu button.danger { color: var(--danger); }
-
-    .post-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; margin-top: 10px; }
-    .post-action-btn { border: 0; background: transparent; padding: 7px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 0.86rem; color: var(--muted); cursor: pointer; }
-    .post-action-btn.liked { color: var(--primary); background: var(--primary-soft); }
-
-    .comments-box { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-    .comment-item { background: var(--bg); border-radius: 8px; padding: 7px 9px; font-size: 0.84rem; }
-
-    .chat-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
-    .chat-threads { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
-    .thread-btn {
-      width: 100%; border: 1px solid transparent; background: var(--bg); border-radius: 8px;
-      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.86rem; cursor: pointer; text-align: left;
-    }
-    .thread-btn.active { background: var(--primary-soft); border-color: #bfdbfe; font-weight: 600; }
-    .thread-left { display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .unread-dot { background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; display: inline-grid; place-items: center; }
-
-    .chat-focus-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px;
-      background: var(--surface); position: sticky; top: 0; z-index: 5;
-    }
-    .chat-focus-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .back-btn {
-      width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line);
-      background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer; flex-shrink: 0;
+    .notif-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
     }
 
-    .chat-log { height: 280px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
-    .date-divider { text-align: center; font-size: 0.74rem; color: var(--muted); margin: 6px 0 2px; font-weight: 600; }
-    .bubble-wrap { display: flex; flex-direction: column; max-width: 88%; }
-    .bubble-wrap.me { align-self: flex-end; align-items: flex-end; }
-    .bubble-wrap.them { align-self: flex-start; align-items: flex-start; }
-    .bubble-row { display: flex; align-items: flex-start; gap: 3px; }
-    .bubble-wrap.me .bubble-row { flex-direction: row-reverse; }
-    .bubble { padding: 8px 11px; border-radius: 11px; font-size: 0.88rem; word-break: break-word; }
-    .bubble.me { background: var(--primary); color: #fff; }
-    .bubble.them { background: var(--surface); border: 1px solid var(--line); }
-    .bubble-meta { font-size: 0.7rem; color: var(--muted); margin-top: 2px; padding: 0 3px; }
+    .warn-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
 
-    .modal { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.45); display: grid; place-items: center; padding: 16px; }
-    .modal-box { width: 100%; max-width: 560px; background: var(--surface); border-radius: 14px; padding: 18px; max-height: 86vh; overflow-y: auto; border: 1px solid var(--line); }
-    .close-x { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 1.1rem; line-height: 1; cursor: pointer; }
-    .legal-copy { font-size: 0.88rem; line-height: 1.55; color: var(--text); }
-    .member-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px; padding: 8px; }
+    .badge-warn {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.84rem; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .post-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+      padding-top: 8px;
+      gap: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .floating-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 14px;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .floating-bar .btn { pointer-events: auto; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); }
   </style>
 </head>
 <body>
-
-  <div id="splashLoader" aria-hidden="true">
-    <img src="logo.png" alt="DormFind" class="splash-logo" />
-  </div>
-
-  <button type="button" id="supportBtn" class="support-fab" onclick="openSupportModal()">
-    Support DormFind
-  </button>
-
-  <a
-    id="downloadApkBtn"
-    class="apk-fab"
-    href="https://github.com/baonbuddy-go/DormFind/releases/download/v1.0.0/DormFind.apk"
-    download="DormFind.apk"
-    rel="noopener noreferrer"
-  >
-    <span>Free APK</span>
-  </a>
-
-  <section id="authGate" class="gate">
-    <div class="gate-card">
-      <div class="gate-top">
-        <div class="auth-brand-left">
-          <img src="logo.png" alt="DormFind logo" class="brand-logo" />
-          <h1 style="margin:0;font-size:1.35rem;">DormFind</h1>
-        </div>
-        <select id="langAuth" style="width:auto;padding:5px 8px;font-size:0.84rem;">
-          <option value="en">EN</option>
-          <option value="es">ES</option>
-          <option value="fr">FR</option>
-        </select>
+  <div class="wrap">
+    <!-- Header / Notifications -->
+    <div class="card row-between">
+      <div>
+        <strong>DormFind</strong>
+        <div class="muted" id="authStatus">Guest view</div>
       </div>
-      <p id="authSubtitle" class="muted" style="margin:6px 0 0;"></p>
-      <div class="tabs">
-        <button type="button" id="tabLogin" class="active" onclick="setTab('login')">Sign In</button>
-        <button type="button" id="tabSignup" onclick="setTab('signup')">Sign Up</button>
+      <div class="row-between">
+        <button type="button" class="btn btn-sm" id="openNotifBtn">
+          Notifications <span id="notifBadge" class="notif-dot">0</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="toggleRoleDemoBtn">Switch Role (Demo)</button>
       </div>
-      <form id="loginForm" novalidate>
-        <input type="email" id="loginEmail" placeholder="Email" required />
-        <input type="password" id="loginPassword" placeholder="Password" required />
-        <label class="check"><input type="checkbox" id="remember7Days" checked /><span id="rememberLabel">Remember me for 7 days</span></label>
-        <button type="submit" id="loginBtn" class="btn btn-primary">Sign In</button>
-      </form>
-      <form id="signupForm" class="hidden" novalidate>
-        <input type="text" id="signupName" placeholder="Full Name" required />
-        <input type="text" id="signupUsername" placeholder="Unique @username (3-20 chars, a-z, 0-9, _)" required />
-        <input type="email" id="signupEmail" placeholder="Email" required />
-        <input type="password" id="signupPassword" placeholder="Password (min 6 chars)" minlength="6" required />
-        <select id="signupRole" required>
-          <option value="renter">Renter</option>
-          <option value="owner">Owner (Boarding House / Dorm / Apartment)</option>
-        </select>
-        <input type="text" id="signupLocation" placeholder="Location / Area (optional)" />
-        <label class="check"><input type="checkbox" id="agreeTerms" required /><span>I agree to Terms &amp; Privacy.</span></label>
-        <button type="submit" id="signupBtn" class="btn btn-primary">Create Account</button>
-      </form>
-      <p id="authError" class="error"></p>
     </div>
-  </section>
 
-  <div id="appShell">
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="brand">
-          <img src="logo.png" alt="DormFind logo" class="brand-logo" />
-          <span>DormFind</span>
-        </div>
-        <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="Search" onclick="toggleSearch()">🔍</button>
-        <div id="searchWrap" class="search-inline">
-          <input type="search" id="searchFeed" placeholder="Search dorm, location, or @username..." oninput="renderFeed()" />
-        </div>
+    <!-- Filters -->
+    <div class="card">
+      <select id="bunkFilter">
+        <option value="all">All bunk types</option>
+        <option value="single">Single / Private</option>
+        <option value="double">Double Deck</option>
+        <option value="dorm">Shared Dorm</option>
+      </select>
+    </div>
+
+    <!-- Separate Admin Broadcast Composer (Title + Headline + Body) -->
+    <section id="adminComposerSection" class="admin-composer-card" style="display:none;">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong>Admin Broadcast Post</strong>
+        <span class="badge-admin">NOTIFIES ALL USERS</span>
       </div>
-      <div class="actions">
-        <select id="langApp" style="width:auto;padding:6px 8px;font-size:0.84rem;">
-          <option value="en">EN</option>
-          <option value="es">ES</option>
-          <option value="fr">FR</option>
-        </select>
-        <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" onclick="toggleNotifModal()">
-          🔔 <span id="bellBadge" class="icon-badge hidden">0</span>
-        </button>
-        <button type="button" class="icon-btn" id="chatToggleBtn" aria-label="Messages" onclick="toggleChatPanel()">
-          💬 <span id="chatBadge" class="icon-badge hidden">0</span>
-        </button>
-        <button type="button" class="btn btn-sm hidden" id="adminBtn" onclick="openAdminPanel()">
-          Admin Panel<span id="reportBadge" class="notif-badge hidden">0</span>
-        </button>
-        <button type="button" class="btn btn-sm" id="profileBtn" onclick="openProfile(me?.uid)">Profile</button>
-        <button type="button" class="btn btn-sm btn-danger" id="logoutBtn" onclick="logout()">Log Out</button>
-      </div>
-    </header>
-
-    <main id="layout" class="layout chat-hidden">
-      <aside class="stack">
-        <div class="card" id="meCard"></div>
-        <div class="card stack">
-          <strong id="filtersTitle">Filters</strong>
-          <label class="check"><input type="checkbox" id="fAvail" onchange="renderFeed()" /><span id="availOnlyLabel">Available only</span></label>
-          <select id="fGender" onchange="renderFeed()">
-            <option value="">All genders</option><option value="Boys Only">Boys Only</option><option value="Girls Only">Girls Only</option><option value="Mixed">Mixed</option>
-          </select>
-          <select id="fSize" onchange="renderFeed()">
-            <option value="">All room sizes</option><option value="1">Solo Room (1)</option><option value="2">Good for 2</option><option value="3">Good for 3</option><option value="4">Good for 4</option><option value="5+">Good for 5+</option>
-          </select>
-          <select id="fBunk" onchange="renderFeed()">
-            <option value="">All bunk types</option><option value="Lower Bunk">Lower Bunk</option><option value="Upper Bunk">Upper Bunk</option><option value="Private Room">Private Room</option>
-          </select>
+      <form id="adminBroadcastForm">
+        <input
+          type="text"
+          id="adminPostTitle"
+          placeholder="Title (e.g., Community Notice / v1.0.0)"
+          style="margin-bottom:8px;"
+        />
+        <input
+          type="text"
+          id="adminPostHeadline"
+          class="admin-headline"
+          placeholder="Headline (e.g., Welcome to DormFind — Guide, APK & Rules)"
+          required
+        />
+        <textarea
+          id="adminPostText"
+          class="auto-expand"
+          placeholder="Body (write paragraphs, bullets, and line breaks here...)"
+          required
+        ></textarea>
+        <label class="check" style="margin-top:8px;">
+          <input type="checkbox" id="adminPinPost" checked />
+          <span>Pin to top of feed</span>
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+          <button type="submit" id="adminBroadcastBtn" class="btn btn-primary">Post & Notify All</button>
         </div>
-      </aside>
+      </form>
+    </section>
 
-      <section class="stack">
-        <div id="renterBox" class="card hidden">
-          <strong id="renterBoxTitle">Post Inquiry</strong>
-          <form id="inquiryForm" style="margin-top:8px;">
-            <textarea id="inquiryText" rows="2" placeholder="Ask about rooms, location, or budget..." required></textarea>
-            <input type="file" id="inquiryMedia" accept="image/*,video/*" multiple class="hidden" />
-            <div class="composer-bar">
-              <div class="composer-left">
-                <button type="button" class="icon-btn" id="inquiryMediaBtn" onclick="requestMediaPermission('inquiry')">🖼️</button>
-                <span id="inquiryMediaCount" class="media-count"></span>
-                <label class="check"><input type="checkbox" id="inquiryAnon" /><span id="anonLabel1">Post anonymously</span></label>
-              </div>
-              <button type="submit" id="postInquiryBtn" class="btn btn-primary btn-sm">Post</button>
-            </div>
-          </form>
+    <!-- Regular User Post Inquiry -->
+    <section class="card">
+      <form id="postInquiryForm">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong>Post Inquiry</strong>
+          <label class="check">
+            <input type="checkbox" id="anonToggle" />
+            <span>Post anonymously</span>
+          </label>
         </div>
-
-        <div id="ownerBox" class="card hidden">
-          <strong id="ownerBoxTitle">Owner Property Listing</strong>
-          <form id="listingForm" style="margin-top:8px;">
-            <div class="row-2">
-              <input type="text" id="lName" placeholder="Boarding House / Dorm / Apartment Name" required />
-              <select id="lType"><option value="Boarding House">Boarding House</option><option value="Dormitory">Dormitory</option><option value="Apartment">Apartment</option></select>
-            </div>
-            <div class="row-2">
-              <input type="text" id="lAddress" placeholder="Address / Location" required />
-              <input type="number" id="lPrice" placeholder="Monthly Price (PHP)" min="1" required />
-            </div>
-            <div class="row-4">
-              <select id="lGender"><option value="Boys Only">Boys Only</option><option value="Girls Only">Girls Only</option><option value="Mixed">Mixed</option></select>
-              <select id="lSize"><option value="1">Solo Room (1)</option><option value="2">Good for 2</option><option value="3">Good for 3</option><option value="4" selected>Good for 4</option><option value="5">Good for 5</option><option value="6">Good for 6+</option></select>
-              <input type="number" id="lSlots" placeholder="Slots left" min="0" required />
-              <select id="lBunk"><option value="Lower Bunk">Lower Bunk</option><option value="Upper Bunk">Upper Bunk</option><option value="Private Room">Private Room</option></select>
-            </div>
-            <input type="text" id="lContract" placeholder="Contract / Lease terms" required />
-            <textarea id="lRules" rows="2" placeholder="House rules" required></textarea>
-            <input type="file" id="lMedia" accept="image/*,video/*" multiple class="hidden" />
-            <div class="row-2" style="font-size:0.86rem;">
-              <label class="check"><input type="checkbox" class="inc" value="Aircon" />Aircon</label>
-              <label class="check"><input type="checkbox" class="inc" value="Own CR" />Own CR</label>
-              <label class="check"><input type="checkbox" class="inc" value="Free Water" />Free Water</label>
-              <label class="check"><input type="checkbox" class="inc" value="Wi-Fi" />Wi-Fi</label>
-            </div>
-            <div class="composer-bar">
-              <div class="composer-left">
-                <button type="button" class="icon-btn" id="listingMediaBtn" onclick="requestMediaPermission('listing')">🖼️</button>
-                <span id="listingMediaCount" class="media-count"></span>
-                <label class="check"><input type="checkbox" id="lAnon" /><span id="anonLabel2">Post anonymously</span></label>
-              </div>
-              <button type="submit" id="publishListingBtn" class="btn btn-primary btn-sm">Publish Listing</button>
-            </div>
-          </form>
+        <textarea
+          id="inquiryText"
+          class="auto-expand"
+          placeholder="Ask about rooms, location, or budget..."
+          required
+        ></textarea>
+        <div class="row-between" style="margin-top:8px;">
+          <input type="file" id="inquiryPhotos" accept="image/*" multiple style="max-width:260px;" />
+          <button type="submit" class="btn btn-primary">Post</button>
         </div>
+      </form>
+    </section>
 
-        <div id="feed" class="stack"></div>
-      </section>
-
-      <aside class="card collapsed" id="chatCard">
-        <div id="chatOpen" class="hidden">
-          <div id="chatListView">
-            <div class="chat-head">
-              <button type="button" class="btn btn-sm btn-primary" onclick="openCreateGroupModal()">+ Group</button>
-              <button type="button" class="close-x" aria-label="Close messages" onclick="toggleChat(true)">×</button>
-            </div>
-            <input type="search" id="chatSearch" placeholder="Search users or groups..." oninput="renderThreads()" style="padding:7px 9px;font-size:0.86rem;" />
-            <div id="threads" class="chat-threads"></div>
-          </div>
-
-          <div id="chatRoomView" class="hidden">
-            <div class="chat-focus-bar">
-              <div class="chat-focus-left">
-                <button type="button" class="back-btn" aria-label="Back to messages" onclick="backToThreadList()">←</button>
-                <span id="chatTitle" style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Chat</span>
-              </div>
-              <div id="chatHeaderMenuWrap" class="menu-wrap">
-                <button type="button" class="dots-btn" aria-label="Chat options" onclick="toggleChatHeaderMenu(event)">⋮</button>
-                <div id="chatHeaderMenu" class="dropdown-menu hidden" onclick="event.stopPropagation()">
-                  <button type="button" id="chatProfBtn" class="hidden" onclick="closeAllMenus();openProfile(activeThread?.peerUid)">View Profile</button>
-                  <button type="button" id="chatNickBtn" class="hidden" onclick="closeAllMenus();openNicknameModal()">Edit Nickname</button>
-                  <button type="button" id="chatBlockBtn" class="hidden" onclick="closeAllMenus();toggleBlockActivePeer()">Block</button>
-                  <button type="button" id="chatDeleteBtn" class="danger" onclick="closeAllMenus();deleteActiveConversation()">Delete Conversation</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="chatLog" class="chat-log"></div>
-            <form id="chatForm" style="flex-direction:row;gap:5px;align-items:center;">
-              <input type="file" id="chatMedia" accept="image/*,video/*" multiple class="hidden" />
-              <button type="button" class="icon-btn" id="chatMediaBtn" onclick="requestMediaPermission('chat')">📎</button>
-              <input type="text" id="chatInput" placeholder="Write a message..." />
-              <button type="submit" id="chatSendBtn" class="btn btn-primary btn-sm">Send</button>
-            </form>
-            <div id="chatMediaCount" class="media-count" style="margin-top:4px;"></div>
-          </div>
-        </div>
-      </aside>
-    </main>
+    <!-- Feed -->
+    <div id="feedList"></div>
   </div>
 
-  <div id="profileModal" class="modal hidden" onclick="closeModal('profileModal')">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="chat-head">
-        <h3 id="profileModalTitle" style="margin:0;">User Profile</h3>
-        <button type="button" id="modalCloseBtn" class="close-x" aria-label="Close" onclick="closeModal('profileModal')">×</button>
+  <!-- Floating Support / APK helpers -->
+  <div class="floating-bar">
+    <a class="btn btn-primary" href="#support" onclick="alert('Support DormFind');return false;">Support DormFind</a>
+    <a class="btn" style="background:#0f172a;color:#fff;border-color:#0f172a;" href="#netlify" onclick="return false;">Powered by Netlify</a>
+  </div>
+
+  <!-- Generic Modal (Warnings, Comments, Notifications) -->
+  <div id="appModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <strong id="modalTitle">Modal</strong>
+        <button type="button" class="btn btn-sm" onclick="closeAppModal()">Close</button>
       </div>
-      <div id="profileModalBody"></div>
+      <div id="modalBody"></div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc,
-      query, orderBy, limit, onSnapshot, arrayUnion, arrayRemove, serverTimestamp
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      orderBy,
+      onSnapshot,
+      where,
+      writeBatch,
+      doc,
+      updateDoc,
+      deleteDoc,
+      arrayUnion,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBZ0N6N9j18_CFf0JTGl6RtQ6McQu2xwzg",
-      authDomain: "dormfind-bc04b.firebaseapp.com",
-      projectId: "dormfind-bc04b",
-      storageBucket: "dormfind-bc04b.firebasestorage.app",
-      messagingSenderId: "436226164078",
-      appId: "1:436226164078:web:f4160bee27bb25688fad7f",
-      measurementId: "G-4SB33YEF8K"
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
+    const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    const SESSION_KEY = "dormfind_session_exp_v1";
-    const MEDIA_PERM_KEY = "dormfind_media_perm_v1";
-    const SEEN_NOTIF_KEY = "dormfind_seen_notif_v1";
-    const LANG_KEY = "dormfind_lang_v1";
-    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    let me = window.dormfindMe || { uid: "guest", name: "Member", role: "user" };
+    let allPosts = [];
+    let currentFilter = "all";
 
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    if (isStandalone) document.body.classList.add("is-standalone");
-    if (/wv|Android.*Version\/[\d.]+/i.test(navigator.userAgent)) document.body.classList.add("is-native-app");
-
-    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    const initials = (name) => String(name || "DF").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "DF";
-    const roleBadge = (role) => role === "admin" ? '<span class="badge-admin">ADMIN</span>' : role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
-
-    function hideSplash() {
-      const el = document.getElementById("splashLoader");
-      if (!el || el.classList.contains("fade-out")) return;
-      el.classList.add("fade-out");
-      setTimeout(() => el.remove(), 260);
+    function esc(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-    const splashFallbackTimer = setTimeout(hideSplash, 3500);
 
-    let me = null, usersMap = {}, groupsList = [], nicknamesMap = {}, blockedSet = new Set(), clearedMap = {}, posts = [], reports = [], unreadByThread = {};
-    let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, currentMsgsMap = {}, activeThread = null;
-    let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null, unsubNicks = null, unsubBlocks = null, unsubCleared = null, threadUnsubs = {};
-    let currentLang = localStorage.getItem(LANG_KEY) || "en";
-    const t = (k) => ({ en: { logoutBtn: "Log Out", noNotif: "No notifications yet.", noPosts: "No posts yet." } }[currentLang]?.[k] ?? k);
+    // 1. Global auto-expand para sa TANANG textarea
+    function resizeTextarea(el) {
+      if (!el || el.tagName !== "TEXTAREA") return;
+      el.classList.add("auto-expand");
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 460) + "px";
+    }
 
-    window.openGcashApp = () => {
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      if (isAndroid) {
-        window.location.href = "intent://send#Intent;scheme=gcash;package=com.globe.gcash.android;end";
-        setTimeout(() => { window.open("https://m.gcash.com", "_blank", "noopener,noreferrer"); }, 1200);
-      } else {
-        window.open("https://m.gcash.com", "_blank", "noopener,noreferrer");
+    document.querySelectorAll("textarea").forEach((ta) => resizeTextarea(ta));
+
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.tagName === "TEXTAREA") {
+        resizeTextarea(e.target);
       }
-    };
-
-    window.openSupportModal = () => {
-      toggleChat(true);
-      profileModalTitle.textContent = "Support DormFind";
-      profileModalBody.innerHTML = `
-        <div style="text-align:center;" class="legal-copy">
-          <p style="margin-top:0;">Thank you for supporting DormFind.</p>
-          <img
-            src="gcash-qr.png"
-            onerror="this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22><rect width=%22240%22 height=%22240%22 fill=%22%23fff%22/><text x=%22120%22 y=%22125%22 font-size=%2214%22 text-anchor=%22middle%22 fill=%22%230f172a%22>GCash QR</text></svg>')"
-            alt="GCash QR Code"
-            style="width:230px;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:10px auto;display:block;"
-          />
-          <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="openGcashApp()">Open GCash</button>
-        </div>
-      `;
-      openModal("profileModal");
-    };
-
-    window.closeAllMenus = () => { openMenus = {}; openMsgMenus = {}; chatHeaderMenu.classList.add("hidden"); };
-    window.toggleChatHeaderMenu = (e) => { e.stopPropagation(); const willOpen = chatHeaderMenu.classList.contains("hidden"); closeAllMenus(); chatHeaderMenu.classList.toggle("hidden", !willOpen); };
-    window.toggleMsgMenu = (e, mid) => {
-      e.stopPropagation();
-      const wasOpen = Boolean(openMsgMenus[mid]);
-      closeAllMenus();
-      if (!wasOpen) openMsgMenus[mid] = true;
-      document.querySelectorAll("[data-msg-menu]").forEach((el) => el.classList.toggle("hidden", !openMsgMenus[el.getAttribute("data-msg-menu")]));
-    };
-
-    const toDate = (c) => !c ? null : c?.toDate ? c.toDate() : typeof c === "number" ? new Date(c) : null;
-    const formatPostDate = (c) => { const d = toDate(c); return !d || isNaN(d) ? "Just now" : d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); };
-    const formatDayLabel = (d) => !d ? "Today" : d.toDateString() === new Date().toDateString() ? "Today" : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-    const formatTimeLabel = (d) => d ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
-    const dmId = (a, b) => "dm__" + [a, b].sort().join("__");
-    const readKey = (uid, tid) => `dormfind_last_read_${uid}_${tid}`;
-    const clearKey = (uid, tid) => `dormfind_cleared_${uid}_${tid}`;
-    const peerLabel = (uid) => { const u = usersMap[uid]; return !u ? "User" : nicknamesMap[uid] ? `${nicknamesMap[uid]} (@${u.username})` : `@${u.username}`; };
-
-    let pendingMediaTarget = null;
-    window.requestMediaPermission = (target) => {
-      pendingMediaTarget = target;
-      const inp = { inquiry: inquiryMedia, listing: lMedia, chat: chatMedia }[target];
-      if (!inp) return;
-      if (localStorage.getItem(MEDIA_PERM_KEY) === "granted") return inp.click();
-      localStorage.setItem(MEDIA_PERM_KEY, "granted");
-      inp.click();
-    };
-    for (const [inp, btn, lbl] of [[inquiryMedia,inquiryMediaBtn,inquiryMediaCount],[lMedia,listingMediaBtn,listingMediaCount],[chatMedia,chatMediaBtn,chatMediaCount]]) {
-      inp.addEventListener("change", () => { const c = inp.files?.length || 0; lbl.textContent = c ? `${c}` : ""; btn.classList.toggle("has-files", c > 0); });
-    }
-
-    async function filesToMedia(list) {
-      const out = [];
-      for (const f of [...(list || [])].slice(0, 4)) {
-        const isV = f.type.startsWith("video/");
-        if (f.size > (isV ? 650000 : 500000)) continue;
-        out.push({ type: isV ? "video" : "image", url: await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }) });
-      }
-      return out;
-    }
-    const renderMedia = (m) => Array.isArray(m) && m.length ? `<div class="media-grid">${m.map((x) => x.type === "video" ? `<video class="media-item" controls src="${x.url}"></video>` : `<img class="media-item" src="${x.url}" alt="" />`).join("")}</div>` : "";
-
-    function updateChatBadges() { const n = Object.values(unreadByThread).reduce((a, b) => a + Number(b || 0), 0); chatBadge.textContent = n > 99 ? "99+" : String(n); chatBadge.classList.toggle("hidden", n <= 0); }
-    const getUserNotifItems = () => !me ? [] : posts.filter((p) => p.authorUid === me.uid).flatMap((p) => [...(p.comments || []).filter((c) => c.uid !== me.uid).map((c) => ({ text: `@${c.username}: ${c.text}` })), ...((p.likes || []).length ? [{ text: `${p.likes.length} interested.` }] : [])]);
-    function updateNotifBadge() {
-      if (!me) return;
-      const n = me.role === "admin" ? reports.filter((r) => r.status !== "resolved").length : Math.max(0, getUserNotifItems().length - seenNotifCount);
-      reportBadge.textContent = String(n); reportBadge.classList.toggle("hidden", me.role !== "admin" || n === 0);
-      bellBadge.textContent = n > 99 ? "99+" : String(n); bellBadge.classList.toggle("hidden", n <= 0);
-    }
-
-    window.toggleSearch = () => { searchWrap.classList.toggle("open"); if (searchWrap.classList.contains("open")) searchFeed.focus(); };
-    window.toggleChatPanel = () => { closeModal("profileModal"); toggleChat(!chatOpen.classList.contains("hidden")); };
-    window.toggleNotifModal = () => { toggleChat(true); if (!profileModal.classList.contains("hidden") && profileModalTitle.textContent === "Notifications") return closeModal("profileModal"); openNotifications(); };
-    window.openNotifications = () => {
-      if (!me) return; toggleChat(true); profileModalTitle.textContent = "Notifications";
-      const items = getUserNotifItems(); seenNotifCount = items.length; localStorage.setItem(SEEN_NOTIF_KEY, String(seenNotifCount)); updateNotifBadge();
-      profileModalBody.innerHTML = items.length ? `<div class="stack">${items.map((i) => `<div class="card" style="padding:10px;">${esc(i.text)}</div>`).join("")}</div>` : `<div class="muted">${esc(t("noNotif"))}</div>`;
-      openModal("profileModal");
-    };
-    window.togglePostMenu = (e, id) => { e.stopPropagation(); const wasOpen = Boolean(openMenus[id]); closeAllMenus(); if (!wasOpen) openMenus[id] = true; renderFeed(); };
-    document.addEventListener("click", () => {
-      const hadPost = Object.values(openMenus).some(Boolean);
-      const hadMsg = Object.values(openMsgMenus).some(Boolean);
-      closeAllMenus();
-      if (hadPost) renderFeed();
-      if (hadMsg) document.querySelectorAll("[data-msg-menu]").forEach((el) => el.classList.add("hidden"));
-    });
-    window.setTab = (tab) => { const l = tab === "login"; tabLogin.classList.toggle("active", l); tabSignup.classList.toggle("active", !l); loginForm.classList.toggle("hidden", !l); signupForm.classList.toggle("hidden", l); authError.textContent = ""; };
-    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
-    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
-    window.toggleChat = (hide) => {
-      chatOpen.classList.toggle("hidden", hide);
-      chatCard.classList.toggle("collapsed", hide);
-      layout.classList.toggle("chat-hidden", hide);
-      chatToggleBtn.classList.toggle("active", !hide);
-      if (!hide && !activeThread) showThreadList();
-    };
-    window.showThreadList = () => {
-      activeThread = null;
-      chatListView.classList.remove("hidden");
-      chatRoomView.classList.add("hidden");
-      renderThreads();
-    };
-    window.backToThreadList = () => {
-      unsubMsgs?.();
-      unsubMsgs = null;
-      showThreadList();
-    };
-    window.logout = async () => { localStorage.removeItem(SESSION_KEY); await signOut(auth); activeThread = null; };
-
-    signupForm.addEventListener("submit", async (e) => {
-      e.preventDefault(); authError.textContent = "";
-      const name = signupName.value.trim(), username = signupUsername.value.trim().toLowerCase().replace(/^@+/, ""), email = signupEmail.value.trim().toLowerCase(), password = signupPassword.value, role = signupRole.value, location = signupLocation.value.trim();
-      if (!name || !/^[a-z0-9_]{3,20}$/.test(username) || !EMAIL_REGEX.test(email) || password.length < 6 || !agreeTerms.checked) return (authError.textContent = "Check all fields and terms.");
-      try { localStorage.setItem(SESSION_KEY, String(Date.now() + SEVEN_DAYS_MS)); const c = await createUserWithEmailAndPassword(auth, email, password); await setDoc(doc(db, "users", c.user.uid), { uid: c.user.uid, name, username, email, role, location, contact: "", bio: "", createdAt: serverTimestamp() }); } catch (err) { authError.textContent = err.message; }
-    });
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault(); authError.textContent = "";
-      try { localStorage.setItem(SESSION_KEY, remember7Days.checked ? String(Date.now() + SEVEN_DAYS_MS) : "session_only"); await signInWithEmailAndPassword(auth, loginEmail.value.trim().toLowerCase(), loginPassword.value); } catch (err) { authError.textContent = err.message; }
     });
 
-    function listenThreadUnread(tid, peerUid) {
-      if (!me || threadUnsubs[tid]) return;
-      threadUnsubs[tid] = onSnapshot(query(collection(db, "chats", tid, "messages"), orderBy("createdAt", "desc"), limit(20)), (snap) => {
-        if (peerUid && blockedSet.has(peerUid)) { unreadByThread[tid] = 0; updateChatBadges(); renderThreads(); return; }
-        const th = Math.max(Number(localStorage.getItem(readKey(me.uid, tid)) || "0"), Number(clearedMap[tid] || 0), Number(localStorage.getItem(clearKey(me.uid, tid)) || "0"));
-        let c = 0; snap.forEach((d) => { const m = d.data(); const ms = m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now(); if (m.senderUid !== me.uid && ms > th && activeThread?.id !== tid) c++; });
-        unreadByThread[tid] = c; updateChatBadges(); renderThreads();
-      });
-    }
-    const syncThreadUnreadListeners = () => { if (!me) return; Object.values(usersMap).filter((u) => u.uid !== me.uid).forEach((u) => listenThreadUnread(dmId(me.uid, u.uid), u.uid)); groupsList.forEach((g) => listenThreadUnread(g.id, null)); };
+    window.refreshTextareaSizes = () => {
+      document.querySelectorAll("textarea").forEach((ta) => resizeTextarea(ta));
+    };
 
-    function startListeners() {
-      [unsubUsers, unsubPosts, unsubReports, unsubGroups, unsubNicks, unsubBlocks, unsubCleared].forEach((f) => f?.());
-      Object.values(threadUnsubs).forEach((f) => f?.()); threadUnsubs = {};
-      unsubUsers = onSnapshot(collection(db, "users"), (s) => { usersMap = {}; s.forEach((d) => { usersMap[d.id] = d.data(); }); if (me && usersMap[me.uid]) me = usersMap[me.uid]; renderMeCard(); syncThreadUnreadListeners(); renderThreads(); renderFeed(); });
-      unsubGroups = onSnapshot(collection(db, "groups"), (s) => { groupsList = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((g) => me && Array.isArray(g.members) && g.members.includes(me.uid)); syncThreadUnreadListeners(); renderThreads(); });
-      unsubNicks = onSnapshot(collection(db, "users", me.uid, "nicknames"), (s) => { nicknamesMap = {}; s.forEach((d) => { nicknamesMap[d.id] = d.data()?.nickname || ""; }); renderThreads(); if (activeThread?.type === "dm") chatTitle.textContent = peerLabel(activeThread.peerUid); });
-      unsubBlocks = onSnapshot(collection(db, "users", me.uid, "blocked"), (s) => { blockedSet = new Set(s.docs.map((d) => d.id)); renderThreads(); syncChatActionButtons(); });
-      unsubCleared = onSnapshot(collection(db, "users", me.uid, "clearedChats"), (s) => { clearedMap = {}; s.forEach((d) => { clearedMap[d.id] = Number(d.data()?.clearedAt || 0); }); renderThreads(); });
-      unsubPosts = onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (s) => { posts = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateNotifBadge(); renderFeed(); });
-      if (me?.role === "admin") unsubReports = onSnapshot(query(collection(db, "reports"), orderBy("createdAt", "desc")), (s) => { reports = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateNotifBadge(); });
+    // Modal helpers
+    window.openAppModal = (title, html) => {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("appModal").classList.add("open");
+      refreshTextareaSizes();
+    };
+    window.closeAppModal = () => {
+      document.getElementById("appModal").classList.remove("open");
+    };
+
+    // Auth / Role sync
+    function syncUserUI() {
+      document.getElementById("authStatus").textContent =
+        `${me.name || "User"} (${me.role || "user"})`;
+      const sec = document.getElementById("adminComposerSection");
+      if (sec) sec.style.display = me?.role === "admin" ? "block" : "none";
+      renderFeed();
+      if (me?.uid && me.uid !== "guest") watchNotifications(me.uid);
     }
 
-    onAuthStateChanged(auth, async (user) => {
+    window.setCurrentUser = (userObj) => {
+      me = userObj || { uid: "guest", name: "Member", role: "user" };
+      syncUserUI();
+    };
+
+    document.getElementById("toggleRoleDemoBtn").addEventListener("click", () => {
+      me.role = me.role === "admin" ? "user" : "admin";
+      if (me.role === "admin" && me.uid === "guest") me.uid = "admin-demo";
+      syncUserUI();
+    });
+
+    document.getElementById("bunkFilter").addEventListener("change", (e) => {
+      currentFilter = e.target.value;
+      renderFeed();
+    });
+
+    // 2. Admin Broadcast Post + Notify All Users
+    document.getElementById("adminBroadcastForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (me?.role !== "admin") return alert("Admin account required.");
+
+      const btn = document.getElementById("adminBroadcastBtn");
+      const titleEl = document.getElementById("adminPostTitle");
+      const headlineEl = document.getElementById("adminPostHeadline");
+      const textEl = document.getElementById("adminPostText");
+      const pinEl = document.getElementById("adminPinPost");
+
+      const title = titleEl.value.trim();
+      const headline = headlineEl.value.trim();
+      const rawText = textEl.value.replace(/\r\n/g, "\n").trim();
+      if (!headline || !rawText) return;
+
+      btn.disabled = true;
       try {
-        if (!user) { me = null; document.body.classList.remove("is-authed"); return; }
-        const raw = localStorage.getItem(SESSION_KEY);
-        if (raw && raw !== "session_only" && Date.now() > Number(raw)) { localStorage.removeItem(SESSION_KEY); await signOut(auth); return; }
-        const snap = await getDoc(doc(db, "users", user.uid)).catch(() => null);
-        me = snap?.exists() ? snap.data() : { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
-        document.body.classList.add("is-authed");
-        adminBtn.classList.toggle("hidden", me.role !== "admin");
-        ownerBox.classList.toggle("hidden", me.role !== "owner");
-        renterBox.classList.toggle("hidden", me.role === "owner");
-        toggleChat(true); startListeners();
-      } finally { clearTimeout(splashFallbackTimer); hideSplash(); }
-    });
-
-    function renderMeCard() { if (!me) return; meCard.innerHTML = `<div class="profile-head"><div class="avatar">${esc(initials(me.name))}</div><div><strong>${esc(me.name)}</strong> ${roleBadge(me.role)}<div class="muted">@${esc(me.username)}</div></div></div><div style="display:flex;gap:6px;margin-top:9px;"><button class="btn btn-sm" onclick="openEditProfile()">Edit</button><button class="btn btn-sm btn-danger" onclick="logout()">${esc(t("logoutBtn"))}</button></div>`; }
-    window.openEditProfile = () => { if (!me) return; profileModalTitle.textContent = "Edit Profile"; profileModalBody.innerHTML = `<form id="epForm"><input id="epName" value="${esc(me.name)}" required /><input id="epLoc" value="${esc(me.location || "")}" placeholder="Location" /><textarea id="epBio" rows="3" placeholder="Bio">${esc(me.bio || "")}</textarea><button class="btn btn-primary btn-sm" type="submit">Save</button></form>`; openModal("profileModal"); epForm.onsubmit = async (e) => { e.preventDefault(); await updateDoc(doc(db, "users", me.uid), { name: epName.value.trim() || me.name, location: epLoc.value.trim(), bio: epBio.value.trim() }); closeModal("profileModal"); }; };
-    window.openProfile = (uid) => { const u = usersMap[uid]; if (!u) return; toggleChat(true); profileModalTitle.textContent = `@${u.username}`; profileModalBody.innerHTML = `<div class="profile-head"><div class="avatar">${esc(initials(u.name))}</div><div><strong>${esc(u.name)}</strong> ${roleBadge(u.role)}<div class="muted">@${esc(u.username)}</div></div></div><div class="profile-meta"><div>Location: ${esc(u.location || "Not set")}</div><div>Bio: ${esc(u.bio || "No bio yet.")}</div></div>${uid !== me?.uid ? `<button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="closeModal('profileModal');openDM('${esc(u.uid)}')">Message</button>` : ""}`; openModal("profileModal"); };
-
-    listingForm.addEventListener("submit", async (e) => { e.preventDefault(); if (!me || me.role !== "owner") return; const inc = [...document.querySelectorAll(".inc:checked")].map((x) => x.value); const media = await filesToMedia(lMedia.files); await addDoc(collection(db, "posts"), { kind: "listing", authorUid: me.uid, authorName: me.name, authorUsername: me.username, authorRole: "owner", isAnonymous: Boolean(lAnon.checked), propName: lName.value.trim(), propType: lType.value, address: lAddress.value.trim(), price: Number(lPrice.value), gender: lGender.value, size: Number(lSize.value), slots: Number(lSlots.value), bunk: lBunk.value, contract: lContract.value.trim(), rules: lRules.value.trim(), inc, media, unavailable: false, likes: [], shares: 0, comments: [], createdAt: serverTimestamp() }); e.target.reset(); listingMediaCount.textContent = ""; });
-    inquiryForm.addEventListener("submit", async (e) => { e.preventDefault(); if (!me) return; const media = await filesToMedia(inquiryMedia.files); const isAdmin = me.role === "admin"; await addDoc(collection(db, "posts"), { kind: isAdmin ? "announcement" : "inquiry", pinned: isAdmin, authorUid: me.uid, authorName: me.name, authorUsername: me.username, authorRole: me.role, isAnonymous: Boolean(inquiryAnon.checked), text: inquiryText.value.trim(), media, likes: [], shares: 0, comments: [], createdAt: serverTimestamp() }); e.target.reset(); inquiryMediaCount.textContent = ""; });
-
-    window.openReportModal = (id) => { const p = posts.find((x) => x.id === id); if (!me || !p) return; profileModalTitle.textContent = "Report Post"; profileModalBody.innerHTML = `<form id="rpForm"><select id="rpReason"><option>Fake listing</option><option>Spam</option></select><textarea id="rpDetails" rows="3" required></textarea><button class="btn btn-danger btn-sm" type="submit">Submit</button></form>`; openModal("profileModal"); rpForm.onsubmit = async (e) => { e.preventDefault(); await addDoc(collection(db, "reports"), { postId: p.id, reporterUid: me.uid, reporterUsername: me.username, reason: rpReason.value, details: rpDetails.value.trim(), status: "open", createdAt: serverTimestamp() }); closeModal("profileModal"); }; };
-    window.openAdminPanel = () => { if (me?.role !== "admin") return; profileModalTitle.textContent = "Admin Panel"; profileModalBody.innerHTML = `<div class="stack">${reports.map((r) => `<div class="card" style="padding:10px;"><strong>${esc(r.reason)}</strong><div style="margin-top:6px;display:flex;gap:6px;">${r.status !== "resolved" ? `<button class="btn btn-sm" onclick="adminResolveReport('${esc(r.id)}')">Resolve</button>` : ""}<button class="btn btn-sm btn-danger" onclick="adminDeleteReportedPost('${esc(r.postId)}','${esc(r.id)}')">Delete</button></div></div>`).join("") || `<div class="muted">${esc(t("noNotif"))}</div>`}</div>`; openModal("profileModal"); };
-    window.adminResolveReport = (id) => updateDoc(doc(db, "reports", id), { status: "resolved" });
-    window.adminDeleteReportedPost = async (pid, rid) => { await deleteDoc(doc(db, "posts", pid)).catch(() => {}); await updateDoc(doc(db, "reports", rid), { status: "resolved" }); };
-    window.toggleLike = async (id) => { const p = posts.find((x) => x.id === id); if (!me || !p) return; const liked = (p.likes || []).includes(me.uid); await updateDoc(doc(db, "posts", id), { likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid) }); };
-    window.sharePost = async (id) => { const p = posts.find((x) => x.id === id); if (!p) return; navigator.clipboard?.writeText(`${location.origin}${location.pathname}?post=${encodeURIComponent(id)}`).catch(() => {}); await updateDoc(doc(db, "posts", id), { shares: Number(p.shares || 0) + 1 }); };
-    window.toggleComments = (id) => { openComments[id] = !openComments[id]; renderFeed(); };
-    window.addComment = async (e, id) => { e.preventDefault(); const inp = document.getElementById(`cinput-${id}`); if (!me || !inp.value.trim()) return; await updateDoc(doc(db, "posts", id), { comments: arrayUnion({ uid: me.uid, username: me.username, text: inp.value.trim(), at: Date.now() }) }); inp.value = ""; openComments[id] = true; };
-    window.toggleUnavailable = (id, cur) => updateDoc(doc(db, "posts", id), { unavailable: !cur });
-    window.deletePost = async (id) => { if (confirm("Delete this post?")) await deleteDoc(doc(db, "posts", id)); };
-
-    function renderFeed() {
-      if (!me) return;
-      const q = searchFeed.value.trim().toLowerCase();
-      const list = posts.filter((p) => {
-        if (p.kind === "listing") {
-          if (fAvail.checked && (p.unavailable || Number(p.slots) <= 0)) return false;
-          if (fGender.value && p.gender !== fGender.value) return false;
-          if (fBunk.value && p.bunk !== fBunk.value) return false;
-          if (fSize.value) { const s = Number(p.size); if (fSize.value === "5+" ? s < 5 : s !== Number(p.size)) return false; }
-        }
-        return !q || `${p.propName || ""} ${p.address || ""} ${p.isAnonymous ? "anonymous" : (p.authorUsername || "")} ${p.text || ""}`.toLowerCase().includes(q);
-      }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-      feed.innerHTML = list.length ? list.map((p) => {
-        const a = usersMap[p.authorUid] || { name: p.authorName, username: p.authorUsername, role: p.authorRole };
-        const anon = Boolean(p.isAnonymous), self = p.authorUid === me.uid, liked = (p.likes || []).includes(me.uid), cs = p.comments || [];
-        return `<article class="card"><div class="chat-head"><div>${anon ? "<strong>Anonymous</strong>" : `<button class="link-btn" style="text-decoration:none;color:inherit;" onclick="openProfile('${esc(p.authorUid)}')">${esc(a.name)}</button>`} ${anon ? "" : roleBadge(a.role)}<div class="muted">${esc(formatPostDate(p.createdAt))}</div></div><div style="display:flex;gap:4px;align-items:center;">${p.kind === "listing" && self ? `<button class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}',${Boolean(p.unavailable)})">${p.unavailable ? "Available" : "Unavailable"}</button>` : ""}${!self && !anon ? `<button class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}<div class="post-menu-wrap"><button class="dots-btn" onclick="togglePostMenu(event,'${esc(p.id)}')">⋮</button><div class="post-menu ${openMenus[p.id] ? "" : "hidden"}" onclick="event.stopPropagation()">${!self ? `<button onclick="openReportModal('${esc(p.id)}')">Report</button>` : ""}${self || me.role === "admin" ? `<button class="danger" onclick="deletePost('${esc(p.id)}')">Delete</button>` : ""}</div></div></div></div>${p.kind !== "listing" ? `<p style="margin:6px 0 0;">${esc(p.text)}</p>` : `<div style="font-weight:700;">${esc(p.propName)} · ₱${Number(p.price).toLocaleString()}/mo</div><div class="muted">${esc(p.address)} · ${esc(p.gender)} · ${esc(p.bunk)}</div>`}${renderMedia(p.media)}<div class="post-actions"><button class="post-action-btn ${liked ? "liked" : ""}" onclick="toggleLike('${esc(p.id)}')">Like ${(p.likes || []).length}</button><button class="post-action-btn" onclick="toggleComments('${esc(p.id)}')">💬 ${cs.length}</button><button class="post-action-btn" onclick="sharePost('${esc(p.id)}')">↗ ${Number(p.shares || 0)}</button></div><div class="comments-box ${openComments[p.id] ? "" : "hidden"}">${cs.map((c) => `<div class="comment-item"><strong>@${esc(c.username)}:</strong> ${esc(c.text)}</div>`).join("")}<form onsubmit="addComment(event,'${esc(p.id)}')" style="flex-direction:row;gap:5px;"><input id="cinput-${esc(p.id)}" required /><button class="btn btn-sm btn-primary" type="submit">Send</button></form></div></article>`;
-      }).join("") : `<div class="card muted">${esc(t("noPosts"))}</div>`;
-    }
-
-    function renderThreads() {
-      if (!me) return;
-      const q = chatSearch.value.trim().toLowerCase();
-      const gs = groupsList.filter((g) => !q || (g.name || "").toLowerCase().includes(q)).map((g) => `<button class="thread-btn ${activeThread?.id === g.id ? "active" : ""}" onclick="openGroup('${esc(g.id)}')"><span class="thread-left">👥 ${esc(g.name || "Group")}${unreadByThread[g.id] ? `<span class="unread-dot">${unreadByThread[g.id]}</span>` : ""}</span><span class="muted">${(g.members || []).length}</span></button>`);
-      const ds = Object.values(usersMap).filter((u) => u.uid !== me.uid && (!q || peerLabel(u.uid).toLowerCase().includes(q))).map((u) => { const id = dmId(me.uid, u.uid); const ur = blockedSet.has(u.uid) ? 0 : Number(unreadByThread[id] || 0); return `<button class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="openDM('${esc(u.uid)}')"><span class="thread-left">${esc(peerLabel(u.uid))}${blockedSet.has(u.uid) ? ' <span class="badge-unavail">BLOCKED</span>' : ""}${ur ? `<span class="unread-dot">${ur}</span>` : ""}</span><span class="muted">${esc(u.role)}</span></button>`; });
-      threads.innerHTML = [...gs, ...ds].join("") || '<div class="muted">No chats yet.</div>';
-    }
-
-    function syncChatActionButtons() {
-      const has = Boolean(activeThread), dm = activeThread?.type === "dm";
-      chatHeaderMenuWrap.classList.toggle("hidden", !has);
-      [chatProfBtn, chatNickBtn, chatBlockBtn].forEach((b) => b.classList.toggle("hidden", !dm));
-      chatDeleteBtn.classList.toggle("hidden", !has);
-      if (dm) {
-        const blk = blockedSet.has(activeThread.peerUid);
-        chatBlockBtn.textContent = blk ? "Unblock" : "Block";
-        chatInput.disabled = blk;
-        chatInput.placeholder = blk ? "User is blocked" : "Write a message...";
-      } else {
-        chatInput.disabled = !has;
-        chatInput.placeholder = "Write a message...";
-      }
-    }
-
-    window.openEditMessageModal = (mid) => {
-      if (!me || !activeThread) return;
-      const m = currentMsgsMap[mid];
-      if (!m || m.senderUid !== me.uid) return;
-      profileModalTitle.textContent = "Edit Message";
-      profileModalBody.innerHTML = `<form id="editMsgForm"><textarea id="editMsgInput" rows="3" required>${esc(m.text || "")}</textarea><div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Save</button></div></form>`;
-      openModal("profileModal");
-      editMsgForm.onsubmit = async (e) => { e.preventDefault(); const newText = editMsgInput.value.trim(); if (!newText) return; await updateDoc(doc(db, "chats", activeThread.id, "messages", mid), { text: newText, edited: true, editedAt: serverTimestamp() }); closeModal("profileModal"); };
-    };
-
-    window.deleteSingleMessage = async (mid) => {
-      if (!me || !activeThread) return;
-      const m = currentMsgsMap[mid];
-      if (!m || m.senderUid !== me.uid) return;
-      if (!confirm("Delete this message?")) return;
-      await deleteDoc(doc(db, "chats", activeThread.id, "messages", mid));
-    };
-
-    function openThread(th) {
-      if (!me || !th) return;
-      activeThread = th;
-      closeAllMenus();
-      chatListView.classList.add("hidden");
-      chatRoomView.classList.remove("hidden");
-      localStorage.setItem(readKey(me.uid, th.id), String(Date.now()));
-      unreadByThread[th.id] = 0;
-      updateChatBadges();
-      chatTitle.textContent = th.type === "dm" ? peerLabel(th.peerUid) : (th.label || "Group");
-      syncChatActionButtons();
-      unsubMsgs?.();
-      unsubMsgs = onSnapshot(query(collection(db, "chats", th.id, "messages"), orderBy("createdAt", "asc")), (snap) => {
-        if (th.type === "dm" && blockedSet.has(th.peerUid)) { chatLog.innerHTML = '<div class="muted" style="text-align:center;">You blocked this user.</div>'; return; }
-        const clr = Math.max(Number(clearedMap[th.id] || 0), Number(localStorage.getItem(clearKey(me.uid, th.id)) || 0));
-        let last = "";
-        const html = [];
-        currentMsgsMap = {};
-        snap.docs.forEach((d) => {
-          const mid = d.id, m = d.data(), dt = toDate(m.createdAt), ms = dt ? dt.getTime() : Date.now();
-          if (ms <= clr) return;
-          currentMsgsMap[mid] = m;
-          const day = formatDayLabel(dt);
-          if (day !== last) { last = day; html.push(`<div class="date-divider">${esc(day)}</div>`); }
-          const isMe = m.senderUid === me.uid;
-          const who = isMe ? "You" : (th.type === "dm" ? peerLabel(m.senderUid) : (nicknamesMap[m.senderUid] || usersMap[m.senderUid]?.username || "User"));
-          const menuHtml = isMe ? `<div class="menu-wrap"><button type="button" class="dots-btn" style="width:22px;height:22px;font-size:0.9rem;" onclick="toggleMsgMenu(event,'${esc(mid)}')">⋮</button><div class="dropdown-menu ${openMsgMenus[mid] ? "" : "hidden"}" data-msg-menu="${esc(mid)}" onclick="event.stopPropagation()"><button type="button" onclick="closeAllMenus();openEditMessageModal('${esc(mid)}')">Edit</button><button type="button" class="danger" onclick="closeAllMenus();deleteSingleMessage('${esc(mid)}')">Delete</button></div></div>` : "";
-          html.push(`<div class="bubble-wrap ${isMe ? "me" : "them"}"><div class="bubble-row"><div class="bubble ${isMe ? "me" : "them"}">${m.text ? `<div>${esc(m.text)}</div>` : ""}${renderMedia(m.media)}</div>${menuHtml}</div><div class="bubble-meta">${esc(who)} · ${esc(formatTimeLabel(dt))}${m.edited ? " · edited" : ""}</div></div>`);
+        const postRef = await addDoc(collection(db, "posts"), {
+          kind: "announcement",
+          pinned: Boolean(pinEl?.checked),
+          bunkType: "all",
+          title,
+          headline,
+          text: rawText,
+          authorUid: me.uid,
+          authorName: me.name || "Dorm Find",
+          authorRole: "admin",
+          isAnonymous: false,
+          likes: [],
+          shares: 0,
+          comments: [],
+          hasWarning: false,
+          createdAt: serverTimestamp()
         });
-        chatLog.innerHTML = html.join("") || '<div class="muted" style="text-align:center;">No messages yet.</div>';
-        chatLog.scrollTop = chatLog.scrollHeight;
+
+        const usersSnap = await getDocs(collection(db, "users"));
+        const userDocs = usersSnap.docs.filter((d) => d.id !== me.uid);
+        const preview = `${headline} — ${rawText.split("\n")[0]}`.slice(0, 120);
+
+        for (let i = 0; i < userDocs.length; i += 400) {
+          const batch = writeBatch(db);
+          const chunk = userDocs.slice(i, i + 400);
+          for (const u of chunk) {
+            const notifRef = doc(collection(db, "notifications"));
+            batch.set(notifRef, {
+              recipientUid: u.id,
+              type: "admin_post",
+              postId: postRef.id,
+              title: title || "Admin Announcement",
+              headline,
+              body: preview,
+              read: false,
+              createdAt: serverTimestamp()
+            });
+          }
+          await batch.commit();
+        }
+
+        titleEl.value = "";
+        headlineEl.value = "";
+        textEl.value = "";
+        resizeTextarea(textEl);
+      } catch (err) {
+        alert("Failed to publish admin post: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 3. Regular User Post Inquiry
+    document.getElementById("postInquiryForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const textEl = document.getElementById("inquiryText");
+      const anonEl = document.getElementById("anonToggle");
+      const rawText = textEl.value.replace(/\r\n/g, "\n").trim();
+      if (!rawText) return;
+
+      const isAnon = Boolean(anonEl?.checked);
+      await addDoc(collection(db, "posts"), {
+        kind: "inquiry",
+        pinned: false,
+        bunkType: currentFilter === "all" ? "dorm" : currentFilter,
+        text: rawText,
+        authorUid: me?.uid || "guest",
+        authorName: isAnon ? "Anonymous" : (me?.name || "Member"),
+        authorRole: isAnon ? "user" : (me?.role || "user"),
+        isAnonymous: isAnon,
+        likes: [],
+        shares: 0,
+        comments: [],
+        hasWarning: false,
+        createdAt: serverTimestamp()
+      });
+
+      textEl.value = "";
+      if (anonEl) anonEl.checked = false;
+      resizeTextarea(textEl);
+    });
+
+    // 4. Manual Admin Warning Helpers (24-hour rule)
+    window.openAdminWarnPost = (postId) => {
+      if (me?.role !== "admin") return;
+      openAppModal("Send Post Warning (Comment)", `
+        <form id="warnPostForm">
+          <textarea id="warnPostText" class="auto-expand">⚠️ DormFind Admin: Your post was reported. Please review and fix any issue within 24 hours to follow our rules, or it may be deleted.</textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+            <button type="submit" class="btn btn-primary btn-sm">Post Warning Comment</button>
+          </div>
+        </form>
+      `);
+      document.getElementById("warnPostForm").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const text = document.getElementById("warnPostText").value.trim();
+        await updateDoc(doc(db, "posts", postId), {
+          hasWarning: true,
+          comments: arrayUnion({
+            authorName: "DormFind Admin",
+            authorRole: "admin",
+            text,
+            createdAt: Date.now()
+          })
+        });
+        closeAppModal();
+      };
+    };
+
+    window.openAdminWarnAccount = (targetUid) => {
+      if (me?.role !== "admin" || !targetUid) return;
+      openAppModal("Send Account Warning (Inbox)", `
+        <form id="warnAcctForm">
+          <textarea id="warnAcctText" class="auto-expand">⚠️ DormFind Admin Warning: Your account has been reported for serious rule violations. Please address this within 24 hours, as your posts and account may be deleted without further notice.</textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+            <button type="submit" class="btn btn-primary btn-sm">Send Message</button>
+          </div>
+        </form>
+      `);
+      document.getElementById("warnAcctForm").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const text = document.getElementById("warnAcctText").value.trim();
+        await addDoc(collection(db, "messages"), {
+          senderUid: me.uid,
+          senderName: "DormFind Admin",
+          senderRole: "admin",
+          recipientUid: targetUid,
+          type: "admin_warning",
+          text,
+          read: false,
+          createdAt: serverTimestamp()
+        });
+        closeAppModal();
+      };
+    };
+
+    window.deletePostAdmin = async (postId) => {
+      if (me?.role !== "admin") return;
+      if (!confirm("Delete this post?")) return;
+      await deleteDoc(doc(db, "posts", postId));
+    };
+
+    // 5. Render Feed
+    function renderFeed() {
+      const feedEl = document.getElementById("feedList");
+      const list = allPosts
+        .filter((p) => currentFilter === "all" || p.kind === "announcement" || p.bunkType === currentFilter)
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      feedEl.innerHTML = list.map((p) => {
+        const isAdminPost = p.kind === "announcement";
+        const comments = Array.isArray(p.comments) ? p.comments : [];
+        const warningBanner = p.hasWarning
+          ? `<div class="warn-banner"><span class="badge-warn">WARNING</span><div>Admin flagged this post for review (within 24 hours).</div></div>`
+          : "";
+
+        const adminControls = me?.role === "admin"
+          ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn btn-sm" onclick="openAdminWarnPost('${esc(p.id)}')">Warn Post</button>
+              <button type="button" class="btn btn-sm" onclick="openAdminWarnAccount('${esc(p.authorUid)}')">Warn Account</button>
+              <button type="button" class="btn btn-sm" onclick="deletePostAdmin('${esc(p.id)}')">Delete Post</button>
+            </div>
+          `
+          : "";
+
+        const commentsHtml = comments.length
+          ? `<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">
+              ${comments.map((c) => `
+                <div class="${c.authorRole === "admin" ? "warn-banner" : "muted"}" style="margin-bottom:6px;">
+                  <strong>${esc(c.authorName || "User")}:</strong> <span class="post-text">${esc(c.text || "")}</span>
+                </div>
+              `).join("")}
+            </div>`
+          : "";
+
+        return `
+          <article class="card">
+            <div class="row-between" style="margin-bottom:6px;">
+              <strong>${esc(p.authorName || "Dorm Find")}</strong>
+              <div style="display:flex;gap:6px;align-items:center;">
+                ${p.pinned ? `<span class="badge-admin">PINNED</span>` : ""}
+                ${p.authorRole === "admin" ? `<span class="badge-admin">ADMIN</span>` : ""}
+              </div>
+            </div>
+            ${isAdminPost && p.title ? `<div class="admin-post-title">${esc(p.title)}</div>` : ""}
+            ${isAdminPost && p.headline ? `<div class="admin-post-headline">${esc(p.headline)}</div>` : ""}
+            <div class="post-text">${esc(p.text || "")}</div>
+            ${warningBanner}
+            ${commentsHtml}
+            ${adminControls}
+            <div class="post-actions">
+              <button type="button" class="btn btn-sm" onclick="alert('Like hook')">Like ${(p.likes || []).length}</button>
+              <button type="button" class="btn btn-sm" onclick="openCommentModal('${esc(p.id)}')">Comment ${comments.length}</button>
+              <button type="button" class="btn btn-sm" onclick="alert('Share hook')">Share ${p.shares || 0}</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.openCommentModal = (postId) => {
+      openAppModal("Add Comment", `
+        <form id="commentForm">
+          <textarea id="commentInput" class="auto-expand" placeholder="Write a comment..." required></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </div>
+        </form>
+      `);
+      document.getElementById("commentForm").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const text = document.getElementById("commentInput").value.replace(/\r\n/g, "\n").trim();
+        if (!text) return;
+        await updateDoc(doc(db, "posts", postId), {
+          comments: arrayUnion({
+            authorName: me?.name || "Member",
+            authorRole: me?.role || "user",
+            text,
+            createdAt: Date.now()
+          })
+        });
+        closeAppModal();
+      };
+    };
+
+    onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
+      allPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderFeed();
+    });
+
+    // 6. Notifications
+    let latestNotifs = [];
+    let unsubNotif = null;
+
+    function watchNotifications(uid) {
+      if (unsubNotif) unsubNotif();
+      const qNotif = query(
+        collection(db, "notifications"),
+        where("recipientUid", "==", uid),
+        where("read", "==", false)
+      );
+      unsubNotif = onSnapshot(qNotif, (snap) => {
+        latestNotifs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const badge = document.getElementById("notifBadge");
+        if (badge) badge.textContent = String(latestNotifs.length);
       });
     }
 
-    window.openDM = (uid) => { if (!usersMap[uid] || !me) return; closeModal("profileModal"); toggleChat(false); openThread({ id: dmId(me.uid, uid), type: "dm", peerUid: uid, label: peerLabel(uid) }); };
-    window.openGroup = (gid) => { const g = groupsList.find((x) => x.id === gid); if (!g || !me) return; closeModal("profileModal"); toggleChat(false); openThread({ id: g.id, type: "group", label: g.name || "Group" }); };
-    window.openCreateGroupModal = () => {
-      if (!me) return;
-      const peers = Object.values(usersMap).filter((u) => u.uid !== me.uid && !blockedSet.has(u.uid));
-      profileModalTitle.textContent = "Create Group Chat";
-      profileModalBody.innerHTML = `<form id="cgForm"><input id="cgName" placeholder="Group name" required /><div class="member-list">${peers.map((u) => `<label class="check"><input type="checkbox" class="grp-member" value="${esc(u.uid)}" /><span>${esc(peerLabel(u.uid))}</span></label>`).join("") || '<div class="muted">No users.</div>'}</div><button class="btn btn-primary btn-sm" type="submit">Create Group</button></form>`;
-      openModal("profileModal");
-      cgForm.onsubmit = async (e) => { e.preventDefault(); const name = cgName.value.trim(); const members = [...new Set([me.uid, ...[...document.querySelectorAll(".grp-member:checked")].map((x) => x.value)])]; if (!name || members.length < 2) return; const ref = await addDoc(collection(db, "groups"), { name, members, createdBy: me.uid, createdAt: serverTimestamp() }); closeModal("profileModal"); openThread({ id: ref.id, type: "group", label: name }); };
-    };
-    window.openNicknameModal = () => {
-      if (!me || activeThread?.type !== "dm") return; const uid = activeThread.peerUid;
-      profileModalTitle.textContent = "Edit Nickname";
-      profileModalBody.innerHTML = `<form id="nkForm"><input id="nkInput" value="${esc(nicknamesMap[uid] || "")}" maxlength="30" /><button class="btn btn-primary btn-sm" type="submit">Save</button></form>`;
-      openModal("profileModal");
-      nkForm.onsubmit = async (e) => { e.preventDefault(); await setDoc(doc(db, "users", me.uid, "nicknames", uid), { nickname: nkInput.value.trim(), updatedAt: serverTimestamp() }); closeModal("profileModal"); };
-    };
-    window.toggleBlockActivePeer = async () => { if (!me || activeThread?.type !== "dm") return; const uid = activeThread.peerUid; if (blockedSet.has(uid)) await deleteDoc(doc(db, "users", me.uid, "blocked", uid)); else if (confirm("Block this user?")) await setDoc(doc(db, "users", me.uid, "blocked", uid), { blockedAt: Date.now() }); };
-    window.deleteActiveConversation = async () => {
-      if (!me || !activeThread || !confirm("Delete conversation for you?")) return;
-      const tid = activeThread.id, nowMs = Date.now();
-      try {
-        clearedMap[tid] = nowMs;
-        localStorage.setItem(clearKey(me.uid, tid), String(nowMs));
-        localStorage.setItem(readKey(me.uid, tid), String(nowMs));
-        unreadByThread[tid] = 0;
-        await setDoc(doc(db, "users", me.uid, "clearedChats", tid), { clearedAt: nowMs }, { merge: true });
-        if (activeThread.type === "group") {
-          await updateDoc(doc(db, "groups", tid), { members: arrayRemove(me.uid) }).catch(() => {});
-          groupsList = groupsList.filter((g) => g.id !== tid);
-        }
-        unsubMsgs?.(); unsubMsgs = null; currentMsgsMap = {}; activeThread = null;
-        chatLog.innerHTML = "";
-        updateChatBadges();
-        showThreadList();
-      } catch (err) {
-        alert("Failed to clear conversation: " + err.message);
-      }
-    };
-    chatForm.addEventListener("submit", async (e) => { e.preventDefault(); if (!me || !activeThread || (activeThread.type === "dm" && blockedSet.has(activeThread.peerUid))) return; const text = chatInput.value.trim(), media = await filesToMedia(chatMedia.files); if (!text && !media.length) return; await addDoc(collection(db, "chats", activeThread.id, "messages"), { senderUid: me.uid, text, media, createdAt: serverTimestamp() }); chatInput.value = ""; chatMedia.value = ""; chatMediaCount.textContent = ""; chatMediaBtn.classList.remove("has-files"); });
-  </script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
-    }
+    document.getElementById("openNotifBtn").addEventListener("click", () => {
+      const items = latestNotifs.length
+        ? latestNotifs.map((n) => `
+            <div class="warn-banner" style="margin-bottom:8px;">
+              <strong>${esc(n.headline || n.title || "Notification")}</strong>
+              <div class="post-text">${esc(n.body || "")}</div>
+            </div>
+          `).join("")
+        : `<p class="muted">No unread notifications.</p>`;
+      openAppModal("Notifications", items);
+    });
+
+    syncUserUI();
   </script>
 </body>
 </html>
