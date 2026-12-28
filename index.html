@@ -26,6 +26,22 @@
       --ok-text: #065f46;
     }
 
+    body.dark-mode {
+      --bg: #0b1120;
+      --surface: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #1f2937;
+      --primary: #3b82f6;
+      --primary-soft: #1e293b;
+      --owner-soft: #0f2926;
+      --danger-soft: #2a1215;
+      --warn-bg: #2a210c;
+      --warn-text: #fcd34d;
+      --ok-bg: #0d2a20;
+      --ok-text: #6ee7b7;
+    }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -101,7 +117,7 @@
       line-height: 1.5;
     }
 
-    .admin-composer-card { border: 1px solid #bfdbfe; background: #f8fafc; }
+    .admin-composer-card { border: 1px solid #bfdbfe; background: var(--surface); }
     .admin-headline-input { font-size: 1.05rem; font-weight: 800; }
     .admin-post-title { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
     .admin-post-headline { font-size: 1.15rem; font-weight: 800; margin: 2px 0 6px; }
@@ -148,9 +164,9 @@
     .topbar {
       position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .topbar-left { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 180px; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
     .icon-btn {
       position: relative; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--bg); color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
@@ -162,10 +178,9 @@
       min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center; border: 2px solid var(--surface);
     }
     .search-inline { width: 0; max-width: 320px; opacity: 0; overflow: hidden; transition: width 0.2s ease, opacity 0.2s ease; }
-    .search-inline.open { width: 240px; opacity: 1; }
+    .search-inline.open { width: 220px; opacity: 1; }
     .search-inline input { padding: 7px 11px; font-size: 0.9rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-    .notif-badge { background: var(--danger); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+    .actions { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 6px; align-items: center; flex-shrink: 0; }
 
     .layout {
       max-width: 1180px; margin: 14px auto; padding: 0 12px calc(124px + env(safe-area-inset-bottom));
@@ -176,7 +191,7 @@
 
     @media (max-width: 1024px) {
       .layout, .layout.chat-hidden { grid-template-columns: 1fr; max-width: 560px; }
-      .search-inline.open { width: 170px; }
+      .search-inline.open { width: 140px; }
       .card { padding: 15px; border-radius: 14px; }
       #chatCard:not(.collapsed) {
         position: fixed; inset: 0; z-index: 60; border-radius: 0; border: 0;
@@ -293,7 +308,7 @@
           <img src="logo.png" alt="DormFind logo" class="brand-logo" />
           <h1 style="margin:0;font-size:1.35rem;">DormFind</h1>
         </div>
-        <select id="langAuth" style="width:auto;padding:5px 8px;font-size:0.84rem;">
+        <select id="langAuth" style="width:auto;padding:5px 8px;font-size:0.84rem;" onchange="setLanguage(this.value)">
           <option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option>
         </select>
       </div>
@@ -305,7 +320,10 @@
       <form id="loginForm" novalidate>
         <input type="email" id="loginEmail" placeholder="Email" required />
         <input type="password" id="loginPassword" placeholder="Password" required />
-        <label class="check"><input type="checkbox" id="remember7Days" checked /><span id="rememberLabel">Remember me for 7 days</span></label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <label class="check"><input type="checkbox" id="remember7Days" checked /><span id="rememberLabel">Remember me for 7 days</span></label>
+          <button type="button" class="link-btn" style="font-size:0.84rem;" onclick="forgotPassword()">Forgot password?</button>
+        </div>
         <button type="submit" id="loginBtn" class="btn btn-primary">Sign In</button>
       </form>
       <form id="signupForm" class="hidden" novalidate>
@@ -338,20 +356,21 @@
         </div>
       </div>
       <div class="actions">
-        <select id="langApp" style="width:auto;padding:6px 8px;font-size:0.84rem;">
-          <option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option>
-        </select>
-        <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" onclick="toggleNotifModal()">
+        <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" title="Notifications" onclick="toggleNotifModal()">
           🔔 <span id="bellBadge" class="icon-badge hidden">0</span>
         </button>
-        <button type="button" class="icon-btn" id="chatToggleBtn" aria-label="Messages" onclick="toggleChatPanel()">
+        <button type="button" class="icon-btn" id="chatToggleBtn" aria-label="Messages" title="Messages" onclick="toggleChatPanel()">
           💬 <span id="chatBadge" class="icon-badge hidden">0</span>
         </button>
-        <button type="button" class="btn btn-sm hidden" id="adminBtn" onclick="openAdminPanel()">
-          Admin Panel<span id="reportBadge" class="notif-badge hidden">0</span>
+        <button type="button" class="icon-btn" id="profileBtn" aria-label="Profile" title="Profile" onclick="openProfile()">
+          👤
         </button>
-        <button type="button" class="btn btn-sm" id="profileBtn" onclick="openProfile()">Profile</button>
-        <button type="button" class="btn btn-sm btn-danger" id="logoutBtn" onclick="logout()">Log Out</button>
+        <button type="button" class="icon-btn hidden" id="adminBtn" aria-label="Admin Panel" title="Admin Panel" onclick="openAdminPanel()">
+          👑 <span id="reportBadge" class="icon-badge hidden">0</span>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings" onclick="openSettingsModal()">
+          ⚙️
+        </button>
       </div>
     </header>
 
@@ -517,7 +536,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updatePassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
       query, orderBy, limit, onSnapshot, where, writeBatch, arrayUnion, arrayRemove, serverTimestamp
@@ -542,6 +561,7 @@
     const MEDIA_PERM_KEY = "dormfind_media_perm_v1";
     const SEEN_NOTIF_KEY = "dormfind_seen_notif_v1";
     const LANG_KEY = "dormfind_lang_v1";
+    const THEME_KEY = "dormfind_theme_v1";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -551,6 +571,20 @@
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const initials = (name) => String(name || "DF").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "DF";
     const roleBadge = (role) => role === "admin" ? '<span class="badge-admin">ADMIN</span>' : role === "owner" ? '<span class="badge-owner">OWNER</span>' : '<span class="badge-renter">RENTER</span>';
+
+    function applyTheme(mode) {
+      document.body.classList.toggle("dark-mode", mode === "dark");
+      localStorage.setItem(THEME_KEY, mode);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+
+    let currentLang = localStorage.getItem(LANG_KEY) || "en";
+    window.setLanguage = (lang) => {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      langAuth.value = lang;
+    };
+    setLanguage(currentLang);
 
     function hideSplash() {
       const el = document.getElementById("splashLoader");
@@ -601,8 +635,97 @@
     let me = null, usersMap = {}, groupsList = [], nicknamesMap = {}, blockedSet = new Set(), clearedMap = {}, posts = [], reports = [], broadcastNotifs = [], editLogs = [], unreadByThread = {};
     let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, openReportMenus = {}, currentMsgsMap = {}, activeThread = null;
     let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null, unsubBroadcastNotifs = null, unsubEditLogs = null, unsubNicks = null, unsubBlocks = null, unsubCleared = null, threadUnsubs = {};
-    let currentLang = localStorage.getItem(LANG_KEY) || "en";
     const t = (k) => ({ en: { logoutBtn: "Log Out", noNotif: "No notifications yet.", noPosts: "No posts yet." } }[currentLang]?.[k] ?? k);
+
+    window.forgotPassword = async () => {
+      const email = (loginEmail.value || "").trim().toLowerCase();
+      if (!EMAIL_REGEX.test(email)) return (authError.textContent = "Enter your email first to reset password.");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        authError.style.color = "var(--primary)";
+        authError.textContent = "Password reset email sent. Check your inbox.";
+        setTimeout(() => { authError.style.color = "var(--danger)"; }, 5000);
+      } catch (err) {
+        authError.textContent = err.message;
+      }
+    };
+
+    window.openSettingsModal = () => {
+      if (!me) return;
+      toggleChat(true);
+      const isDark = document.body.classList.contains("dark-mode");
+      const blockedUsers = [...blockedSet].map((uid) => ({ uid, label: peerLabel(uid) }));
+      profileModalTitle.textContent = "Settings";
+      profileModalBody.innerHTML = `
+        <div class="stack">
+          <div class="card" style="padding:10px;">
+            <strong>Language</strong>
+            <select id="settingsLang" style="margin-top:6px;">
+              <option value="en" ${currentLang === "en" ? "selected" : ""}>English (EN)</option>
+              <option value="es" ${currentLang === "es" ? "selected" : ""}>Español (ES)</option>
+              <option value="fr" ${currentLang === "fr" ? "selected" : ""}>Français (FR)</option>
+            </select>
+          </div>
+          <div class="card" style="padding:10px;">
+            <div class="chat-head" style="margin-bottom:0;">
+              <strong>Theme</strong>
+              <button type="button" class="btn btn-sm" id="toggleThemeBtn">${isDark ? "Light Mode" : "Dark Mode"}</button>
+            </div>
+          </div>
+          <div class="card" style="padding:10px;">
+            <strong>Change Password</strong>
+            <form id="changePassForm" style="margin-top:6px;">
+              <input type="password" id="newPassInput" placeholder="New password (min 6 chars)" minlength="6" required />
+              <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+            </form>
+          </div>
+          <div class="card" style="padding:10px;">
+            <strong>Block List (${blockedUsers.length})</strong>
+            <div class="stack" style="margin-top:6px;">
+              ${blockedUsers.length ? blockedUsers.map((b) => `
+                <div class="chat-head" style="margin-bottom:0;">
+                  <span>${esc(b.label)}</span>
+                  <button type="button" class="btn btn-sm" onclick="unblockUserFromSettings('${esc(b.uid)}')">Unblock</button>
+                </div>
+              `).join("") : `<div class="muted">No blocked users.</div>`}
+            </div>
+          </div>
+          <div class="row-2">
+            <button type="button" class="btn" onclick="switchAccount()">Switch Account</button>
+            <button type="button" class="btn btn-danger" onclick="logout()">Log Out</button>
+          </div>
+        </div>
+      `;
+      openModal("profileModal");
+      settingsLang.onchange = (e) => setLanguage(e.target.value);
+      toggleThemeBtn.onclick = () => {
+        const next = document.body.classList.contains("dark-mode") ? "light" : "dark";
+        applyTheme(next);
+        toggleThemeBtn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+      };
+      changePassForm.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!auth.currentUser) return;
+        try {
+          await updatePassword(auth.currentUser, newPassInput.value);
+          alert("Password updated.");
+          newPassInput.value = "";
+        } catch (err) {
+          alert("Failed to update password: " + err.message);
+        }
+      };
+    };
+
+    window.unblockUserFromSettings = async (uid) => {
+      if (!me || !uid) return;
+      await deleteDoc(doc(db, "users", me.uid, "blocked", uid));
+      openSettingsModal();
+    };
+    window.switchAccount = async () => {
+      closeModal("profileModal");
+      await logout();
+      setTab("login");
+    };
 
     window.openGcashApp = () => {
       const isAndroid = /Android/i.test(navigator.userAgent);
@@ -839,7 +962,6 @@
       };
     };
 
-    // Profile-only modal (no admin/edit logs inside)
     window.openProfile = async (uid) => {
       const targetUid = uid || me?.uid || auth.currentUser?.uid;
       if (!targetUid) return;
