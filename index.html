@@ -64,6 +64,9 @@
     body.is-standalone .apk-fab,
     body.is-native-app .apk-fab { display: none !important; }
 
+    body.is-standalone .brand-text,
+    body.is-native-app .brand-text { display: none !important; }
+
     #splashLoader {
       position: fixed; inset: 0; z-index: 90;
       background: var(--surface);
@@ -89,7 +92,7 @@
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
     }
     .gate-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand, .auth-brand-left { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.12rem; }
+    .brand, .auth-brand-left { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.12rem; flex-shrink: 0; }
     .brand-logo { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; background: #0f172a; }
     .muted { color: var(--muted); font-size: 0.88rem; }
 
@@ -115,6 +118,45 @@
       white-space: pre-line;
       overflow-wrap: anywhere;
       line-height: 1.5;
+    }
+
+    .mention-chip {
+      color: var(--primary);
+      font-weight: 700;
+      background: var(--primary-soft);
+      border: 0;
+      border-radius: 6px;
+      padding: 0 4px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .mention-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 6px;
+      margin-bottom: 6px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .mention-option {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mention-option:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
     }
 
     .admin-composer-card { border: 1px solid #bfdbfe; background: var(--surface); }
@@ -170,6 +212,7 @@
     .icon-btn {
       position: relative; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--bg); color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      font-weight: 800; font-size: 0.9rem; overflow: hidden;
     }
     .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
     .icon-btn.has-files, .icon-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
@@ -178,20 +221,24 @@
       min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center; border: 2px solid var(--surface);
     }
     .search-inline { width: 0; max-width: 320px; opacity: 0; overflow: hidden; transition: width 0.2s ease, opacity 0.2s ease; }
-    .search-inline.open { width: 220px; opacity: 1; }
+    .search-inline.open { width: 200px; opacity: 1; }
     .search-inline input { padding: 7px 11px; font-size: 0.9rem; }
-    .actions { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 6px; align-items: center; flex-shrink: 0; }
+    .actions { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; align-items: center; flex-shrink: 0; }
 
     .layout {
       max-width: 1180px; margin: 14px auto; padding: 0 12px calc(124px + env(safe-area-inset-bottom));
       display: grid; grid-template-columns: 265px 1fr 345px; gap: 14px; align-items: start;
     }
+    .layout.sidebar-hidden { grid-template-columns: 1fr 345px; }
     .layout.chat-hidden { grid-template-columns: 265px 1fr; }
-    #chatCard.collapsed { display: none; }
+    .layout.sidebar-hidden.chat-hidden { grid-template-columns: 1fr; }
+    #sidebarCol.collapsed, #chatCard.collapsed { display: none; }
 
     @media (max-width: 1024px) {
-      .layout, .layout.chat-hidden { grid-template-columns: 1fr; max-width: 560px; }
-      .search-inline.open { width: 140px; }
+      .layout, .layout.sidebar-hidden, .layout.chat-hidden, .layout.sidebar-hidden.chat-hidden {
+        grid-template-columns: 1fr; max-width: 560px;
+      }
+      .search-inline.open { width: 120px; }
       .card { padding: 15px; border-radius: 14px; }
       #chatCard:not(.collapsed) {
         position: fixed; inset: 0; z-index: 60; border-radius: 0; border: 0;
@@ -219,7 +266,7 @@
     .badge-renter { background: var(--primary-soft); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
     .badge-unavail { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
 
-    .avatar { width: 38px; height: 38px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-weight: 800; font-size: 0.92rem; flex-shrink: 0; }
+    .avatar { width: 42px; height: 42px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-weight: 800; font-size: 0.95rem; flex-shrink: 0; }
     .profile-head { display: flex; gap: 10px; align-items: center; }
     .profile-meta { margin-top: 8px; font-size: 0.86rem; display: flex; flex-direction: column; gap: 4px; }
 
@@ -244,7 +291,7 @@
     .post-menu button:hover, .dropdown-menu button:hover { background: var(--bg); }
     .post-menu button.danger, .dropdown-menu button.danger { color: var(--danger); }
 
-    .post-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; margin-top: 10px; }
+    .post-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; margin-top: 10px; }
     .post-action-btn { border: 0; background: transparent; padding: 7px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 0.86rem; color: var(--muted); cursor: pointer; }
     .post-action-btn.liked { color: var(--primary); background: var(--primary-soft); }
 
@@ -306,7 +353,7 @@
       <div class="gate-top">
         <div class="auth-brand-left">
           <img src="logo.png" alt="DormFind logo" class="brand-logo" />
-          <h1 style="margin:0;font-size:1.35rem;">DormFind</h1>
+          <h1 class="brand-text" style="margin:0;font-size:1.35rem;">DormFind</h1>
         </div>
         <select id="langAuth" style="width:auto;padding:5px 8px;font-size:0.84rem;" onchange="setLanguage(this.value)">
           <option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option>
@@ -348,7 +395,7 @@
       <div class="topbar-left">
         <div class="brand">
           <img src="logo.png" alt="DormFind logo" class="brand-logo" />
-          <span>DormFind</span>
+          <span class="brand-text">DormFind</span>
         </div>
         <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="Search" onclick="toggleSearch()">🔍</button>
         <div id="searchWrap" class="search-inline">
@@ -356,68 +403,45 @@
         </div>
       </div>
       <div class="actions">
+        <button type="button" class="icon-btn" id="feedBtn" aria-label="Feed" title="Feed" onclick="refreshFeedTop()">🏠</button>
         <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" title="Notifications" onclick="toggleNotifModal()">
           🔔 <span id="bellBadge" class="icon-badge hidden">0</span>
         </button>
         <button type="button" class="icon-btn" id="chatToggleBtn" aria-label="Messages" title="Messages" onclick="toggleChatPanel()">
           💬 <span id="chatBadge" class="icon-badge hidden">0</span>
         </button>
-        <button type="button" class="icon-btn" id="profileBtn" aria-label="Profile" title="Profile" onclick="openProfile()">
-          👤
-        </button>
+        <button type="button" class="icon-btn" id="profileBtn" aria-label="Profile" title="Profile" onclick="openProfile()">DF</button>
         <button type="button" class="icon-btn hidden" id="adminBtn" aria-label="Admin Panel" title="Admin Panel" onclick="openAdminPanel()">
           👑 <span id="reportBadge" class="icon-badge hidden">0</span>
         </button>
-        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings" onclick="openSettingsModal()">
-          ⚙️
-        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings" onclick="openSettingsModal()">⚙️</button>
       </div>
     </header>
 
     <main id="layout" class="layout chat-hidden">
-      <aside class="stack">
-        <div class="card" id="meCard"></div>
-        <div class="card stack">
-          <strong id="filtersTitle">Filters</strong>
-          <label class="check"><input type="checkbox" id="fAvail" onchange="renderFeed()" /><span id="availOnlyLabel">Available only</span></label>
-          <select id="fGender" onchange="renderFeed()">
-            <option value="">All genders</option><option value="Boys Only">Boys Only</option><option value="Girls Only">Girls Only</option><option value="Mixed">Mixed</option>
-          </select>
-          <select id="fSize" onchange="renderFeed()">
-            <option value="">All room sizes</option><option value="1">Solo Room (1)</option><option value="2">Good for 2</option><option value="3">Good for 3</option><option value="4">Good for 4</option><option value="5+">Good for 5+</option>
-          </select>
-          <select id="fBunk" onchange="renderFeed()">
-            <option value="">All bunk types</option><option value="Lower Bunk">Lower Bunk</option><option value="Upper Bunk">Upper Bunk</option><option value="Private Room">Private Room</option>
-          </select>
+      <aside id="sidebarCol" class="stack">
+        <div class="card" id="meCard" style="display:grid;place-items:center;"></div>
+        <div class="card stack" id="referenceCard">
+          <div class="chat-head" style="margin-bottom:0;">
+            <strong id="filtersTitle">Reference</strong>
+            <button type="button" class="btn btn-sm" id="toggleRefBtn" onclick="toggleReferencePanel()">Hide</button>
+          </div>
+          <div id="referenceBody" class="stack">
+            <label class="check"><input type="checkbox" id="fAvail" onchange="renderFeed()" /><span id="availOnlyLabel">Available only</span></label>
+            <select id="fGender" onchange="renderFeed()">
+              <option value="">All genders</option><option value="Boys Only">Boys Only</option><option value="Girls Only">Girls Only</option><option value="Mixed">Mixed</option>
+            </select>
+            <select id="fSize" onchange="renderFeed()">
+              <option value="">All room sizes</option><option value="1">Solo Room (1)</option><option value="2">Good for 2</option><option value="3">Good for 3</option><option value="4">Good for 4</option><option value="5+">Good for 5+</option>
+            </select>
+            <select id="fBunk" onchange="renderFeed()">
+              <option value="">All bunk types</option><option value="Lower Bunk">Lower Bunk</option><option value="Upper Bunk">Upper Bunk</option><option value="Private Room">Private Room</option>
+            </select>
+          </div>
         </div>
       </aside>
 
-      <section class="stack">
-        <div id="adminBroadcastBox" class="card admin-composer-card hidden">
-          <div class="chat-head" style="margin-bottom:4px;">
-            <strong>Admin Broadcast Post</strong>
-            <span class="badge-admin">NOTIFIES ALL USERS</span>
-          </div>
-          <form id="adminBroadcastForm">
-            <input type="text" id="adminTitle" placeholder="Title (e.g., Community Notice / APK Update)" />
-            <input type="text" id="adminHeadline" class="admin-headline-input" placeholder="Headline (e.g., Welcome to DormFind — Guide & Rules)" required />
-            <textarea id="adminBody" rows="4" placeholder="Body (keep line breaks and bullets as-is)..." required></textarea>
-            <input type="file" id="adminMedia" accept="image/*,video/*" multiple class="hidden" />
-            <div class="composer-bar">
-              <div class="composer-left">
-                <button type="button" class="icon-btn" id="adminMediaBtn" onclick="requestMediaPermission('admin')">🖼️</button>
-                <span id="adminMediaCount" class="media-count"></span>
-                <label class="check"><input type="checkbox" id="adminPin" checked /><span>Pin to top</span></label>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm" onclick="saveDraft('admin')">Save Draft</button>
-                <button type="button" class="btn btn-sm" onclick="loadDraft('admin')">Load Draft</button>
-                <button type="submit" id="publishAdminBtn" class="btn btn-primary btn-sm">Post &amp; Notify All</button>
-              </div>
-            </div>
-          </form>
-        </div>
-
+      <section class="stack" id="feedSection">
         <div id="renterBox" class="card hidden">
           <strong id="renterBoxTitle">Post Inquiry</strong>
           <form id="inquiryForm" style="margin-top:8px;">
@@ -433,6 +457,30 @@
                 <button type="button" class="btn btn-sm" onclick="saveDraft('inquiry')">Save Draft</button>
                 <button type="button" class="btn btn-sm" onclick="loadDraft('inquiry')">Load Draft</button>
                 <button type="submit" id="postInquiryBtn" class="btn btn-primary btn-sm">Post</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div id="adminBroadcastBox" class="card admin-composer-card hidden">
+          <div class="chat-head" style="margin-bottom:4px;">
+            <strong>Admin Broadcast Post</strong>
+            <span class="badge-admin">NOTIFIES ALL USERS</span>
+          </div>
+          <form id="adminBroadcastForm">
+            <input type="text" id="adminTitle" placeholder="Title (e.g., Community Notice / APK Update)" />
+            <input type="text" id="adminHeadline" class="admin-headline-input" placeholder="Headline (e.g., Welcome to DormFind — Guide & Rules)" required />
+            <textarea id="adminBody" rows="4" placeholder="Body (keep line breaks and bullets as-is)..." required></textarea>
+            <input type="file" id="adminMedia" accept="image/*,video/*" multiple class="hidden" />
+            <div class="composer-bar">
+              <div class="composer-left">
+                <button type="button" class="icon-btn" id="adminMediaBtn" onclick="requestMediaPermission('admin')">🖼️</button>
+                <span id="adminMediaCount" class="media-count"></span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" onclick="saveDraft('admin')">Save Draft</button>
+                <button type="button" class="btn btn-sm" onclick="loadDraft('admin')">Load Draft</button>
+                <button type="submit" id="publishAdminBtn" class="btn btn-primary btn-sm">Post &amp; Notify All</button>
               </div>
             </div>
           </form>
@@ -562,6 +610,7 @@
     const SEEN_NOTIF_KEY = "dormfind_seen_notif_v1";
     const LANG_KEY = "dormfind_lang_v1";
     const THEME_KEY = "dormfind_theme_v1";
+    const REF_HIDDEN_KEY = "dormfind_ref_hidden_v1";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -585,6 +634,29 @@
       langAuth.value = lang;
     };
     setLanguage(currentLang);
+
+    let refHidden = localStorage.getItem(REF_HIDDEN_KEY) === "1";
+    window.toggleReferencePanel = () => {
+      refHidden = !refHidden;
+      localStorage.setItem(REF_HIDDEN_KEY, refHidden ? "1" : "0");
+      syncReferencePanel();
+    };
+    function syncReferencePanel() {
+      if (me?.role === "admin") {
+        sidebarCol.classList.add("collapsed");
+        layout.classList.add("sidebar-hidden");
+        return;
+      }
+      sidebarCol.classList.remove("collapsed");
+      referenceBody.classList.toggle("hidden", refHidden);
+      toggleRefBtn.textContent = refHidden ? "Show" : "Hide";
+      layout.classList.remove("sidebar-hidden");
+    }
+
+    window.refreshFeedTop = () => {
+      renderFeed();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
     function hideSplash() {
       const el = document.getElementById("splashLoader");
@@ -614,7 +686,7 @@
     window.saveDraft = (kind) => {
       if (!me) return;
       const data = kind === "admin"
-        ? { title: adminTitle.value, headline: adminHeadline.value, body: adminBody.value, pinned: adminPin.checked }
+        ? { title: adminTitle.value, headline: adminHeadline.value, body: adminBody.value }
         : kind === "listing"
           ? { name: lName.value, type: lType.value, address: lAddress.value, price: lPrice.value, gender: lGender.value, size: lSize.value, slots: lSlots.value, bunk: lBunk.value, contract: lContract.value, rules: lRules.value }
           : { text: inquiryText.value, anon: inquiryAnon.checked };
@@ -625,7 +697,7 @@
       const raw = localStorage.getItem(draftKey(kind));
       if (!raw) return alert("No saved draft.");
       const d = JSON.parse(raw);
-      if (kind === "admin") { adminTitle.value = d.title || ""; adminHeadline.value = d.headline || ""; adminBody.value = d.body || ""; adminPin.checked = d.pinned !== false; }
+      if (kind === "admin") { adminTitle.value = d.title || ""; adminHeadline.value = d.headline || ""; adminBody.value = d.body || ""; }
       else if (kind === "listing") { lName.value = d.name || ""; lType.value = d.type || "Boarding House"; lAddress.value = d.address || ""; lPrice.value = d.price || ""; lGender.value = d.gender || "Boys Only"; lSize.value = d.size || "4"; lSlots.value = d.slots || ""; lBunk.value = d.bunk || "Lower Bunk"; lContract.value = d.contract || ""; lRules.value = d.rules || ""; }
       else { inquiryText.value = d.text || ""; inquiryAnon.checked = Boolean(d.anon); }
       refreshAllTextareas();
@@ -633,9 +705,45 @@
     function clearDraft(kind) { localStorage.removeItem(draftKey(kind)); }
 
     let me = null, usersMap = {}, groupsList = [], nicknamesMap = {}, blockedSet = new Set(), clearedMap = {}, posts = [], reports = [], broadcastNotifs = [], editLogs = [], unreadByThread = {};
-    let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, openReportMenus = {}, currentMsgsMap = {}, activeThread = null;
+    let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, openReportMenus = {}, mentionPickerPostId = null, currentMsgsMap = {}, activeThread = null;
     let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null, unsubBroadcastNotifs = null, unsubEditLogs = null, unsubNicks = null, unsubBlocks = null, unsubCleared = null, threadUnsubs = {};
     const t = (k) => ({ en: { logoutBtn: "Log Out", noNotif: "No notifications yet.", noPosts: "No posts yet." } }[currentLang]?.[k] ?? k);
+
+    function formatMentionsHtml(text) {
+      const safe = esc(text);
+      return safe.replace(/(^|[\s(])@([a-z0-9_]{3,20})/gi, (m, prefix, uname) => {
+        const key = uname.toLowerCase();
+        const found = Object.values(usersMap).find((u) => (u.username || "").toLowerCase() === key);
+        if (!found) return `${prefix}@${uname}`;
+        return `${prefix}<button type="button" class="mention-chip" onclick="openProfile('${esc(found.uid)}')">@${esc(found.username)}</button>`;
+      });
+    }
+
+    function extractMentionedUids(text) {
+      const matches = [...String(text || "").matchAll(/(?:^|[\s(])@([a-z0-9_]{3,20})/gi)];
+      const names = new Set(matches.map((m) => m[1].toLowerCase()));
+      return Object.values(usersMap)
+        .filter((u) => names.has((u.username || "").toLowerCase()) && u.uid !== me?.uid)
+        .map((u) => u.uid);
+    }
+
+    window.toggleMentionPicker = (postId) => {
+      mentionPickerPostId = mentionPickerPostId === postId ? null : postId;
+      openComments[postId] = true;
+      renderFeed();
+    };
+
+    window.insertMention = (postId, username) => {
+      const inp = document.getElementById(`cinput-${postId}`);
+      if (!inp) return;
+      const cur = inp.value;
+      const needsSpace = cur.length > 0 && !/\s$/.test(cur);
+      inp.value = `${cur}${needsSpace ? " " : ""}@${username} `;
+      mentionPickerPostId = null;
+      renderFeed();
+      const updated = document.getElementById(`cinput-${postId}`);
+      updated?.focus();
+    };
 
     window.forgotPassword = async () => {
       const email = (loginEmail.value || "").trim().toLowerCase();
@@ -811,7 +919,7 @@
       if (!me) return [];
       if (me.role === "admin") return getAdminNotifItems();
       return [
-        ...broadcastNotifs.map((n) => ({ text: `📢 ${n.headline || n.title || "Admin Announcement"}: ${n.body || ""}` })),
+        ...broadcastNotifs.map((n) => ({ text: n.type === "mention" ? `AT @${n.byUsername || "user"} mentioned you: ${n.body || ""}` : `📢 ${n.headline || n.title || "Admin Announcement"}: ${n.body || ""}` })),
         ...posts.filter((p) => p.authorUid === me.uid).flatMap((p) => [
           ...(p.comments || []).filter((c) => c.uid !== me.uid).map((c) => ({ text: `💬 @${c.username}: ${c.text}` })),
           ...(p.editHistory || []).map((e) => ({ text: `✏️ Your post was edited (${formatPostDate(e.at)}).` }))
@@ -909,10 +1017,13 @@
         const snap = await getDoc(doc(db, "users", user.uid)).catch(() => null);
         me = snap?.exists() ? snap.data() : { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
         document.body.classList.add("is-authed");
-        adminBtn.classList.toggle("hidden", me.role !== "admin");
-        adminBroadcastBox.classList.toggle("hidden", me.role !== "admin");
-        ownerBox.classList.toggle("hidden", me.role !== "owner");
-        renterBox.classList.toggle("hidden", me.role === "owner");
+        const isAdmin = me.role === "admin";
+        adminBtn.classList.toggle("hidden", !isAdmin);
+        adminBroadcastBox.classList.toggle("hidden", !isAdmin);
+        ownerBox.classList.toggle("hidden", !isAdmin && me.role !== "owner");
+        renterBox.classList.toggle("hidden", isAdmin || me.role === "owner");
+        syncReferencePanel();
+        renderMeCard();
         refreshAllTextareas();
         toggleChat(true); startListeners();
       } finally { clearTimeout(splashFallbackTimer); hideSplash(); }
@@ -920,7 +1031,9 @@
 
     function renderMeCard() {
       if (!me) return;
-      meCard.innerHTML = `<div class="profile-head"><div class="avatar">${esc(initials(me.name))}</div><div><strong>${esc(me.name)}</strong> ${roleBadge(me.role)}<div class="muted">@${esc(me.username)}</div></div></div>`;
+      const ini = initials(me.name);
+      profileBtn.textContent = ini;
+      meCard.innerHTML = `<div class="avatar" style="width:52px;height:52px;font-size:1.1rem;">${esc(ini)}</div>`;
     }
 
     window.openEditProfile = () => {
@@ -1008,8 +1121,8 @@
       if (!me || me.role !== "admin") return;
       const title = adminTitle.value.trim(), headline = adminHeadline.value.trim(), body = adminBody.value.replace(/\r\n/g, "\n").trim();
       if (!headline || !body) return;
-      const media = await filesToMedia(adminMedia.files), pinned = Boolean(adminPin.checked);
-      const postRef = await addDoc(collection(db, "posts"), { kind: "announcement", pinned, title, headline, text: body, authorUid: me.uid, authorName: me.name, authorUsername: me.username, authorRole: "admin", isAnonymous: false, media, likes: [], shares: 0, comments: [], editHistory: [], createdAt: serverTimestamp() });
+      const media = await filesToMedia(adminMedia.files);
+      const postRef = await addDoc(collection(db, "posts"), { kind: "announcement", pinned: false, title, headline, text: body, authorUid: me.uid, authorName: me.name, authorUsername: me.username, authorRole: "admin", isAnonymous: false, media, likes: [], comments: [], editHistory: [], createdAt: serverTimestamp() });
       const usersSnap = await getDocs(collection(db, "users"));
       const targets = usersSnap.docs.filter((d) => d.id !== me.uid);
       const preview = `${headline} — ${body.split("\n")[0]}`.slice(0, 120);
@@ -1019,13 +1132,13 @@
         await batch.commit();
       }
       clearDraft("admin");
-      e.target.reset(); adminPin.checked = true; adminMediaCount.textContent = ""; adminMediaBtn.classList.remove("has-files"); refreshAllTextareas();
+      e.target.reset(); adminMediaCount.textContent = ""; adminMediaBtn.classList.remove("has-files"); refreshAllTextareas();
     });
 
     listingForm.addEventListener("submit", async (e) => {
       e.preventDefault(); if (!me || me.role !== "owner") return;
       const inc = [...document.querySelectorAll(".inc:checked")].map((x) => x.value), media = await filesToMedia(lMedia.files);
-      await addDoc(collection(db, "posts"), { kind: "listing", authorUid: me.uid, authorName: me.name, authorUsername: me.username, authorRole: "owner", isAnonymous: Boolean(lAnon.checked), propName: lName.value.trim(), propType: lType.value, address: lAddress.value.trim(), price: Number(lPrice.value), gender: lGender.value, size: Number(lSize.value), slots: Number(lSlots.value), bunk: lBunk.value, contract: lContract.value.trim(), rules: lRules.value.replace(/\r\n/g, "\n").trim(), inc, media, unavailable: false, likes: [], shares: 0, comments: [], editHistory: [], createdAt: serverTimestamp() });
+      await addDoc(collection(db, "posts"), { kind: "listing", authorUid: me.uid, authorName: me.name, authorUsername: me.username, authorRole: "owner", isAnonymous: Boolean(lAnon.checked), propName: lName.value.trim(), propType: lType.value, address: lAddress.value.trim(), price: Number(lPrice.value), gender: lGender.value, size: Number(lSize.value), slots: Number(lSlots.value), bunk: lBunk.value, contract: lContract.value.trim(), rules: lRules.value.replace(/\r\n/g, "\n").trim(), inc, media, unavailable: false, likes: [], comments: [], editHistory: [], createdAt: serverTimestamp() });
       clearDraft("listing");
       e.target.reset(); listingMediaCount.textContent = ""; refreshAllTextareas();
     });
@@ -1033,7 +1146,7 @@
     inquiryForm.addEventListener("submit", async (e) => {
       e.preventDefault(); if (!me) return;
       const media = await filesToMedia(inquiryMedia.files), isAdmin = me.role === "admin";
-      await addDoc(collection(db, "posts"), { kind: isAdmin ? "announcement" : "inquiry", pinned: isAdmin, authorUid: me.uid, authorName: me.name, authorUsername: me.username, authorRole: me.role, isAnonymous: Boolean(inquiryAnon.checked), text: inquiryText.value.replace(/\r\n/g, "\n").trim(), media, likes: [], shares: 0, comments: [], editHistory: [], createdAt: serverTimestamp() });
+      await addDoc(collection(db, "posts"), { kind: isAdmin ? "announcement" : "inquiry", pinned: false, authorUid: me.uid, authorName: me.name, authorUsername: me.username, authorRole: me.role, isAnonymous: Boolean(inquiryAnon.checked), text: inquiryText.value.replace(/\r\n/g, "\n").trim(), media, likes: [], comments: [], editHistory: [], createdAt: serverTimestamp() });
       clearDraft("inquiry");
       e.target.reset(); inquiryMediaCount.textContent = ""; refreshAllTextareas();
     });
@@ -1106,25 +1219,75 @@
     window.openAdminPanel = () => { if (me?.role !== "admin") return; profileModalTitle.textContent = "Admin Panel"; renderAdminPanelBody(); openModal("profileModal"); };
     window.adminResolveReport = (id) => updateDoc(doc(db, "reports", id), { status: "resolved", resolvedAt: Date.now() });
     window.adminDeleteReportedPost = async (pid, rid) => { if (pid) await deleteDoc(doc(db, "posts", pid)).catch(() => {}); await updateDoc(doc(db, "reports", rid), { status: "resolved" }); };
-    window.toggleLike = async (id) => { const p = posts.find((x) => x.id === id); if (!me || !p) return; const liked = (p.likes || []).includes(me.uid); await updateDoc(doc(db, "posts", id), { likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid) }); };
-    window.sharePost = async (id) => { const p = posts.find((x) => x.id === id); if (!p) return; navigator.clipboard?.writeText(`${location.origin}${location.pathname}?post=${encodeURIComponent(id)}`).catch(() => {}); await updateDoc(doc(db, "posts", id), { shares: Number(p.shares || 0) + 1 }); };
+
+    window.toggleLike = async (id) => {
+      const p = posts.find((x) => x.id === id);
+      if (!me || !p) return;
+      const liked = (p.likes || []).includes(me.uid);
+      await updateDoc(doc(db, "posts", id), { likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid) });
+    };
+
+    window.openLikesModal = (id) => {
+      const p = posts.find((x) => x.id === id);
+      if (!p) return;
+      const uids = p.likes || [];
+      profileModalTitle.textContent = `Likes (${uids.length})`;
+      profileModalBody.innerHTML = uids.length
+        ? `<div class="stack">${uids.map((uid) => {
+            const u = usersMap[uid];
+            return `<div class="chat-head" style="margin-bottom:0;"><span>${esc(u ? `${u.name} (@${u.username})` : uid)}</span><button class="btn btn-sm" onclick="openProfile('${esc(uid)}')">View</button></div>`;
+          }).join("")}</div>`
+        : `<div class="muted">No likes yet.</div>`;
+      openModal("profileModal");
+    };
+
     window.toggleComments = (id) => { openComments[id] = !openComments[id]; renderFeed(); refreshAllTextareas(); };
-    window.addComment = async (e, id) => { e.preventDefault(); const inp = document.getElementById(`cinput-${id}`); if (!me || !inp.value.trim()) return; await updateDoc(doc(db, "posts", id), { comments: arrayUnion({ uid: me.uid, username: me.username, role: me.role, text: inp.value.replace(/\r\n/g, "\n").trim(), at: Date.now() }) }); inp.value = ""; openComments[id] = true; refreshAllTextareas(); };
+    window.addComment = async (e, id) => {
+      e.preventDefault();
+      const inp = document.getElementById(`cinput-${id}`);
+      const text = inp?.value.replace(/\r\n/g, "\n").trim();
+      if (!me || !text) return;
+      const mentionedUids = extractMentionedUids(text);
+      await updateDoc(doc(db, "posts", id), {
+        comments: arrayUnion({ uid: me.uid, username: me.username, role: me.role, text, mentions: mentionedUids, at: Date.now() })
+      });
+      if (mentionedUids.length) {
+        const batch = writeBatch(db);
+        mentionedUids.forEach((uid) => {
+          batch.set(doc(collection(db, "notifications")), {
+            recipientUid: uid,
+            type: "mention",
+            postId: id,
+            byUid: me.uid,
+            byUsername: me.username,
+            body: text.slice(0, 140),
+            read: false,
+            createdAt: serverTimestamp()
+          });
+        });
+        await batch.commit().catch(() => {});
+      }
+      inp.value = "";
+      mentionPickerPostId = null;
+      openComments[id] = true;
+      refreshAllTextareas();
+    };
     window.toggleUnavailable = (id, cur) => updateDoc(doc(db, "posts", id), { unavailable: !cur });
     window.deletePost = async (id) => { if (confirm("Delete this post?")) await deleteDoc(doc(db, "posts", id)); };
 
     function renderFeed() {
       if (!me) return;
       const q = searchFeed.value.trim().toLowerCase();
+      const mentionUsers = Object.values(usersMap).filter((u) => u.uid !== me.uid && !blockedSet.has(u.uid));
       const list = posts.filter((p) => {
-        if (p.kind === "listing") {
+        if (me.role !== "admin" && p.kind === "listing") {
           if (fAvail.checked && (p.unavailable || Number(p.slots) <= 0)) return false;
           if (fGender.value && p.gender !== fGender.value) return false;
           if (fBunk.value && p.bunk !== fBunk.value) return false;
           if (fSize.value) { const s = Number(p.size); if (fSize.value === "5+" ? s < 5 : s !== Number(p.size)) return false; }
         }
         return !q || `${p.title || ""} ${p.headline || ""} ${p.propName || ""} ${p.address || ""} ${p.isAnonymous ? "anonymous" : (p.authorUsername || "")} ${p.text || ""}`.toLowerCase().includes(q);
-      }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      });
       feed.innerHTML = list.length ? list.map((p) => {
         const a = usersMap[p.authorUid] || { name: p.authorName, username: p.authorUsername, role: p.authorRole };
         const anon = Boolean(p.isAnonymous), self = p.authorUid === me.uid, liked = (p.likes || []).includes(me.uid), cs = p.comments || [];
@@ -1132,7 +1295,9 @@
         const adminPostMeta = p.kind === "announcement" ? `${p.title ? `<div class="admin-post-title">${esc(p.title)}</div>` : ""}${p.headline ? `<div class="admin-post-headline">${esc(p.headline)}</div>` : ""}` : "";
         const lastEdit = (p.editHistory || []).slice(-1)[0];
         const editNote = p.editedAt ? `<div class="muted" style="font-size:0.75rem;">Edited ${esc(formatPostDate(p.editedAt))}${me.role === "admin" && lastEdit ? ` · Latest: ${esc(lastEdit.afterText.slice(0, 80))}` : ""}</div>` : "";
-        return `<article class="card"><div class="chat-head"><div>${anon ? "<strong>Anonymous</strong>" : `<button class="link-btn" style="text-decoration:none;color:inherit;" onclick="openProfile('${esc(p.authorUid)}')">${esc(a.name)}</button>`} ${anon ? "" : roleBadge(a.role)}<div class="muted">${esc(formatPostDate(p.createdAt))}</div>${editNote}</div><div style="display:flex;gap:4px;align-items:center;">${p.kind === "listing" && self ? `<button class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}',${Boolean(p.unavailable)})">${p.unavailable ? "Available" : "Unavailable"}</button>` : ""}${!self && !anon ? `<button class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}<div class="post-menu-wrap"><button class="dots-btn" onclick="togglePostMenu(event,'${esc(p.id)}')">⋮</button><div class="post-menu ${openMenus[p.id] ? "" : "hidden"}" onclick="event.stopPropagation()">${self || me.role === "admin" ? `<button onclick="closeAllMenus();openEditPostModal('${esc(p.id)}')">Edit Post</button>` : ""}${!self ? `<button onclick="closeAllMenus();openReportModal('${esc(p.id)}')">Report</button>` : ""}${me.role === "admin" ? `<button onclick="closeAllMenus();openAdminWarnPost('${esc(p.id)}')">Warn Post (24h)</button><button onclick="closeAllMenus();openAdminWarnAccount('${esc(p.authorUid)}')">Warn Account (24h)</button>` : ""}${self || me.role === "admin" ? `<button class="danger" onclick="deletePost('${esc(p.id)}')">Delete</button>` : ""}</div></div></div></div>${adminPostMeta}${p.kind !== "listing" ? `<p class="post-text" style="margin:6px 0 0;">${esc(p.text)}</p>` : `<div style="font-weight:700;">${esc(p.propName)} · ₱${Number(p.price).toLocaleString()}/mo</div><div class="muted">${esc(p.address)} · ${esc(p.gender)} · ${esc(p.bunk)}</div><div class="post-text" style="margin-top:6px;">${esc(p.rules || "")}</div>`}${warnBanner}${renderMedia(p.media)}<div class="post-actions"><button class="post-action-btn ${liked ? "liked" : ""}" onclick="toggleLike('${esc(p.id)}')">Like ${(p.likes || []).length}</button><button class="post-action-btn" onclick="toggleComments('${esc(p.id)}')">💬 ${cs.length}</button><button class="post-action-btn" onclick="sharePost('${esc(p.id)}')">↗ ${Number(p.shares || 0)}</button></div><div class="comments-box ${openComments[p.id] ? "" : "hidden"}">${cs.map((c) => `<div class="comment-item ${c.role === "admin" ? "warn-banner" : ""}"><strong class="comment-text">@${esc(c.username)}:</strong> <span class="comment-text">${esc(c.text)}</span></div>`).join("")}<form onsubmit="addComment(event,'${esc(p.id)}')" style="flex-direction:row;gap:5px;align-items:flex-end;"><textarea id="cinput-${esc(p.id)}" rows="1" style="min-height:40px;" required></textarea><button class="btn btn-sm btn-primary" type="submit">Send</button></form></div></article>`;
+        const likeCount = (p.likes || []).length;
+        const showPicker = mentionPickerPostId === p.id;
+        return `<article class="card"><div class="chat-head"><div>${anon ? "<strong>Anonymous</strong>" : `<button class="link-btn" style="text-decoration:none;color:inherit;" onclick="openProfile('${esc(p.authorUid)}')">${esc(a.name)}</button>`} ${anon ? "" : roleBadge(a.role)}<div class="muted">${esc(formatPostDate(p.createdAt))}</div>${editNote}</div><div style="display:flex;gap:4px;align-items:center;">${p.kind === "listing" && self ? `<button class="btn btn-sm" onclick="toggleUnavailable('${esc(p.id)}',${Boolean(p.unavailable)})">${p.unavailable ? "Available" : "Unavailable"}</button>` : ""}${!self && !anon ? `<button class="btn btn-sm" onclick="openDM('${esc(p.authorUid)}')">Message</button>` : ""}<div class="post-menu-wrap"><button class="dots-btn" onclick="togglePostMenu(event,'${esc(p.id)}')">⋮</button><div class="post-menu ${openMenus[p.id] ? "" : "hidden"}" onclick="event.stopPropagation()">${self || me.role === "admin" ? `<button onclick="closeAllMenus();openEditPostModal('${esc(p.id)}')">Edit Post</button>` : ""}${!self ? `<button onclick="closeAllMenus();openReportModal('${esc(p.id)}')">Report</button>` : ""}${me.role === "admin" ? `<button onclick="closeAllMenus();openAdminWarnPost('${esc(p.id)}')">Warn Post (24h)</button><button onclick="closeAllMenus();openAdminWarnAccount('${esc(p.authorUid)}')">Warn Account (24h)</button>` : ""}${self || me.role === "admin" ? `<button class="danger" onclick="deletePost('${esc(p.id)}')">Delete</button>` : ""}</div></div></div></div>${adminPostMeta}${p.kind !== "listing" ? `<p class="post-text" style="margin:6px 0 0;">${formatMentionsHtml(p.text)}</p>` : `<div style="font-weight:700;">${esc(p.propName)} · ₱${Number(p.price).toLocaleString()}/mo</div><div class="muted">${esc(p.address)} · ${esc(p.gender)} · ${esc(p.bunk)}</div><div class="post-text" style="margin-top:6px;">${formatMentionsHtml(p.rules || "")}</div>`}${warnBanner}${renderMedia(p.media)}<div class="muted" style="display:flex;gap:12px;margin-top:8px;font-size:0.8rem;"><button type="button" class="link-btn" style="text-decoration:none;color:var(--muted);" onclick="openLikesModal('${esc(p.id)}')">${likeCount} ${likeCount === 1 ? "like" : "likes"}</button></div><div class="post-actions"><button class="post-action-btn ${liked ? "liked" : ""}" onclick="toggleLike('${esc(p.id)}')">Like ${likeCount}</button><button class="post-action-btn" onclick="toggleComments('${esc(p.id)}')">💬 ${cs.length}</button></div><div class="comments-box ${openComments[p.id] ? "" : "hidden"}">${cs.map((c) => `<div class="comment-item ${c.role === "admin" ? "warn-banner" : ""}"><strong class="comment-text">@${esc(c.username)}:</strong> <span class="comment-text">${formatMentionsHtml(c.text)}</span></div>`).join("")}${showPicker ? `<div class="mention-picker">${mentionUsers.map((u) => `<button type="button" class="mention-option" onclick="insertMention('${esc(p.id)}','${esc(u.username)}')">@${esc(u.username)}</button>`).join("") || `<span class="muted">No users to mention.</span>`}</div>` : ""}<form onsubmit="addComment(event,'${esc(p.id)}')" style="flex-direction:row;gap:5px;align-items:flex-end;"><button type="button" class="btn btn-sm" title="Mention user" onclick="toggleMentionPicker('${esc(p.id)}')">@</button><textarea id="cinput-${esc(p.id)}" rows="1" placeholder="Write a comment... (@username)" style="min-height:40px;" required></textarea><button class="btn btn-sm btn-primary" type="submit">Send</button></form></div></article>`;
       }).join("") : `<div class="card muted">${esc(t("noPosts"))}</div>`;
       refreshAllTextareas();
     }
