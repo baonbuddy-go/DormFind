@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.dormfind_ers.twa",
+        "sha256_cert_fingerprints": ["98:CD:A1:52:00:90:B0:6D:4F:A5:B3:E5:9C:BE:D2:59:6C:BA:DF:A3:00:6B:ED:14:4D:81:F0:2E:DC:2C:DD:28"]
+      }
+    }]
