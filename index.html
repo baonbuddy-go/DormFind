@@ -238,18 +238,36 @@
 
     .search-inline {
       position: relative;
+      display: flex;
+      align-items: center;
       width: 0;
-      max-width: 300px;
+      max-width: 340px;
       opacity: 0;
       pointer-events: none;
       transition: width 0.2s ease, opacity 0.2s ease;
     }
     .search-inline.open {
-      width: 240px;
+      width: 260px;
       opacity: 1;
       pointer-events: auto;
     }
-    .search-inline input { padding: 7px 11px; font-size: 0.9rem; }
+    .search-inline input { padding: 7px 34px 7px 11px; font-size: 0.9rem; }
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .search-clear-btn:hover { color: var(--text); }
 
     .recent-search-pop {
       position: absolute;
@@ -312,7 +330,7 @@
       .layout, .layout.sidebar-hidden, .layout.chat-hidden, .layout.sidebar-hidden.chat-hidden {
         grid-template-columns: 1fr; max-width: 560px;
       }
-      .search-inline.open { width: 155px; }
+      .search-inline.open { width: 175px; }
       .card { padding: 15px; border-radius: 14px; }
       #chatCard:not(.collapsed) {
         position: fixed; inset: 0; z-index: 60; border-radius: 0; border: 0;
@@ -412,6 +430,7 @@
     .search-people-card { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px; }
     .search-people-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
     .search-people-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .search-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--primary-soft); border: 1px solid #bfdbfe; font-size: 0.86rem; }
   </style>
 </head>
 <body>
@@ -478,6 +497,7 @@
         <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="Search" onclick="toggleSearch()">🔍</button>
         <div id="searchWrap" class="search-inline" onclick="event.stopPropagation()">
           <input type="search" id="searchFeed" placeholder="Search @username, dorm, area..." oninput="handleSearchInput()" onfocus="handleSearchFocus()" onkeydown="handleSearchKeydown(event)" />
+          <button type="button" id="searchClearBtn" class="search-clear-btn hidden" aria-label="Clear search" onclick="clearSearchFocus()">×</button>
         </div>
         <div id="recentSearchPop" class="recent-search-pop hidden" onclick="event.stopPropagation()"></div>
       </div>
@@ -524,6 +544,11 @@
       </aside>
 
       <section class="stack" id="feedSection">
+        <div id="searchBanner" class="search-banner hidden">
+          <span id="searchBannerText">Search results</span>
+          <button type="button" class="btn btn-sm" onclick="clearSearchFocus()">Back to Feed</button>
+        </div>
+
         <div id="renterBox" class="card hidden">
           <strong id="renterBoxTitle">Post Inquiry</strong>
           <form id="inquiryForm" style="margin-top:8px;">
@@ -783,6 +808,16 @@
       layout.classList.remove("sidebar-hidden");
     }
 
+    function syncComposerVisibility() {
+      if (!me) return;
+      const isSearching = Boolean(searchFeed.value.trim());
+      const isAdmin = me.role === "admin";
+      adminBroadcastBox.classList.toggle("hidden", !isAdmin || isSearching);
+      ownerBox.classList.toggle("hidden", me.role !== "owner" || isSearching);
+      renterBox.classList.toggle("hidden", isAdmin || me.role === "owner" || isSearching);
+      searchClearBtn.classList.toggle("hidden", !isSearching);
+    }
+
     function getRecentSearches() {
       try {
         const arr = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || "[]");
@@ -841,6 +876,7 @@
       recentPopVisible = false;
       saveRecentSearch(term);
       renderRecentSearchPop();
+      syncComposerVisibility();
       renderFeed();
     };
     window.deleteRecentSearch = (idx) => {
@@ -855,6 +891,17 @@
       renderRecentSearchPop();
     };
 
+    window.clearSearchFocus = () => {
+      searchFeed.value = "";
+      recentPopVisible = false;
+      openRecentMenuTerm = null;
+      renderRecentSearchPop();
+      searchUsersBox.classList.add("hidden");
+      syncComposerVisibility();
+      renderFeed();
+      searchFeed.focus();
+    };
+
     window.handleSearchFocus = () => {
       if (!searchFeed.value.trim()) {
         recentPopVisible = true;
@@ -865,6 +912,7 @@
       recentPopVisible = !searchFeed.value.trim();
       openRecentMenuTerm = null;
       renderRecentSearchPop();
+      syncComposerVisibility();
       renderFeed();
     };
     window.handleSearchKeydown = (e) => {
@@ -875,6 +923,7 @@
         recentPopVisible = false;
         openRecentMenuTerm = null;
         renderRecentSearchPop();
+        syncComposerVisibility();
         renderFeed();
       }
     };
@@ -893,6 +942,7 @@
         renderRecentSearchPop();
         searchFeed.value = "";
         searchUsersBox.classList.add("hidden");
+        syncComposerVisibility();
         renderFeed();
       }
     };
@@ -903,6 +953,7 @@
       openRecentMenuTerm = null;
       renderRecentSearchPop();
       searchUsersBox.classList.add("hidden");
+      syncComposerVisibility();
       renderFeed();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -1394,10 +1445,8 @@
         const isAdmin = me.role === "admin";
         adminBtn.classList.toggle("hidden", !isAdmin);
         adminUsersBtn.classList.toggle("hidden", !isAdmin);
-        adminBroadcastBox.classList.toggle("hidden", !isAdmin);
-        ownerBox.classList.toggle("hidden", me.role !== "owner");
-        renterBox.classList.toggle("hidden", isAdmin || me.role === "owner");
         syncReferencePanel();
+        syncComposerVisibility();
         renderMeCard();
         refreshAllTextareas();
         toggleChat(true); startListeners();
@@ -1683,11 +1732,13 @@
     function renderFeed() {
       if (!me) return;
       const q = searchFeed.value.trim().toLowerCase();
+      searchBanner.classList.toggle("hidden", !q);
+      if (q) searchBannerText.textContent = `Showing search results for "${searchFeed.value.trim()}"`;
       renderSearchUsers(q);
       const cleanQ = q.replace(/^@+/, "");
       const mentionUsers = Object.values(usersMap).filter((u) => u.uid !== me.uid && !blockedSet.has(u.uid));
       const list = posts.filter((p) => {
-        if (me.role !== "admin" && p.kind === "listing") {
+        if (!q && me.role !== "admin" && p.kind === "listing") {
           if (fAvail.checked && (p.unavailable || Number(p.slots) <= 0)) return false;
           if (fGender.value && p.gender !== fGender.value) return false;
           if (fBunk.value && p.bunk !== fBunk.value) return false;
