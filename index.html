@@ -176,6 +176,15 @@
       background: var(--ok-bg); color: var(--ok-text); font-size: 0.72rem; font-weight: 800;
       padding: 2px 8px; border-radius: 999px;
     }
+    .offline-pill {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--line);
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0;
+    }
+    .status-dot.online { background: #16a34a; }
+    .status-dot.offline { background: #94a3b8; }
     .red-dot {
       width: 9px; height: 9px; border-radius: 999px; background: var(--danger);
       display: inline-block; flex-shrink: 0;
@@ -218,7 +227,7 @@
     .icon-btn {
       position: relative; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--bg); color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
-      font-weight: 800; font-size: 0.9rem; overflow: hidden;
+      font-weight: 800; font-size: 0.9rem; overflow: visible;
     }
     .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
     .icon-btn.has-files, .icon-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
@@ -227,9 +236,9 @@
       min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center; border: 2px solid var(--surface);
     }
     .search-inline { width: 0; max-width: 320px; opacity: 0; overflow: hidden; transition: width 0.2s ease, opacity 0.2s ease; }
-    .search-inline.open { width: 200px; opacity: 1; }
+    .search-inline.open { width: 220px; opacity: 1; }
     .search-inline input { padding: 7px 11px; font-size: 0.9rem; }
-    .actions { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; align-items: center; flex-shrink: 0; }
+    .actions { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 6px; align-items: center; flex-shrink: 0; }
 
     .layout {
       max-width: 1180px; margin: 14px auto; padding: 0 12px calc(124px + env(safe-area-inset-bottom));
@@ -244,7 +253,7 @@
       .layout, .layout.sidebar-hidden, .layout.chat-hidden, .layout.sidebar-hidden.chat-hidden {
         grid-template-columns: 1fr; max-width: 560px;
       }
-      .search-inline.open { width: 120px; }
+      .search-inline.open { width: 130px; }
       .card { padding: 15px; border-radius: 14px; }
       #chatCard:not(.collapsed) {
         position: fixed; inset: 0; z-index: 60; border-radius: 0; border: 0;
@@ -341,6 +350,9 @@
     .legal-copy { font-size: 0.88rem; line-height: 1.55; color: var(--text); }
     .member-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px; padding: 8px; }
     .platform-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); }
+    .search-people-card { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px; }
+    .search-people-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .search-people-row:last-child { border-bottom: 0; padding-bottom: 0; }
   </style>
 </head>
 <body>
@@ -406,13 +418,16 @@
         </div>
         <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="Search" onclick="toggleSearch()">🔍</button>
         <div id="searchWrap" class="search-inline">
-          <input type="search" id="searchFeed" placeholder="Search dorm, location, or @username..." oninput="renderFeed()" />
+          <input type="search" id="searchFeed" placeholder="Search @username, dorm, area..." oninput="renderFeed()" />
         </div>
       </div>
       <div class="actions">
         <button type="button" class="icon-btn" id="feedBtn" aria-label="Feed" title="Feed" onclick="refreshFeedTop()">🏠</button>
         <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" title="Notifications" onclick="toggleNotifModal()">
           🔔 <span id="bellBadge" class="icon-badge hidden">0</span>
+        </button>
+        <button type="button" class="icon-btn hidden" id="adminUsersBtn" aria-label="All Users" title="All Users" onclick="openAdminUsersModal()">
+          👥
         </button>
         <button type="button" class="icon-btn" id="chatToggleBtn" aria-label="Messages" title="Messages" onclick="toggleChatPanel()">
           💬 <span id="chatBadge" class="icon-badge hidden">0</span>
@@ -534,6 +549,7 @@
           </form>
         </div>
 
+        <div id="searchUsersBox" class="search-people-card hidden"></div>
         <div id="feed" class="stack"></div>
       </section>
 
@@ -557,10 +573,10 @@
               <div id="chatHeaderMenuWrap" class="menu-wrap">
                 <button type="button" class="dots-btn" aria-label="Chat options" onclick="toggleChatHeaderMenu(event)">⋮</button>
                 <div id="chatHeaderMenu" class="dropdown-menu hidden" onclick="event.stopPropagation()">
-                  <button type="button" id="chatProfBtn" class="hidden" onclick="closeAllMenus();openProfile(activeThread?.peerUid)">View Profile</button>
-                  <button type="button" id="chatNickBtn" class="hidden" onclick="closeAllMenus();openNicknameModal()">Edit Nickname</button>
-                  <button type="button" id="chatBlockBtn" class="hidden" onclick="closeAllMenus();toggleBlockActivePeer()">Block</button>
-                  <button type="button" id="chatDeleteBtn" class="danger" onclick="closeAllMenus();deleteActiveConversation()">Delete Conversation</button>
+                  <button type="button" id="chatProfBtn" class="hidden">View Profile</button>
+                  <button type="button" id="chatNickBtn" class="hidden">Edit Nickname</button>
+                  <button type="button" id="chatBlockBtn" class="hidden">Block</button>
+                  <button type="button" id="chatDeleteBtn" class="danger">Delete Conversation</button>
                 </div>
               </div>
             </div>
@@ -622,6 +638,7 @@
     const THEME_KEY = "dormfind_theme_v1";
     const REF_HIDDEN_KEY = "dormfind_ref_hidden_v1";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const ONLINE_WINDOW_MS = 3 * 60 * 1000;
 
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -706,6 +723,8 @@
     }
 
     window.refreshFeedTop = () => {
+      searchFeed.value = "";
+      searchUsersBox.classList.add("hidden");
       renderFeed();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -758,8 +777,26 @@
 
     let me = null, usersMap = {}, groupsList = [], nicknamesMap = {}, blockedSet = new Set(), clearedMap = {}, posts = [], reports = [], broadcastNotifs = [], editLogs = [], unreadByThread = {};
     let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, openReportMenus = {}, mentionPickerPostId = null, currentMsgsMap = {}, activeThread = null;
-    let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null, unsubBroadcastNotifs = null, unsubEditLogs = null, unsubNicks = null, unsubBlocks = null, unsubCleared = null, threadUnsubs = {};
+    let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null, unsubBroadcastNotifs = null, unsubEditLogs = null, unsubNicks = null, unsubBlocks = null, unsubCleared = null, threadUnsubs = {}, presenceTimer = null;
     const t = (k) => ({ en: { logoutBtn: "Log Out", noNotif: "No notifications yet.", noPosts: "No posts yet." } }[currentLang]?.[k] ?? k);
+
+    const toDate = (c) => !c ? null : c?.toDate ? c.toDate() : typeof c === "number" ? new Date(c) : null;
+    const isUserOnline = (u) => {
+      if (!u) return false;
+      const d = toDate(u.lastSeen) || toDate(u.updatedAt);
+      return d ? (Date.now() - d.getTime()) <= ONLINE_WINDOW_MS : false;
+    };
+    const formatLastSeen = (u) => {
+      if (isUserOnline(u)) return "Active now";
+      const d = toDate(u?.lastSeen) || toDate(u?.updatedAt);
+      return d ? `Last seen ${d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "Offline";
+    };
+
+    async function touchPresence() {
+      const uid = me?.uid || auth.currentUser?.uid;
+      if (!uid) return;
+      await setDoc(doc(db, "users", uid), { lastSeen: serverTimestamp(), online: true }, { merge: true }).catch(() => {});
+    }
 
     function formatMentionsHtml(text) {
       const safe = esc(text);
@@ -808,6 +845,49 @@
       } catch (err) {
         authError.textContent = err.message;
       }
+    };
+
+    window.openAdminUsersModal = () => {
+      if (me?.role !== "admin") return;
+      toggleChat(true);
+      const list = Object.values(usersMap).sort((a, b) => Number(isUserOnline(b)) - Number(isUserOnline(a)) || String(a.username || "").localeCompare(String(b.username || "")));
+      const onlineCount = list.filter(isUserOnline).length;
+      profileModalTitle.textContent = `All Users (${list.length} · ${onlineCount} Active)`;
+      profileModalBody.innerHTML = `
+        <input type="search" id="adminUserSearch" placeholder="Filter by @username, name, role, or area..." style="margin-bottom:10px;padding:8px 10px;font-size:0.88rem;" />
+        <div id="adminUserList" class="stack"></div>
+      `;
+      const draw = () => {
+        const q = (document.getElementById("adminUserSearch")?.value || "").trim().toLowerCase().replace(/^@+/, "");
+        const filtered = list.filter((u) => !q || `${u.name || ""} ${u.username || ""} ${u.email || ""} ${u.role || ""} ${u.location || ""}`.toLowerCase().includes(q));
+        document.getElementById("adminUserList").innerHTML = filtered.map((u) => {
+          const online = isUserOnline(u);
+          return `
+            <div class="card" style="padding:10px;">
+              <div class="chat-head" style="margin-bottom:4px;">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <span class="status-dot ${online ? "online" : "offline"}" title="${online ? "Active" : "Offline"}"></span>
+                  <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <strong>${esc(u.name || u.username || "User")}</strong>
+                      <span class="muted">@${esc(u.username || "user")}</span>
+                      ${roleBadge(u.role)}
+                    </div>
+                    <div class="muted" style="font-size:0.78rem;">${esc(formatLastSeen(u))}${u.location ? ` · ${esc(u.location)}` : ""}</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button type="button" class="btn btn-sm" onclick="openProfile('${esc(u.uid)}')">Profile</button>
+                  ${u.uid !== me.uid ? `<button type="button" class="btn btn-primary btn-sm" onclick="openDM('${esc(u.uid)}')">Chat</button>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("") || `<div class="muted">No matching users.</div>`;
+      };
+      openModal("profileModal");
+      document.getElementById("adminUserSearch").oninput = draw;
+      draw();
     };
 
     window.openSettingsModal = () => {
@@ -921,7 +1001,6 @@
       if (profileModalTitle.textContent === "Admin Panel") renderAdminPanelBody();
     };
 
-    const toDate = (c) => !c ? null : c?.toDate ? c.toDate() : typeof c === "number" ? new Date(c) : null;
     const formatPostDate = (c) => { const d = toDate(c); return !d || isNaN(d) ? "Just now" : d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); };
     const formatDayLabel = (d) => !d ? "Today" : d.toDateString() === new Date().toDateString() ? "Today" : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     const formatTimeLabel = (d) => d ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
@@ -929,6 +1008,16 @@
     const readKey = (uid, tid) => `dormfind_last_read_${uid}_${tid}`;
     const clearKey = (uid, tid) => `dormfind_cleared_${uid}_${tid}`;
     const peerLabel = (uid) => { const u = usersMap[uid]; return !u ? "User" : nicknamesMap[uid] ? `${nicknamesMap[uid]} (@${u.username})` : `@${u.username}`; };
+
+    chatProfBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const peerUid = activeThread?.peerUid;
+      closeAllMenus();
+      if (peerUid) openProfile(peerUid);
+    });
+    chatNickBtn.addEventListener("click", (e) => { e.stopPropagation(); closeAllMenus(); openNicknameModal(); });
+    chatBlockBtn.addEventListener("click", (e) => { e.stopPropagation(); closeAllMenus(); toggleBlockActivePeer(); });
+    chatDeleteBtn.addEventListener("click", (e) => { e.stopPropagation(); closeAllMenus(); deleteActiveConversation(); });
 
     window.requestMediaPermission = (target) => {
       const inp = { admin: adminMedia, inquiry: inquiryMedia, listing: lMedia, chat: chatMedia }[target];
@@ -991,7 +1080,11 @@
       bellBadge.classList.toggle("hidden", n <= 0);
     }
 
-    window.toggleSearch = () => { searchWrap.classList.toggle("open"); if (searchWrap.classList.contains("open")) searchFeed.focus(); };
+    window.toggleSearch = () => {
+      searchWrap.classList.toggle("open");
+      if (searchWrap.classList.contains("open")) searchFeed.focus();
+      else { searchFeed.value = ""; searchUsersBox.classList.add("hidden"); renderFeed(); }
+    };
     window.toggleChatPanel = () => { closeModal("profileModal"); toggleChat(!chatOpen.classList.contains("hidden")); };
     window.toggleNotifModal = () => { toggleChat(true); if (!profileModal.classList.contains("hidden") && profileModalTitle.textContent === "Notifications") return closeModal("profileModal"); openNotifications(); };
     window.openNotifications = () => {
@@ -1021,13 +1114,19 @@
     };
     window.showThreadList = () => { activeThread = null; chatListView.classList.remove("hidden"); chatRoomView.classList.add("hidden"); renderThreads(); };
     window.backToThreadList = () => { unsubMsgs?.(); unsubMsgs = null; showThreadList(); };
-    window.logout = async () => { localStorage.removeItem(SESSION_KEY); await signOut(auth); activeThread = null; };
+    window.logout = async () => {
+      clearInterval(presenceTimer);
+      if (me?.uid) await setDoc(doc(db, "users", me.uid), { online: false, lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+      localStorage.removeItem(SESSION_KEY);
+      await signOut(auth);
+      activeThread = null;
+    };
 
     signupForm.addEventListener("submit", async (e) => {
       e.preventDefault(); authError.textContent = "";
       const name = signupName.value.trim(), username = signupUsername.value.trim().toLowerCase().replace(/^@+/, ""), email = signupEmail.value.trim().toLowerCase(), password = signupPassword.value, role = signupRole.value, location = signupLocation.value.trim();
       if (!name || !/^[a-z0-9_]{3,20}$/.test(username) || !EMAIL_REGEX.test(email) || password.length < 6 || !agreeTerms.checked) return (authError.textContent = "Check all fields and terms.");
-      try { localStorage.setItem(SESSION_KEY, String(Date.now() + SEVEN_DAYS_MS)); const c = await createUserWithEmailAndPassword(auth, email, password); await setDoc(doc(db, "users", c.user.uid), { uid: c.user.uid, name, username, email, role, location, contact: "", bio: "", createdAt: serverTimestamp() }); } catch (err) { authError.textContent = err.message; }
+      try { localStorage.setItem(SESSION_KEY, String(Date.now() + SEVEN_DAYS_MS)); const c = await createUserWithEmailAndPassword(auth, email, password); await setDoc(doc(db, "users", c.user.uid), { uid: c.user.uid, name, username, email, role, location, contact: "", bio: "", online: true, lastSeen: serverTimestamp(), createdAt: serverTimestamp() }); } catch (err) { authError.textContent = err.message; }
     });
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault(); authError.textContent = "";
@@ -1048,7 +1147,7 @@
     function startListeners() {
       [unsubUsers, unsubPosts, unsubReports, unsubBroadcastNotifs, unsubEditLogs, unsubGroups, unsubNicks, unsubBlocks, unsubCleared].forEach((f) => f?.());
       Object.values(threadUnsubs).forEach((f) => f?.()); threadUnsubs = {};
-      unsubUsers = onSnapshot(collection(db, "users"), (s) => { usersMap = {}; s.forEach((d) => { usersMap[d.id] = d.data(); }); if (me && usersMap[me.uid]) me = usersMap[me.uid]; renderMeCard(); syncThreadUnreadListeners(); renderThreads(); renderFeed(); });
+      unsubUsers = onSnapshot(collection(db, "users"), (s) => { usersMap = {}; s.forEach((d) => { usersMap[d.id] = { uid: d.id, ...d.data() }; }); if (me && usersMap[me.uid]) me = usersMap[me.uid]; renderMeCard(); syncThreadUnreadListeners(); renderThreads(); renderFeed(); if (!profileModal.classList.contains("hidden") && profileModalTitle.textContent.startsWith("All Users")) openAdminUsersModal(); });
       unsubGroups = onSnapshot(collection(db, "groups"), (s) => { groupsList = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((g) => me && Array.isArray(g.members) && g.members.includes(me.uid)); syncThreadUnreadListeners(); renderThreads(); });
       unsubNicks = onSnapshot(collection(db, "users", me.uid, "nicknames"), (s) => { nicknamesMap = {}; s.forEach((d) => { nicknamesMap[d.id] = d.data()?.nickname || ""; }); renderThreads(); if (activeThread?.type === "dm") chatTitle.textContent = peerLabel(activeThread.peerUid); });
       unsubBlocks = onSnapshot(collection(db, "users", me.uid, "blocked"), (s) => { blockedSet = new Set(s.docs.map((d) => d.id)); renderThreads(); syncChatActionButtons(); });
@@ -1059,6 +1158,9 @@
         unsubReports = onSnapshot(query(collection(db, "reports"), orderBy("createdAt", "desc")), (s) => { reports = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateNotifBadge(); if (profileModalTitle.textContent === "Admin Panel") renderAdminPanelBody(); });
         unsubEditLogs = onSnapshot(query(collection(db, "postEdits"), orderBy("createdAt", "desc"), limit(40)), (s) => { editLogs = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateNotifBadge(); });
       }
+      touchPresence();
+      clearInterval(presenceTimer);
+      presenceTimer = setInterval(touchPresence, 60000);
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -1067,10 +1169,11 @@
         const raw = localStorage.getItem(SESSION_KEY);
         if (raw && raw !== "session_only" && Date.now() > Number(raw)) { localStorage.removeItem(SESSION_KEY); await signOut(auth); return; }
         const snap = await getDoc(doc(db, "users", user.uid)).catch(() => null);
-        me = snap?.exists() ? snap.data() : { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
+        me = snap?.exists() ? { uid: user.uid, ...snap.data() } : { uid: user.uid, name: user.email, username: user.email.split("@")[0], role: "renter" };
         document.body.classList.add("is-authed");
         const isAdmin = me.role === "admin";
         adminBtn.classList.toggle("hidden", !isAdmin);
+        adminUsersBtn.classList.toggle("hidden", !isAdmin);
         adminBroadcastBox.classList.toggle("hidden", !isAdmin);
         ownerBox.classList.toggle("hidden", me.role !== "owner");
         renterBox.classList.toggle("hidden", isAdmin || me.role === "owner");
@@ -1093,7 +1196,7 @@
       profileModalTitle.textContent = "Edit Profile";
       profileModalBody.innerHTML = `<form id="epForm"><input id="epName" value="${esc(me.name)}" required /><input id="epLoc" value="${esc(me.location || "")}" placeholder="Location" /><textarea id="epBio" rows="3" placeholder="Bio">${esc(me.bio || "")}</textarea><button class="btn btn-primary btn-sm" type="submit">Save</button></form>`;
       openModal("profileModal");
-      epForm.onsubmit = async (e) => { e.preventDefault(); await updateDoc(doc(db, "users", me.uid), { name: epName.value.trim() || me.name, location: epLoc.value.trim(), bio: epBio.value.trim() }); closeModal("profileModal"); };
+      epForm.onsubmit = async (e) => { e.preventDefault(); await updateDoc(doc(db, "users", me.uid), { name: epName.value.trim() || me.name, location: epLoc.value.trim(), bio: epBio.value.trim(), updatedAt: serverTimestamp() }); closeModal("profileModal"); };
     };
 
     window.openEditPostModal = (postId) => {
@@ -1135,7 +1238,7 @@
       let u = usersMap[targetUid];
       if (!u) {
         const snap = await getDoc(doc(db, "users", targetUid)).catch(() => null);
-        if (snap?.exists()) u = snap.data();
+        if (snap?.exists()) u = { uid: targetUid, ...snap.data() };
       }
       if (!u) {
         u = {
@@ -1149,17 +1252,19 @@
       }
 
       const isSelf = targetUid === (me?.uid || auth.currentUser?.uid);
-      profileModalTitle.textContent = isSelf ? "My Profile" : `@${u.username}`;
+      const online = isUserOnline(u);
+      profileModalTitle.textContent = isSelf ? "My Profile" : `@${u.username || "user"}`;
       profileModalBody.innerHTML = `
         <div class="profile-head">
           <div class="avatar">${esc(initials(u.name))}</div>
           <div style="flex:1;">
-            <strong>${esc(u.name)}</strong> ${roleBadge(u.role)}
-            <div class="muted">@${esc(u.username)}</div>
+            <strong>${esc(u.name || "User")}</strong> ${roleBadge(u.role)}
+            <div class="muted">@${esc(u.username || "user")} · <span class="${online ? "ok-pill" : "offline-pill"}">${online ? "Active" : "Offline"}</span></div>
           </div>
           ${isSelf ? `<button type="button" class="btn btn-sm" onclick="openEditProfile()">Edit Profile</button>` : ""}
         </div>
         <div class="profile-meta">
+          <div>Status: ${esc(formatLastSeen(u))}</div>
           <div>Location: ${esc(u.location || "Not set")}</div>
           <div>Bio: ${esc(u.bio || "No bio yet.")}</div>
         </div>
@@ -1327,9 +1432,39 @@
     window.toggleUnavailable = (id, cur) => updateDoc(doc(db, "posts", id), { unavailable: !cur });
     window.deletePost = async (id) => { if (confirm("Delete this post?")) await deleteDoc(doc(db, "posts", id)); };
 
+    function renderSearchUsers(q) {
+      if (!q) { searchUsersBox.classList.add("hidden"); searchUsersBox.innerHTML = ""; return; }
+      const cleanQ = q.replace(/^@+/, "");
+      const matches = Object.values(usersMap).filter((u) => {
+        if (blockedSet.has(u.uid)) return false;
+        const hay = `${u.username || ""} ${u.name || ""} ${u.role || ""} ${u.location || ""}`.toLowerCase();
+        return hay.includes(cleanQ);
+      }).slice(0, 6);
+
+      if (!matches.length) { searchUsersBox.classList.add("hidden"); searchUsersBox.innerHTML = ""; return; }
+      searchUsersBox.classList.remove("hidden");
+      searchUsersBox.innerHTML = `
+        <div class="muted" style="font-size:0.78rem;font-weight:700;margin-bottom:4px;">USERS MATCHING "${esc(q)}"</div>
+        ${matches.map((u) => `
+          <div class="search-people-row">
+            <div style="min-width:0;">
+              <strong>${esc(u.name || u.username)}</strong> <span class="muted">@${esc(u.username || "user")}</span> ${roleBadge(u.role)}
+              ${u.location ? `<div class="muted" style="font-size:0.76rem;">${esc(u.location)}</div>` : ""}
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button type="button" class="btn btn-sm" onclick="openProfile('${esc(u.uid)}')">Profile</button>
+              ${u.uid !== me.uid ? `<button type="button" class="btn btn-primary btn-sm" onclick="openDM('${esc(u.uid)}')">Chat</button>` : ""}
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
     function renderFeed() {
       if (!me) return;
       const q = searchFeed.value.trim().toLowerCase();
+      renderSearchUsers(q);
+      const cleanQ = q.replace(/^@+/, "");
       const mentionUsers = Object.values(usersMap).filter((u) => u.uid !== me.uid && !blockedSet.has(u.uid));
       const list = posts.filter((p) => {
         if (me.role !== "admin" && p.kind === "listing") {
@@ -1338,7 +1473,12 @@
           if (fBunk.value && p.bunk !== fBunk.value) return false;
           if (fSize.value) { const s = Number(p.size); if (fSize.value === "5+" ? s < 5 : s !== Number(p.size)) return false; }
         }
-        return !q || `${p.title || ""} ${p.headline || ""} ${p.propName || ""} ${p.address || ""} ${p.isAnonymous ? "anonymous" : (p.authorUsername || "")} ${p.text || ""}`.toLowerCase().includes(q);
+        if (!q) return true;
+        const author = usersMap[p.authorUid] || {};
+        const commentsHay = (p.comments || []).map((c) => `${c.username || ""} ${c.text || ""}`).join(" ");
+        const incHay = Array.isArray(p.inc) ? p.inc.join(" ") : "";
+        const hay = `${p.title || ""} ${p.headline || ""} ${p.propName || ""} ${p.propType || ""} ${p.address || ""} ${p.gender || ""} ${p.bunk || ""} ${p.contract || ""} ${p.rules || ""} ${incHay} ${p.isAnonymous ? "anonymous" : `${p.authorUsername || ""} ${author.username || ""} ${author.name || ""} ${p.authorName || ""}`} ${p.text || ""} ${commentsHay}`.toLowerCase();
+        return hay.includes(q) || hay.includes(cleanQ);
       });
       feed.innerHTML = list.length ? list.map((p) => {
         const a = usersMap[p.authorUid] || { name: p.authorName, username: p.authorUsername, role: p.authorRole };
@@ -1356,9 +1496,9 @@
 
     function renderThreads() {
       if (!me) return;
-      const q = chatSearch.value.trim().toLowerCase();
+      const q = chatSearch.value.trim().toLowerCase().replace(/^@+/, "");
       const gs = groupsList.filter((g) => !q || (g.name || "").toLowerCase().includes(q)).map((g) => `<button class="thread-btn ${activeThread?.id === g.id ? "active" : ""}" onclick="openGroup('${esc(g.id)}')"><span class="thread-left">👥 ${esc(g.name || "Group")}${unreadByThread[g.id] ? `<span class="unread-dot">${unreadByThread[g.id]}</span>` : ""}</span><span class="muted">${(g.members || []).length}</span></button>`);
-      const ds = Object.values(usersMap).filter((u) => u.uid !== me.uid && (!q || peerLabel(u.uid).toLowerCase().includes(q))).map((u) => { const id = dmId(me.uid, u.uid); const ur = blockedSet.has(u.uid) ? 0 : Number(unreadByThread[id] || 0); return `<button class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="openDM('${esc(u.uid)}')"><span class="thread-left">${esc(peerLabel(u.uid))}${blockedSet.has(u.uid) ? ' <span class="badge-unavail">BLOCKED</span>' : ""}${ur ? `<span class="unread-dot">${ur}</span>` : ""}</span><span class="muted">${esc(u.role)}</span></button>`; });
+      const ds = Object.values(usersMap).filter((u) => u.uid !== me.uid && (!q || `${peerLabel(u.uid)} ${u.name || ""}`.toLowerCase().includes(q))).map((u) => { const id = dmId(me.uid, u.uid); const ur = blockedSet.has(u.uid) ? 0 : Number(unreadByThread[id] || 0); const online = isUserOnline(u); return `<button class="thread-btn ${activeThread?.id === id ? "active" : ""}" onclick="openDM('${esc(u.uid)}')"><span class="thread-left"><span class="status-dot ${online ? "online" : "offline"}"></span>${esc(peerLabel(u.uid))}${blockedSet.has(u.uid) ? ' <span class="badge-unavail">BLOCKED</span>' : ""}${ur ? `<span class="unread-dot">${ur}</span>` : ""}</span><span class="muted">${esc(u.role)}</span></button>`; });
       threads.innerHTML = [...gs, ...ds].join("") || '<div class="muted">No chats yet.</div>';
     }
 
