@@ -219,11 +219,11 @@
     }
 
     .topbar {
-      position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 35; background: var(--surface); border-bottom: 1px solid var(--line);
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .topbar-left { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+    .topbar-left { position: relative; display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
     .icon-btn {
       position: relative; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--bg); color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
@@ -235,9 +235,68 @@
       position: absolute; top: -4px; right: -4px; background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800;
       min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center; border: 2px solid var(--surface);
     }
-    .search-inline { width: 0; max-width: 320px; opacity: 0; overflow: hidden; transition: width 0.2s ease, opacity 0.2s ease; }
-    .search-inline.open { width: 220px; opacity: 1; }
+
+    .search-inline {
+      position: relative;
+      width: 0;
+      max-width: 300px;
+      opacity: 0;
+      pointer-events: none;
+      transition: width 0.2s ease, opacity 0.2s ease;
+    }
+    .search-inline.open {
+      width: 240px;
+      opacity: 1;
+      pointer-events: auto;
+    }
     .search-inline input { padding: 7px 11px; font-size: 0.9rem; }
+
+    .recent-search-pop {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 6px);
+      width: min(320px, calc(100vw - 28px));
+      z-index: 65;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      padding: 6px;
+    }
+    .recent-search-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 8px 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 4px;
+    }
+    .recent-search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .recent-search-item:hover { background: var(--bg); }
+    .recent-search-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      font-size: 0.86rem;
+      cursor: pointer;
+      padding: 4px 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .actions { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 6px; align-items: center; flex-shrink: 0; }
 
     .layout {
@@ -253,7 +312,7 @@
       .layout, .layout.sidebar-hidden, .layout.chat-hidden, .layout.sidebar-hidden.chat-hidden {
         grid-template-columns: 1fr; max-width: 560px;
       }
-      .search-inline.open { width: 130px; }
+      .search-inline.open { width: 155px; }
       .card { padding: 15px; border-radius: 14px; }
       #chatCard:not(.collapsed) {
         position: fixed; inset: 0; z-index: 60; border-radius: 0; border: 0;
@@ -295,7 +354,7 @@
     }
     .dots-btn:hover { background: var(--bg); color: var(--text); }
     .post-menu, .dropdown-menu {
-      position: absolute; right: 0; top: 30px; z-index: 40; min-width: 185px;
+      position: absolute; right: 0; top: 30px; z-index: 70; min-width: 185px;
       background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); padding: 4px; display: flex; flex-direction: column;
     }
@@ -417,9 +476,10 @@
           <span class="brand-text">DormFind</span>
         </div>
         <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="Search" onclick="toggleSearch()">🔍</button>
-        <div id="searchWrap" class="search-inline">
-          <input type="search" id="searchFeed" placeholder="Search @username, dorm, area..." oninput="renderFeed()" />
+        <div id="searchWrap" class="search-inline" onclick="event.stopPropagation()">
+          <input type="search" id="searchFeed" placeholder="Search @username, dorm, area..." oninput="handleSearchInput()" onfocus="handleSearchFocus()" onkeydown="handleSearchKeydown(event)" />
         </div>
+        <div id="recentSearchPop" class="recent-search-pop hidden" onclick="event.stopPropagation()"></div>
       </div>
       <div class="actions">
         <button type="button" class="icon-btn" id="feedBtn" aria-label="Feed" title="Feed" onclick="refreshFeedTop()">🏠</button>
@@ -637,6 +697,7 @@
     const LANG_KEY = "dormfind_lang_v1";
     const THEME_KEY = "dormfind_theme_v1";
     const REF_HIDDEN_KEY = "dormfind_ref_hidden_v1";
+    const RECENT_SEARCH_KEY = "dormfind_recent_searches_v1";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     const ONLINE_WINDOW_MS = 3 * 60 * 1000;
 
@@ -722,8 +783,125 @@
       layout.classList.remove("sidebar-hidden");
     }
 
+    function getRecentSearches() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || "[]");
+        return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x.trim()) : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveRecentSearch(term) {
+      const clean = String(term || "").trim();
+      if (!clean) return;
+      const next = [clean, ...getRecentSearches().filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+      localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
+    }
+    let openRecentMenuTerm = null;
+    let recentPopVisible = false;
+
+    function renderRecentSearchPop() {
+      const items = getRecentSearches();
+      if (!recentPopVisible || searchFeed.value.trim()) {
+        recentSearchPop.classList.add("hidden");
+        recentSearchPop.innerHTML = "";
+        return;
+      }
+      recentSearchPop.classList.remove("hidden");
+      recentSearchPop.innerHTML = `
+        <div class="recent-search-head">
+          <span>RECENT SEARCHES</span>
+          ${items.length ? `<button type="button" class="link-btn" style="font-size:0.74rem;" onclick="clearAllRecentSearches()">Clear All</button>` : ""}
+        </div>
+        ${items.length ? items.map((term, idx) => `
+          <div class="recent-search-item">
+            <button type="button" class="recent-search-btn" onclick="applyRecentSearch(${idx})">${esc(term)}</button>
+            <div class="menu-wrap">
+              <button type="button" class="dots-btn" aria-label="Search options" onclick="toggleRecentMenu(event,${idx})">⋮</button>
+              <div class="dropdown-menu ${openRecentMenuTerm === idx ? "" : "hidden"}" onclick="event.stopPropagation()">
+                <button type="button" onclick="applyRecentSearch(${idx})">Search Again</button>
+                <button type="button" class="danger" onclick="deleteRecentSearch(${idx})">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join("") : `<div class="muted" style="padding:8px;">No recent searches.</div>`}
+      `;
+    }
+
+    window.toggleRecentMenu = (e, idx) => {
+      e.stopPropagation();
+      openRecentMenuTerm = openRecentMenuTerm === idx ? null : idx;
+      renderRecentSearchPop();
+    };
+    window.applyRecentSearch = (idx) => {
+      const items = getRecentSearches();
+      const term = items[idx] || "";
+      searchFeed.value = term;
+      openRecentMenuTerm = null;
+      recentPopVisible = false;
+      saveRecentSearch(term);
+      renderRecentSearchPop();
+      renderFeed();
+    };
+    window.deleteRecentSearch = (idx) => {
+      const items = getRecentSearches().filter((_, i) => i !== idx);
+      localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(items));
+      openRecentMenuTerm = null;
+      renderRecentSearchPop();
+    };
+    window.clearAllRecentSearches = () => {
+      localStorage.removeItem(RECENT_SEARCH_KEY);
+      openRecentMenuTerm = null;
+      renderRecentSearchPop();
+    };
+
+    window.handleSearchFocus = () => {
+      if (!searchFeed.value.trim()) {
+        recentPopVisible = true;
+        renderRecentSearchPop();
+      }
+    };
+    window.handleSearchInput = () => {
+      recentPopVisible = !searchFeed.value.trim();
+      openRecentMenuTerm = null;
+      renderRecentSearchPop();
+      renderFeed();
+    };
+    window.handleSearchKeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const term = searchFeed.value.trim();
+        if (term) saveRecentSearch(term);
+        recentPopVisible = false;
+        openRecentMenuTerm = null;
+        renderRecentSearchPop();
+        renderFeed();
+      }
+    };
+
+    window.toggleSearch = () => {
+      const willOpen = !searchWrap.classList.contains("open");
+      searchWrap.classList.toggle("open", willOpen);
+      searchToggleBtn.classList.toggle("active", willOpen);
+      if (willOpen) {
+        searchFeed.focus();
+        recentPopVisible = !searchFeed.value.trim();
+        renderRecentSearchPop();
+      } else {
+        recentPopVisible = false;
+        openRecentMenuTerm = null;
+        renderRecentSearchPop();
+        searchFeed.value = "";
+        searchUsersBox.classList.add("hidden");
+        renderFeed();
+      }
+    };
+
     window.refreshFeedTop = () => {
       searchFeed.value = "";
+      recentPopVisible = false;
+      openRecentMenuTerm = null;
+      renderRecentSearchPop();
       searchUsersBox.classList.add("hidden");
       renderFeed();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1026,7 +1204,7 @@
       openModal("profileModal");
     };
 
-    window.closeAllMenus = () => { openMenus = {}; openMsgMenus = {}; openReportMenus = {}; openUserMenus = {}; chatHeaderMenu.classList.add("hidden"); };
+    window.closeAllMenus = () => { openMenus = {}; openMsgMenus = {}; openReportMenus = {}; openUserMenus = {}; openRecentMenuTerm = null; chatHeaderMenu.classList.add("hidden"); };
     window.toggleChatHeaderMenu = (e) => { e.stopPropagation(); const willOpen = chatHeaderMenu.classList.contains("hidden"); closeAllMenus(); chatHeaderMenu.classList.toggle("hidden", !willOpen); };
     window.toggleMsgMenu = (e, mid) => {
       e.stopPropagation();
@@ -1122,11 +1300,6 @@
       bellBadge.classList.toggle("hidden", n <= 0);
     }
 
-    window.toggleSearch = () => {
-      searchWrap.classList.toggle("open");
-      if (searchWrap.classList.contains("open")) searchFeed.focus();
-      else { searchFeed.value = ""; searchUsersBox.classList.add("hidden"); renderFeed(); }
-    };
     window.toggleChatPanel = () => { closeModal("profileModal"); toggleChat(!chatOpen.classList.contains("hidden")); };
     window.toggleNotifModal = () => { toggleChat(true); if (!profileModal.classList.contains("hidden") && profileModalTitle.textContent === "Notifications") return closeModal("profileModal"); openNotifications(); };
     window.openNotifications = () => {
@@ -1141,7 +1314,10 @@
       const hadMsg = Object.values(openMsgMenus).some(Boolean);
       const hadRep = Object.values(openReportMenus).some(Boolean);
       const hadUsr = Object.values(openUserMenus).some(Boolean);
+      const hadRec = openRecentMenuTerm !== null || recentPopVisible;
       closeAllMenus();
+      recentPopVisible = false;
+      if (hadRec) renderRecentSearchPop();
       if (hadPost) renderFeed();
       if (hadMsg) document.querySelectorAll("[data-msg-menu]").forEach((el) => el.classList.add("hidden"));
       if (hadRep && profileModalTitle.textContent === "Admin Panel") renderAdminPanelBody();
