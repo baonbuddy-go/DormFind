@@ -295,7 +295,7 @@
     }
     .dots-btn:hover { background: var(--bg); color: var(--text); }
     .post-menu, .dropdown-menu {
-      position: absolute; right: 0; top: 30px; z-index: 40; min-width: 175px;
+      position: absolute; right: 0; top: 30px; z-index: 40; min-width: 185px;
       background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); padding: 4px; display: flex; flex-direction: column;
     }
@@ -776,7 +776,7 @@
     function clearDraft(kind) { localStorage.removeItem(draftKey(kind)); }
 
     let me = null, usersMap = {}, groupsList = [], nicknamesMap = {}, blockedSet = new Set(), clearedMap = {}, posts = [], reports = [], broadcastNotifs = [], editLogs = [], unreadByThread = {};
-    let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, openReportMenus = {}, mentionPickerPostId = null, currentMsgsMap = {}, activeThread = null;
+    let seenNotifCount = Number(localStorage.getItem(SEEN_NOTIF_KEY) || "0"), openComments = {}, openMenus = {}, openMsgMenus = {}, openReportMenus = {}, openUserMenus = {}, mentionPickerPostId = null, currentMsgsMap = {}, activeThread = null;
     let unsubPosts = null, unsubUsers = null, unsubGroups = null, unsubMsgs = null, unsubReports = null, unsubBroadcastNotifs = null, unsubEditLogs = null, unsubNicks = null, unsubBlocks = null, unsubCleared = null, threadUnsubs = {}, presenceTimer = null;
     const t = (k) => ({ en: { logoutBtn: "Log Out", noNotif: "No notifications yet.", noPosts: "No posts yet." } }[currentLang]?.[k] ?? k);
 
@@ -847,47 +847,89 @@
       }
     };
 
-    window.openAdminUsersModal = () => {
-      if (me?.role !== "admin") return;
-      toggleChat(true);
+    window.toggleUserMenu = (e, uid) => {
+      e.stopPropagation();
+      const wasOpen = Boolean(openUserMenus[uid]);
+      closeAllMenus();
+      if (!wasOpen) openUserMenus[uid] = true;
+      renderAdminUsersList();
+    };
+
+    window.adminDeleteUserPosts = async (uid) => {
+      if (me?.role !== "admin" || !uid) return;
+      const u = usersMap[uid];
+      if (!confirm(`Delete all posts by @${u?.username || uid}?`)) return;
+      const snap = await getDocs(query(collection(db, "posts"), where("authorUid", "==", uid)));
+      for (let i = 0; i < snap.docs.length; i += 400) {
+        const batch = writeBatch(db);
+        snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+      }
+      alert("User posts deleted.");
+    };
+
+    window.adminDeleteUserAccount = async (uid) => {
+      if (me?.role !== "admin" || !uid || uid === me.uid) return;
+      const u = usersMap[uid];
+      if (!confirm(`Delete Firestore account record for @${u?.username || uid}?`)) return;
+      await deleteDoc(doc(db, "users", uid));
+      delete usersMap[uid];
+      renderAdminUsersList();
+    };
+
+    function renderAdminUsersList() {
+      const wrap = document.getElementById("adminUserList");
+      if (!wrap || me?.role !== "admin") return;
       const list = Object.values(usersMap).sort((a, b) => Number(isUserOnline(b)) - Number(isUserOnline(a)) || String(a.username || "").localeCompare(String(b.username || "")));
       const onlineCount = list.filter(isUserOnline).length;
       profileModalTitle.textContent = `All Users (${list.length} · ${onlineCount} Active)`;
-      profileModalBody.innerHTML = `
-        <input type="search" id="adminUserSearch" placeholder="Filter by @username, name, role, or area..." style="margin-bottom:10px;padding:8px 10px;font-size:0.88rem;" />
-        <div id="adminUserList" class="stack"></div>
-      `;
-      const draw = () => {
-        const q = (document.getElementById("adminUserSearch")?.value || "").trim().toLowerCase().replace(/^@+/, "");
-        const filtered = list.filter((u) => !q || `${u.name || ""} ${u.username || ""} ${u.email || ""} ${u.role || ""} ${u.location || ""}`.toLowerCase().includes(q));
-        document.getElementById("adminUserList").innerHTML = filtered.map((u) => {
-          const online = isUserOnline(u);
-          return `
-            <div class="card" style="padding:10px;">
-              <div class="chat-head" style="margin-bottom:4px;">
-                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                  <span class="status-dot ${online ? "online" : "offline"}" title="${online ? "Active" : "Offline"}"></span>
-                  <div style="min-width:0;">
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                      <strong>${esc(u.name || u.username || "User")}</strong>
-                      <span class="muted">@${esc(u.username || "user")}</span>
-                      ${roleBadge(u.role)}
-                    </div>
-                    <div class="muted" style="font-size:0.78rem;">${esc(formatLastSeen(u))}${u.location ? ` · ${esc(u.location)}` : ""}</div>
+      const q = (document.getElementById("adminUserSearch")?.value || "").trim().toLowerCase().replace(/^@+/, "");
+      const filtered = list.filter((u) => !q || `${u.name || ""} ${u.username || ""} ${u.email || ""} ${u.role || ""} ${u.location || ""}`.toLowerCase().includes(q));
+      wrap.innerHTML = filtered.map((u) => {
+        const online = isUserOnline(u);
+        const isSelf = u.uid === me.uid;
+        return `
+          <div class="card" style="padding:10px;">
+            <div class="chat-head" style="margin-bottom:0;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="status-dot ${online ? "online" : "offline"}" title="${online ? "Active" : "Offline"}"></span>
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <strong>${esc(u.name || u.username || "User")}</strong>
+                    <span class="muted">@${esc(u.username || "user")}</span>
+                    ${roleBadge(u.role)}
                   </div>
+                  <div class="muted" style="font-size:0.78rem;">${esc(formatLastSeen(u))}${u.location ? ` · ${esc(u.location)}` : ""}</div>
                 </div>
-                <div style="display:flex;gap:5px;flex-shrink:0;">
-                  <button type="button" class="btn btn-sm" onclick="openProfile('${esc(u.uid)}')">Profile</button>
-                  ${u.uid !== me.uid ? `<button type="button" class="btn btn-primary btn-sm" onclick="openDM('${esc(u.uid)}')">Chat</button>` : ""}
+              </div>
+              <div class="menu-wrap">
+                <button type="button" class="dots-btn" aria-label="User options" onclick="toggleUserMenu(event,'${esc(u.uid)}')">⋮</button>
+                <div class="dropdown-menu ${openUserMenus[u.uid] ? "" : "hidden"}" onclick="event.stopPropagation()">
+                  <button type="button" onclick="closeAllMenus();openProfile('${esc(u.uid)}')">View Profile</button>
+                  ${!isSelf ? `<button type="button" onclick="closeAllMenus();openDM('${esc(u.uid)}')">Chat</button>` : ""}
+                  ${!isSelf ? `<button type="button" onclick="closeAllMenus();openAdminWarnAccount('${esc(u.uid)}')">Warn Account (24h)</button>` : ""}
+                  <button type="button" onclick="closeAllMenus();adminDeleteUserPosts('${esc(u.uid)}')">Delete Posts</button>
+                  ${!isSelf ? `<button type="button" class="danger" onclick="closeAllMenus();adminDeleteUserAccount('${esc(u.uid)}')">Delete Account</button>` : ""}
                 </div>
               </div>
             </div>
-          `;
-        }).join("") || `<div class="muted">No matching users.</div>`;
-      };
+          </div>
+        `;
+      }).join("") || `<div class="muted">No matching users.</div>`;
+    }
+
+    window.openAdminUsersModal = () => {
+      if (me?.role !== "admin") return;
+      toggleChat(true);
+      openUserMenus = {};
+      profileModalTitle.textContent = "All Users";
+      profileModalBody.innerHTML = `
+        <input type="search" id="adminUserSearch" placeholder="Search @username, name, email, role, area..." style="margin-bottom:10px;padding:8px 10px;font-size:0.88rem;" />
+        <div id="adminUserList" class="stack"></div>
+      `;
       openModal("profileModal");
-      document.getElementById("adminUserSearch").oninput = draw;
-      draw();
+      document.getElementById("adminUserSearch").oninput = renderAdminUsersList;
+      renderAdminUsersList();
     };
 
     window.openSettingsModal = () => {
@@ -984,7 +1026,7 @@
       openModal("profileModal");
     };
 
-    window.closeAllMenus = () => { openMenus = {}; openMsgMenus = {}; openReportMenus = {}; chatHeaderMenu.classList.add("hidden"); };
+    window.closeAllMenus = () => { openMenus = {}; openMsgMenus = {}; openReportMenus = {}; openUserMenus = {}; chatHeaderMenu.classList.add("hidden"); };
     window.toggleChatHeaderMenu = (e) => { e.stopPropagation(); const willOpen = chatHeaderMenu.classList.contains("hidden"); closeAllMenus(); chatHeaderMenu.classList.toggle("hidden", !willOpen); };
     window.toggleMsgMenu = (e, mid) => {
       e.stopPropagation();
@@ -1098,10 +1140,12 @@
       const hadPost = Object.values(openMenus).some(Boolean);
       const hadMsg = Object.values(openMsgMenus).some(Boolean);
       const hadRep = Object.values(openReportMenus).some(Boolean);
+      const hadUsr = Object.values(openUserMenus).some(Boolean);
       closeAllMenus();
       if (hadPost) renderFeed();
       if (hadMsg) document.querySelectorAll("[data-msg-menu]").forEach((el) => el.classList.add("hidden"));
       if (hadRep && profileModalTitle.textContent === "Admin Panel") renderAdminPanelBody();
+      if (hadUsr && document.getElementById("adminUserList")) renderAdminUsersList();
     });
     window.setTab = (tab) => { const l = tab === "login"; tabLogin.classList.toggle("active", l); tabSignup.classList.toggle("active", !l); loginForm.classList.toggle("hidden", !l); signupForm.classList.toggle("hidden", l); authError.textContent = ""; };
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
@@ -1147,7 +1191,7 @@
     function startListeners() {
       [unsubUsers, unsubPosts, unsubReports, unsubBroadcastNotifs, unsubEditLogs, unsubGroups, unsubNicks, unsubBlocks, unsubCleared].forEach((f) => f?.());
       Object.values(threadUnsubs).forEach((f) => f?.()); threadUnsubs = {};
-      unsubUsers = onSnapshot(collection(db, "users"), (s) => { usersMap = {}; s.forEach((d) => { usersMap[d.id] = { uid: d.id, ...d.data() }; }); if (me && usersMap[me.uid]) me = usersMap[me.uid]; renderMeCard(); syncThreadUnreadListeners(); renderThreads(); renderFeed(); if (!profileModal.classList.contains("hidden") && profileModalTitle.textContent.startsWith("All Users")) openAdminUsersModal(); });
+      unsubUsers = onSnapshot(collection(db, "users"), (s) => { usersMap = {}; s.forEach((d) => { usersMap[d.id] = { uid: d.id, ...d.data() }; }); if (me && usersMap[me.uid]) me = usersMap[me.uid]; renderMeCard(); syncThreadUnreadListeners(); renderThreads(); renderFeed(); if (!profileModal.classList.contains("hidden") && document.getElementById("adminUserList")) renderAdminUsersList(); });
       unsubGroups = onSnapshot(collection(db, "groups"), (s) => { groupsList = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((g) => me && Array.isArray(g.members) && g.members.includes(me.uid)); syncThreadUnreadListeners(); renderThreads(); });
       unsubNicks = onSnapshot(collection(db, "users", me.uid, "nicknames"), (s) => { nicknamesMap = {}; s.forEach((d) => { nicknamesMap[d.id] = d.data()?.nickname || ""; }); renderThreads(); if (activeThread?.type === "dm") chatTitle.textContent = peerLabel(activeThread.peerUid); });
       unsubBlocks = onSnapshot(collection(db, "users", me.uid, "blocked"), (s) => { blockedSet = new Set(s.docs.map((d) => d.id)); renderThreads(); syncChatActionButtons(); });
