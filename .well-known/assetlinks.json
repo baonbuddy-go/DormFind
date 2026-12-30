@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "app.netlify.dormfind_ers.twa",
-        "sha256_cert_fingerprints": ["98:CD:A1:52:00:90:B0:6D:4F:A5:B3:E5:9C:BE:D2:59:6C:BA:DF:A3:00:6B:ED:14:4D:81:F0:2E:DC:2C:DD:28"]
+        "package_name": "app.netlify.dormfind.twa",
+        "sha256_cert_fingerprints": ["46:4B:0C:20:FA:89:9F:1F:74:57:C3:1D:DE:99:A7:E8:AD:35:7A:5F:FE:AD:DC:DD:D3:2F:8C:85:D5:1B:D6:7A"]
       }
     }]
