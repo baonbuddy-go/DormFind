@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DormFind</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DormFind" />
   <meta name="theme-color" content="#1d4ed8" />
   <style>
     :root {
@@ -180,6 +184,7 @@
     .btn {
       border: 1px solid var(--line); background: var(--surface); color: var(--text);
       padding: 8px 12px; border-radius: 9px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
@@ -201,6 +206,7 @@
       display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 999px;
       background: var(--surface); color: var(--text); border: 1px solid var(--line); text-decoration: none;
       font-weight: 700; font-size: 0.82rem; line-height: 1; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      cursor: pointer;
     }
 
     .topbar {
@@ -334,6 +340,7 @@
     .close-x { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 1.1rem; line-height: 1; cursor: pointer; }
     .legal-copy { font-size: 0.88rem; line-height: 1.55; color: var(--text); }
     .member-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px; padding: 8px; }
+    .platform-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); }
   </style>
 </head>
 <body>
@@ -344,9 +351,9 @@
 
   <button type="button" id="supportBtn" class="support-fab" onclick="openSupportModal()">Support DormFind</button>
 
-  <a id="downloadApkBtn" class="apk-fab" href="https://github.com/baonbuddy-go/DormFind/releases/download/v1.0.0/DormFind.apk" download="DormFind.apk" rel="noopener noreferrer">
+  <button type="button" id="downloadApkBtn" class="apk-fab" onclick="openPlatformChooser()">
     <span>Free APK</span>
-  </a>
+  </button>
 
   <section id="authGate" class="gate">
     <div class="gate-card">
@@ -600,6 +607,9 @@
       measurementId: "G-4SB33YEF8K"
     };
 
+    const APK_RELEASE_URL = "https://github.com/baonbuddy-go/DormFind/releases/download/v1.0.0/DormFind.apk";
+    const PWA_HOME_URL = "https://baonbuddy-go.github.io/DormFind/";
+
     const app = initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -614,8 +624,50 @@
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     if (isStandalone) document.body.classList.add("is-standalone");
     if (/wv|Android.*Version\/[\d.]+/i.test(navigator.userAgent)) document.body.classList.add("is-native-app");
+
+    window.openPlatformChooser = () => {
+      toggleChat(true);
+      profileModalTitle.textContent = "Install DormFind";
+      profileModalBody.innerHTML = `
+        <div class="stack legal-copy">
+          <p style="margin:0;">Pilia ang imong device aron ma-install ang DormFind:</p>
+          <div class="platform-card">
+            <div class="chat-head" style="margin-bottom:4px;">
+              <strong>Android (APK)</strong>
+              <span class="ok-pill">${!isIOSDevice ? "RECOMMENDED" : "ANDROID"}</span>
+            </div>
+            <div class="muted" style="margin-bottom:8px;">I-download ang <code>DormFind.apk</code> gikan sa GitHub Releases.</div>
+            <a class="btn btn-primary btn-sm" href="${esc(APK_RELEASE_URL)}" download="DormFind.apk" rel="noopener noreferrer">Download APK</a>
+          </div>
+          <div class="platform-card">
+            <div class="chat-head" style="margin-bottom:4px;">
+              <strong>iPhone / iPad (iOS Web App)</strong>
+              <span class="badge-renter">${isIOSDevice ? "YOUR DEVICE" : "SAFARI"}</span>
+            </div>
+            <div class="muted" style="margin-bottom:8px;">Walay direct <code>.apk</code> o PWABuilder iOS zip installer sa browser. Gamita ang Safari:</div>
+            <ol style="margin:0 0 8px;padding-left:18px;font-size:0.86rem;">
+              <li>Abrihi ang <code>${esc(PWA_HOME_URL)}</code> sa <strong>Safari</strong>.</li>
+              <li>Tuploka ang <strong>Share</strong> icon sa ubos.</li>
+              <li>Pilia ang <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
+            </ol>
+            <button type="button" class="btn btn-sm" onclick="copyPwaUrl()">Copy DormFind Link</button>
+          </div>
+        </div>
+      `;
+      openModal("profileModal");
+    };
+
+    window.copyPwaUrl = async () => {
+      try {
+        await navigator.clipboard?.writeText(PWA_HOME_URL);
+        alert("Na-copy na ang link: " + PWA_HOME_URL);
+      } catch {
+        alert("Link: " + PWA_HOME_URL);
+      }
+    };
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const initials = (name) => String(name || "DF").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "DF";
@@ -1375,7 +1427,7 @@
   </script>
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
   </script>
 </body>
