@@ -633,13 +633,13 @@
       profileModalTitle.textContent = "Install DormFind";
       profileModalBody.innerHTML = `
         <div class="stack legal-copy">
-          <p style="margin:0;">Pilia ang imong device aron ma-install ang DormFind:</p>
+          <p style="margin:0;">Choose your device to install DormFind:</p>
           <div class="platform-card">
             <div class="chat-head" style="margin-bottom:4px;">
               <strong>Android (APK)</strong>
               <span class="ok-pill">${!isIOSDevice ? "RECOMMENDED" : "ANDROID"}</span>
             </div>
-            <div class="muted" style="margin-bottom:8px;">I-download ang <code>DormFind.apk</code> gikan sa GitHub Releases.</div>
+            <div class="muted" style="margin-bottom:8px;">Download <code>DormFind.apk</code> from GitHub Releases.</div>
             <a class="btn btn-primary btn-sm" href="${esc(APK_RELEASE_URL)}" download="DormFind.apk" rel="noopener noreferrer">Download APK</a>
           </div>
           <div class="platform-card">
@@ -647,11 +647,11 @@
               <strong>iPhone / iPad (iOS Web App)</strong>
               <span class="badge-renter">${isIOSDevice ? "YOUR DEVICE" : "SAFARI"}</span>
             </div>
-            <div class="muted" style="margin-bottom:8px;">Walay direct <code>.apk</code> o PWABuilder iOS zip installer sa browser. Gamita ang Safari:</div>
+            <div class="muted" style="margin-bottom:8px;">No direct <code>.apk</code> or PWABuilder iOS zip installer in the browser. Use Safari:</div>
             <ol style="margin:0 0 8px;padding-left:18px;font-size:0.86rem;">
-              <li>Abrihi ang <code>${esc(PWA_HOME_URL)}</code> sa <strong>Safari</strong>.</li>
-              <li>Tuploka ang <strong>Share</strong> icon sa ubos.</li>
-              <li>Pilia ang <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
+              <li>Open <code>${esc(PWA_HOME_URL)}</code> in <strong>Safari</strong>.</li>
+              <li>Tap the <strong>Share</strong> icon at the bottom.</li>
+              <li>Select <strong>Add to Home Screen</strong> &rarr; <strong>Add</strong>.</li>
             </ol>
             <button type="button" class="btn btn-sm" onclick="copyPwaUrl()">Copy DormFind Link</button>
           </div>
@@ -663,7 +663,7 @@
     window.copyPwaUrl = async () => {
       try {
         await navigator.clipboard?.writeText(PWA_HOME_URL);
-        alert("Na-copy na ang link: " + PWA_HOME_URL);
+        alert("Link copied: " + PWA_HOME_URL);
       } catch {
         alert("Link: " + PWA_HOME_URL);
       }
@@ -1072,7 +1072,7 @@
         const isAdmin = me.role === "admin";
         adminBtn.classList.toggle("hidden", !isAdmin);
         adminBroadcastBox.classList.toggle("hidden", !isAdmin);
-        ownerBox.classList.toggle("hidden", !isAdmin && me.role !== "owner");
+        ownerBox.classList.toggle("hidden", me.role !== "owner");
         renterBox.classList.toggle("hidden", isAdmin || me.role === "owner");
         syncReferencePanel();
         renderMeCard();
