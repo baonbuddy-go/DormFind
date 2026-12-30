@@ -220,10 +220,15 @@
 
     .topbar {
       position: sticky; top: 0; z-index: 35; background: var(--surface); border-bottom: 1px solid var(--line);
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .topbar-left { position: relative; display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+    .topbar-search-row { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+    .topbar-nav-row {
+      display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; align-items: center;
+      justify-content: space-between; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+    }
+    .topbar-nav-row::-webkit-scrollbar { display: none; }
     .icon-btn {
       position: relative; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--bg); color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
@@ -240,14 +245,15 @@
       position: relative;
       display: flex;
       align-items: center;
+      flex: 1 1 auto;
+      min-width: 0;
       width: 0;
-      max-width: 340px;
       opacity: 0;
       pointer-events: none;
       transition: width 0.2s ease, opacity 0.2s ease;
     }
     .search-inline.open {
-      width: 260px;
+      width: auto;
       opacity: 1;
       pointer-events: auto;
     }
@@ -273,7 +279,7 @@
       position: absolute;
       left: 0;
       top: calc(100% + 6px);
-      width: min(320px, calc(100vw - 28px));
+      width: min(360px, calc(100vw - 28px));
       z-index: 65;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -315,8 +321,6 @@
       white-space: nowrap;
     }
 
-    .actions { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 6px; align-items: center; flex-shrink: 0; }
-
     .layout {
       max-width: 1180px; margin: 14px auto; padding: 0 12px calc(124px + env(safe-area-inset-bottom));
       display: grid; grid-template-columns: 265px 1fr 345px; gap: 14px; align-items: start;
@@ -330,7 +334,6 @@
       .layout, .layout.sidebar-hidden, .layout.chat-hidden, .layout.sidebar-hidden.chat-hidden {
         grid-template-columns: 1fr; max-width: 560px;
       }
-      .search-inline.open { width: 175px; }
       .card { padding: 15px; border-radius: 14px; }
       #chatCard:not(.collapsed) {
         position: fixed; inset: 0; z-index: 60; border-radius: 0; border: 0;
@@ -489,7 +492,7 @@
 
   <div id="appShell">
     <header class="topbar">
-      <div class="topbar-left">
+      <div class="topbar-search-row">
         <div class="brand">
           <img src="logo.png" alt="DormFind logo" class="brand-logo" />
           <span class="brand-text">DormFind</span>
@@ -501,7 +504,7 @@
         </div>
         <div id="recentSearchPop" class="recent-search-pop hidden" onclick="event.stopPropagation()"></div>
       </div>
-      <div class="actions">
+      <div class="topbar-nav-row" id="navButtonsRow">
         <button type="button" class="icon-btn" id="feedBtn" aria-label="Feed" title="Feed" onclick="refreshFeedTop()">🏠</button>
         <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" title="Notifications" onclick="toggleNotifModal()">
           🔔 <span id="bellBadge" class="icon-badge hidden">0</span>
